@@ -331,9 +331,9 @@ const GUARD_MAX_Z = -1.5;        // жёсткий предел: ближе к �
 const GUARD_OFF = -2.4;          // дистанция, на которую он отстаёт перед исчезновением
 const GUARD_RETREAT = 2.5;       // за сколько секунд до конца сторож отстаёт и уходит вниз
 const GUARD_DROP = 0.42;         // насколько (долей высоты экрана) уходит вниз за кадр
-const INVULN_TIME = 1.2;         // (не используется: глобальной неуязвимости после удара больше нет, см. спотыкание ниже)
 // Спотыкание после первого удара (по образцу Subway Surfers): наклон + звёзды, замедление, быстрый рывок сторожа.
 const STUMBLE_TIME = 1.4;        // длительность анимации спотыкания
+const HIT_INVULN = 1.2;          // секунды неуязвимости после первого удара
 const SLOW_MUL = 0.55, SLOW_HOLD = 0.6, SLOW_RECOVER = 1.8;   // темп мира: ×0.55 на 0.6 с, затем плавно к обычному за 1.8 с
 const GUARD_RUSH_DROP = 0.34;     // положение сторожа в кадре во время рывка после удара (ниже спойлера «0 = вровень», чтобы не закрывать героя)
 const GUARD_RUSH = 2.6;          // сколько секунд сторож держится вплотную после удара
@@ -558,6 +558,7 @@ function hit() {
   guardSurge = GUARD_RUSH; guardRush = GUARD_RUSH; guardNext = 3;   // сторож сразу рывком подбегает вплотную
   stumble = STUMBLE_TIME; slowLeft = SLOW_HOLD + SLOW_RECOVER;      // спотыкание и ВРЕМЕННОЕ замедление (скорость игры не меняется навсегда)
   shake = SHAKE_TIME;
+  invuln = HIT_INVULN;                                              // пока идёт, новые столкновения не считаются (см. update)
 }
 
 /* ================= Звук (Web Audio, без файлов) ================= */
@@ -980,8 +981,9 @@ function update(dt) {
   if (invuln > 0) invuln = Math.max(0, invuln - dt);
   if (shake > 0) shake = Math.max(0, shake - dt);
 
-  // Столкновения. Глобальной неуязвимости после удара НЕТ: игнорируется только объект, о который уже ударились
-  // (сбитый барьер — o.hit; поезд, из которого вышли — o.grace). Любой другой объект снова бьёт.
+  // Столкновения. Объект, о который уже ударились, повторно не бьёт (сбитый барьер — o.hit; поезд, из которого вышли — o.grace).
+  // После первого удара HIT_INVULN секунд (invuln > 0) другие объекты тоже не бьют: барьер/перекладина сбиваются, от поезда
+  // герой отскакивает (onStumbleHit), но без Game Over и без траты щита. Потом любой новый объект снова бьёт.
   // Если сторож уже рядом (guardActive) — hit() сразу заканчивает игру; иначе — спотыкание (onStumbleHit).
   // Способности: фантом — герой проходит сквозь объекты, они получают o.grace и не бьют, пока герой в них;
   // щит — на фактическом ударе: гасит ровно один удар, без спотыкания/сторожа, объекты отбрасываются/герой отскакивает (onStumbleHit).
@@ -993,7 +995,7 @@ function update(dt) {
     if (collides(o, player)) { if (phantomLeft > 0) o.grace = true; else hits.push(o); }
   }
   if (hits.length) {
-    if (shieldEvent > 0) onStumbleHit(hits);            // тот же удар щита (соседний объект) — второй заряд не тратим
+    if (shieldEvent > 0 || invuln > 0) onStumbleHit(hits);   // тот же удар щита (соседний объект) или неуязвимость — без урона и без траты щита
     else if (shieldLeft > 0) { shieldLeft = 0; shieldEvent = SHIELD_EVENT; shieldBurst = runTime; powFx.shield = { t: runTime, kind: 'hit' }; onStumbleHit(hits); }   // щит принял один удар и исчез
     else {
       hit();                                            // один удар за кадр, даже если задеты два объекта сразу
@@ -4952,7 +4954,7 @@ window.__game = {
   parts, partStep, partDraw, partCount, snowCap, snowRoad, drawSeasonAir, drawSeasonBanner, seasonCap, seasonAt, seasonFrame, SS, SW, SC, SEASONS, SEASON_TIME, SEASON_BLEND, SEASON_BANNER, PKIND, get seasonT() { return seasonT; }, set seasonT(v) { seasonT = v; }, get dayT() { return dayT; }, set dayT(v) { dayT = v; }, DS, DW, DL, dayAt, TOD, DAY_NAMES, drawDayBanner, drawDayIndicator, drawLamp, drawNightPools, DAY_CYCLE, DAY_BLEND, DAY_BANNER, DAY_MORNING, DAY_DAY, DAY_SUNSET, DAY_NIGHT, draw, resize,
   snapshot, project, reset, collides, spawnRow, loadBest, saveBest, update, startGame, moveLane, jump, slide,
   player, obstacles, coins, pickups, STEP, FAR, activatePower, powerTime, maybeSpawnPickup,
-  hit, GUARD_TIME, INVULN_TIME, sounds,
+  hit, GUARD_TIME, HIT_INVULN, sounds,
   get audioState() { return actx ? actx.state : 'none'; }, get muted() { return muted; }, get best() { return best; },
   get guardActive() { return guardActive; }, get guardTime() { return guardTime; },
   get guardZ() { return guardZ; }, get invuln() { return invuln; }, get stumble() { return stumble; }, get slowLeft() { return slowLeft; }, get guardRush() { return guardRush; }, STUMBLE_TIME, SLOW_MUL, SLOW_HOLD, SLOW_RECOVER,
