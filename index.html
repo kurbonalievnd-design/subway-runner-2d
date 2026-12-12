@@ -323,6 +323,7 @@ const COIN_PICK_H = 0.5;         // зона подбора по высоте: �
 const OBSTACLE_HALF = { barrier: 0.42, bar: 0.46, train: 0.42 };
 const BEST_KEY = 'subwayRunnerBest';
 const GUARD_TIME = 12;           // сколько секунд сторож бежит сзади
+const GUARD_START_TIME = 3;      // на старте Гарри рядом только 3 секунды
 // Z < 0 = ближе к камере = ПОЗАДИ игрока (игрок на Z = 0, горизонт на Z = FAR)
 const GUARD_Z = -2.2;            // обычная дистанция погони
 const GUARD_NEAR = -1.7;         // самое близкое положение при рывке
@@ -381,7 +382,7 @@ let state = 'menu';              // 'menu' | 'playing' | 'gameover'
 let paused = false;
 let speed = START_SPEED, distance = 0, coinCount = 0, scroll = 0, runTime = 0;
 let spawnTimer = 0, pendingSlide = false, nextRow = null;   // nextRow — заранее выбранный следующий ряд препятствий
-let guardActive = true, guardTime = GUARD_TIME, guardZ = GUARD_OFF, guardX = 0, invuln = 0, shake = 0;
+let guardActive = true, guardTime = GUARD_START_TIME,guardZ = GUARD_OFF, guardX = 0, invuln = 0, shake = 0;
 let magnetLeft = 0, magnetMax = 10, magnetUses = 0;   // Магнит монет: сколько секунд осталось / полная длительность этого включения / сколько раз включался за забег
 // Остальные способности (временные эффекты живут только внутри забега и не сохраняются):
 let goldLeft = 0, goldMax = 15, goldAt = 0, goldLane = 0, goldRun = 0, goldK = 0;   // Золотой дождь: осталось / длительность / место следующей монеты (по дистанции) / её дорожка / монет до смены дорожки / сила эффекта 0..1
@@ -529,7 +530,7 @@ function reset() {
   speed = START_SPEED; distance = 0; coinCount = 0; spawnTimer = 0; nextRow = null;
   newBest = false; finalScore = 0; gameoverAt = 0;
   scroll = 0; runTime = 0; seasonT = 0; dayT = 0;                          // движение декораций и фаза анимации (ноги, монеты)
-  guardActive = true; guardTime = GUARD_TIME; guardZ = GUARD_OFF; guardX = 0; invuln = 0; shake = 0;
+  guardActive = true; guardTime = GUARD_START_TIME; guardZ = GUARD_OFF;guardX = 0; invuln = 0; shake = 0;
   guardDrop = 1; guardSurge = 0; guardNext = 3;
   stumble = 0; stumbleDir = 0; slowLeft = 0; guardRush = 0; player.prevLane = 0; player.laneAt = -99;
   magnetLeft = 0; magnetUses = 0;
