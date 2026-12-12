@@ -554,9 +554,9 @@ function gameOver() {
   if (finalScore > best) { best = finalScore; newBest = true; saveBest(best); }
 }
 
-// Удар о препятствие: если сторож уже рядом — поймал (конец игры), иначе сторож появляется и гонится.
+// Удар о препятствие: если сторож уже рядом (и ещё не отстаёт) — поймал (конец игры), иначе сторож появляется и гонится.
 function hit() {
-  if (guardActive) { gameOver(); return; }
+  if (guardActive && guardTime > guardRetreat) { gameOver(); return; }   // пока Гарри отстаёт (и плашки нет), он не ловит, а догоняет заново
   guardActive = true; guardTime = GUARD_TIME; guardRetreat = GUARD_RETREAT;
   guardSurge = GUARD_RUSH; guardRush = GUARD_RUSH; guardNext = 3;   // сторож сразу рывком подбегает вплотную
   stumble = STUMBLE_TIME; slowLeft = SLOW_HOLD + SLOW_RECOVER;      // спотыкание и ВРЕМЕННОЕ замедление (скорость игры не меняется навсегда)
@@ -987,7 +987,7 @@ function update(dt) {
   // Столкновения. Объект, о который уже ударились, повторно не бьёт (сбитый барьер — o.hit; поезд, из которого вышли — o.grace).
   // После первого удара HIT_INVULN секунд (invuln > 0) другие объекты тоже не бьют: барьер/перекладина сбиваются, от поезда
   // герой отскакивает (onStumbleHit), но без Game Over и без траты щита. Потом любой новый объект снова бьёт.
-  // Если сторож уже рядом (guardActive) — hit() сразу заканчивает игру; иначе — спотыкание (onStumbleHit).
+  // Если сторож рядом и не отстаёт (guardTime > guardRetreat) — hit() сразу заканчивает игру; иначе — спотыкание (onStumbleHit).
   // Способности: фантом — герой проходит сквозь объекты, они получают o.grace и не бьют, пока герой в них;
   // щит — на фактическом ударе: гасит ровно один удар, без спотыкания/сторожа, объекты отбрасываются/герой отскакивает (onStumbleHit).
   updatePhantom(dt);
@@ -4150,7 +4150,7 @@ function drawHUD() {
   label('Монеты ' + coinGain, 20, 28 + s * 1.2, s * 0.75, '#ffd34d', 'left');
   label('Рекорд ' + best, W - 20, 28, s * 0.75, '#fff', 'right');
   if (muted) label('Звук выключен (M)', W - 20, 28 + s * 1.0, s * 0.6, '#cfd6ee', 'right', 'normal');
-  if (state === 'playing' && guardActive) {                       // тёмная плашка: красный текст читается на небе и домах
+  if (state === 'playing' && guardActive && guardTime > guardRetreat) {   // пока Гарри не начал отставать; тёмная плашка: красный текст читается на небе и домах
     const txt = HARRY_NAME + ' рядом! Ещё удар — и ты пойман', fs = s * 0.7, y = H * 0.105;
     ctx.font = 'bold ' + fs + 'px system-ui, "Segoe UI", sans-serif';
     const w = ctx.measureText(txt).width + fs * 1.6;
