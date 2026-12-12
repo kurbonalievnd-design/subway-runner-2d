@@ -331,6 +331,7 @@ const GUARD_CALM_DROP = 0.24;    // в спокойном режиме стор�
 const GUARD_MAX_Z = -1.5;        // жёсткий предел: ближе к игроку сторож не бывает (никогда не впереди)
 const GUARD_OFF = -2.4;          // дистанция, на которую он отстаёт перед исчезновением
 const GUARD_RETREAT = 2.5;       // за сколько секунд до конца сторож отстаёт и уходит вниз
+const GUARD_START_RETREAT = 0;   // на старте заранее не отстаёт: Гарри в кадре все GUARD_START_TIME секунд и уходит после них
 const GUARD_DROP = 0.42;         // насколько (долей высоты экрана) уходит вниз за кадр
 // Спотыкание после первого удара (по образцу Subway Surfers): наклон + звёзды, замедление, быстрый рывок сторожа.
 const STUMBLE_TIME = 1.4;        // длительность анимации спотыкания
@@ -392,6 +393,7 @@ let coinGain = 0;                                   // монеты, начис�
 const powerUses = { magnet: 0, shield: 0, gold: 0, double: 0, phantom: 0 }, powFx = {}, floaters = [];   // powerUses — сколько предметов каждой способности подобрано за забег
 let stumble = 0, stumbleDir = 0, slowLeft = 0, guardRush = 0;   // спотыкание: таймер анимации, сторона отскока, остаток замедления, рывок сторожа
 let guardDrop = 1, guardSurge = 0, guardNext = 3;   // guardDrop: 0 = в кадре, 1 = целиком за нижним краем
+let guardRetreat = GUARD_START_RETREAT;             // за сколько секунд до конца текущей погони сторож начинает отставать
 let best = 0, newBest = false, finalScore = 0, gameoverAt = 0;
 const player = { lane: 0, x: 0, y: 0, vy: 0, sliding: 0, onGround: true, prevLane: 0, laneAt: -99 };
 const obstacles = [];            // { type:'barrier'|'bar'|'train', lane, z, len }
@@ -531,7 +533,7 @@ function reset() {
   newBest = false; finalScore = 0; gameoverAt = 0;
   scroll = 0; runTime = 0; seasonT = 0; dayT = 0;                          // движение декораций и фаза анимации (ноги, монеты)
   guardActive = true; guardTime = GUARD_START_TIME; guardZ = GUARD_OFF; guardX = 0; invuln = 0; shake = 0;
-  guardDrop = 1; guardSurge = 0; guardNext = 3;
+  guardDrop = 1; guardSurge = 0; guardNext = 3; guardRetreat = GUARD_START_RETREAT;
   stumble = 0; stumbleDir = 0; slowLeft = 0; guardRush = 0; player.prevLane = 0; player.laneAt = -99;
   magnetLeft = 0; magnetUses = 0;
   goldLeft = 0; goldAt = 0; goldRun = 0; goldK = 0; doubleLeft = 0; phantomLeft = 0; shieldLeft = 0; shieldEvent = 0; shieldBurst = -99; coinGain = 0;
@@ -555,7 +557,7 @@ function gameOver() {
 // Удар о препятствие: если сторож уже рядом — поймал (конец игры), иначе сторож появляется и гонится.
 function hit() {
   if (guardActive) { gameOver(); return; }
-  guardActive = true; guardTime = GUARD_TIME;
+  guardActive = true; guardTime = GUARD_TIME; guardRetreat = GUARD_RETREAT;
   guardSurge = GUARD_RUSH; guardRush = GUARD_RUSH; guardNext = 3;   // сторож сразу рывком подбегает вплотную
   stumble = STUMBLE_TIME; slowLeft = SLOW_HOLD + SLOW_RECOVER;      // спотыкание и ВРЕМЕННОЕ замедление (скорость игры не меняется навсегда)
   shake = SHAKE_TIME;
@@ -964,9 +966,9 @@ function update(dt) {
   // столкновения и монеты
   // сторож
   // Сторож всегда позади (Z < 0): держится на дистанции, периодически рывком сокращает её,
-  // в последние GUARD_RETREAT секунд отстаёт и уходит вниз за край экрана.
+  // в последние guardRetreat секунд погони отстаёт и уходит вниз за край экрана (на старте — только после её конца).
   let zTarget = GUARD_OFF, dropTarget = 1;
-  if (guardActive && guardTime > GUARD_RETREAT) {
+  if (guardActive && guardTime > guardRetreat) {
     if (guardSurge > 0) guardSurge -= dt;
     else { guardNext -= dt; if (guardNext <= 0) { guardSurge = 0.9; guardNext = 2.5 + Math.random() * 2.5; } }
     zTarget = guardRush > 0 ? GUARD_MAX_Z : (guardSurge > 0 ? GUARD_NEAR : GUARD_Z + 0.12 * Math.sin(runTime * 2));   // после удара — вплотную
@@ -2838,7 +2840,7 @@ function drawGuard() {
   const over = state === 'gameover', rush = guardRush > 0 && guardActive, surge = guardSurge > 0 && guardActive;
   const capT = over ? Math.min(1, Math.max(0, (now - gameoverAt) / 380)) : 0, cap = capT * capT * (3 - 2 * capT);
   const ez = (cur, tgt, tau) => cur + (tgt - cur) * (1 - Math.exp(-dv / tau));
-  const tiredT = guardActive && guardTime < GUARD_RETREAT && !rush && !over ? 1 - Math.max(0, guardTime) / GUARD_RETREAT : 0;
+  const tiredT = guardActive && guardTime < guardRetreat && !rush && !over ? 1 - Math.max(0, guardTime) / guardRetreat : 0;
   HARRY.tired = ez(HARRY.tired, tiredT, 0.5);
   HARRY.reach = over ? cap : ez(HARRY.reach, rush ? 0.5 : surge ? 0.8 : 0, 0.1);
   HARRY.turn = over ? cap : ez(HARRY.turn, rush ? 0.85 : surge ? 1 : 0, 0.12);
