@@ -695,6 +695,27 @@ function slide() {
 /* ================= Препятствия ================= */
 const OBSTACLE_LEN = { barrier: 0.6, bar: 0.6, train: 8 };
 
+/* ---- Едущие поезда. Столкновения считаются по o.z, как раньше. Видимый поезд растянут по глубине от плоскости игрока:
+   он рисуется на trainZ(o.z), приближается в TRAIN_RUSH раз быстрее дороги и доезжает до героя в тот же момент
+   (спереди и сзади), поэтому картинка совпадает с хитбоксом, а проходимость уровней не меняется. ---- */
+const TRAIN_RUSH = 1.5;                                        // 1 — поезд стоит
+const TRAIN_CLEAR = FAR * (TRAIN_RUSH - 1) / TRAIN_RUSH;       // сколько за хвостом поезда не должно быть барьеров: он бы ехал сквозь них
+const trainZ = (z) => z * TRAIN_RUSH;
+const drawZ = (o) => (o.type === 'train' ? trainZ(o.z) : o.z);
+// Убирает барьеры/перекладины ряда (на глубине z) с пути уже едущих поездов: переносит на другую дорожку или выбрасывает
+function clearTrainPaths(row, z) {
+  const busy = [];
+  for (const t of obstacles) if (t.type === 'train' && z < t.z + t.len + TRAIN_CLEAR) busy.push(t.lane);
+  if (!busy.length) return row;
+  for (let i = row.length - 1; i >= 0; i--) {
+    const o = row[i];
+    if (o.type === 'train' || !busy.includes(o.lane)) continue;           // поезд за поездом ехать может: растяжение сохраняет порядок
+    const free = [-1, 0, 1].filter((l) => !busy.includes(l) && !row.some((q) => q.lane === l));
+    if (free.length) o.lane = free[Math.floor(Math.random() * free.length)]; else row.splice(i, 1);
+  }
+  return row;
+}
+
 function collides(o, p) {
   if (!(o.z <= PLAYER_Z + 0.4 && o.z + o.len >= PLAYER_Z)) return false;
   // Горизонталь — по ФАКТИЧЕСКОМУ положению игрока (p.x, он плавно едет к дорожке), а не по p.lane,
@@ -950,6 +971,7 @@ function update(dt) {
     const depth = spawnRow(z, nextRow || pickRow());
     nextRow = pickRow();                                // следующий ряд известен заранее — под него подбираем дорожку монет
     const gap = depth + Math.max(6, speed * 0.55) + Math.random() * 4;
+    clearTrainPaths(nextRow, z + gap);                  // барьеры не ставим на пути едущего поезда
     const room = gap - depth - 3;                       // свободный участок между рядами
     if (room >= 0) {
       const n = Math.min(6, Math.floor(room / 1.5) + 1);
@@ -1842,15 +1864,15 @@ function buildEnv(lit, an) {
 
 /* ---- «Стена»: единая система координат для рисования деталей на фасаде здания или борту/торце поезда ----
    a — вдоль стены (для торцевой стены слева направо, для боковой — вглубь по z), v — высота в ед. Всё добавляется в текущий путь. */
-const WL = { vk: 1, front: false, xl: 0, xr: 0, yb: 0, us: 0, wu: 1, sx: 0, z0: 0, px: 0, py: 0 };
+const WL = { vk: 1, ak: 1, front: false, xl: 0, xr: 0, yb: 0, us: 0, wu: 1, sx: 0, z0: 0, px: 0, py: 0 };
 function wallF(f, wu, h) { WL.front = true; WL.xl = f.FTL.x; WL.xr = f.FTR.x; WL.yb = f.FBL.y; WL.us = (f.FBL.y - f.FTL.y) / h; WL.wu = wu; }
-function wallS(sx, z0, len) { WL.front = false; WL.vk = 1; WL.sx = sx; WL.z0 = z0; WL.wu = len; WL.us = unit / (1 + K * Math.max(z0, nearZ)); }
+function wallS(sx, z0, len) { WL.front = false; WL.vk = 1; WL.ak = 1; WL.sx = sx; WL.z0 = z0; WL.wu = len; WL.us = unit / (1 + K * Math.max(z0, nearZ)); }
 function wq(a0, a1, v0, v1) {
   if (WL.front) {
     const k = (WL.xr - WL.xl) / WL.wu, x0 = WL.xl + a0 * k, x1 = WL.xl + a1 * k, y0 = WL.yb - v0 * WL.us, y1 = WL.yb - v1 * WL.us;
     ctx.rect(x0, y1, x1 - x0, y0 - y1);
   } else {
-    const sa = 1 / (1 + K * Math.max(WL.z0 + a0, nearZ)), sb = 1 / (1 + K * Math.max(WL.z0 + a1, nearZ)), hb = baseY - horizonY;
+    const sa = 1 / (1 + K * Math.max(WL.z0 + a0 * WL.ak, nearZ)), sb = 1 / (1 + K * Math.max(WL.z0 + a1 * WL.ak, nearZ)), hb = baseY - horizonY;
     const xa = cx + WL.sx * laneW * sa, xb = cx + WL.sx * laneW * sb, ga = horizonY + hb * sa, gb = horizonY + hb * sb;
     const ua = unit * sa * WL.vk, ub = unit * sb * WL.vk;
     ctx.moveTo(xa, ga - v0 * ua); ctx.lineTo(xb, gb - v0 * ub); ctx.lineTo(xb, gb - v1 * ub); ctx.lineTo(xa, ga - v1 * ua);
@@ -1858,7 +1880,7 @@ function wq(a0, a1, v0, v1) {
 }
 function wpt(a, v) {
   if (WL.front) { WL.px = WL.xl + a * (WL.xr - WL.xl) / WL.wu; WL.py = WL.yb - v * WL.us; }
-  else { const s = 1 / (1 + K * Math.max(WL.z0 + a, nearZ)); WL.px = cx + WL.sx * laneW * s; WL.py = horizonY + (baseY - horizonY) * s - v * unit * s * WL.vk; }
+  else { const s = 1 / (1 + K * Math.max(WL.z0 + a * WL.ak, nearZ)); WL.px = cx + WL.sx * laneW * s; WL.py = horizonY + (baseY - horizonY) * s - v * unit * s * WL.vk; }
 }
 function wln(a0, v0, a1, v1) { wpt(a0, v0); ctx.moveTo(WL.px, WL.py); wpt(a1, v1); ctx.lineTo(WL.px, WL.py); }
 function wf(col, a) { ctx.globalAlpha = gA * (a === undefined ? 1 : a); ctx.fillStyle = col; ctx.fill(); }
@@ -2295,7 +2317,7 @@ const lamp0 = () => DL.lamp;
 function drawTrain(o) {
   if (E.T.length === 0) seasonFrame();
   const id = snowId(o), kind = Math.floor(hash(id * 13 + 5) * 4), P = E.T[kind === 2 ? 2 + Math.floor(hash(id * 7 + 1) * 3) : kind === 3 ? 5 : kind];
-  const lane = o.lane, z = o.z, len = o.len, hw = 0.42, TH = TRAIN_H, lamp = DL.lamp, ga = gA;
+  const lane = o.lane, z = trainZ(o.z), len = trainZ(o.z + o.len) - z, hw = 0.42, TH = TRAIN_H, lamp = DL.lamp, ga = gA;   // видимое положение
   if (z > Z_MIN + 0.3) {                                                                           // свет фар на путях перед поездом (днём слабее)
     const pp = project(lane, z - 0.15, 0), us = unit * pp.s;
     ctx.fillStyle = '#ffeebb';
@@ -2305,7 +2327,7 @@ function drawTrain(o) {
   const f = drawBox(lane, z, len, hw, 0, TH, P);
   const nw = f.FTR.x - f.FTL.x, lod = nw < 26 * ENV_K[envQ] ? 0 : nw < 72 * ENV_K[envQ] ? 1 : 2;
   if (z + len > Z_MIN + 0.2) {
-    if (lane < -0.01 || lane > 0.01) { wallS(lane < 0 ? lane + hw : lane - hw, z, len); WL.vk = TH / 2; trainSide(kind, P, lod, id, len, lamp); }
+    if (lane < -0.01 || lane > 0.01) { wallS(lane < 0 ? lane + hw : lane - hw, z, len); WL.vk = TH / 2; WL.ak = len / o.len; trainSide(kind, P, lod, id, o.len, lamp); }
     wallF(f, 0.84, 2.0); trainFront(kind, P, lod, id, lamp, nw);
   }
   ctx.globalAlpha = ga;
@@ -2734,7 +2756,7 @@ function drawHighBarrier(o, id) {
 }
 
 function drawObstacle(o) {
-  ctx.globalAlpha = gA = clamp01((FAR - o.z) / 12);
+  ctx.globalAlpha = gA = clamp01((FAR - drawZ(o)) / 12);
   const knocked = o.knock !== undefined;
   if (knocked) {                                   // сбитый барьер/перекладина: подпрыгивает, кувыркается в сторону и тает
     const k = o.knock, pv = project(o.lane, Math.max(o.z, 0), 0.3), us = unit * pv.s;
@@ -4295,7 +4317,7 @@ function draw() {
   // Сторож на Z < 0 ближе к камере, чем игрок, поэтому при сортировке «от дальних к ближним»
   // он рисуется ПОСЛЕ игрока (поверх него), а не под ним.
   if (guardDrop < 0.97 || (state === 'gameover' && guardActive)) items.push({ z: guardZ, k: 'g' });
-  for (const o of obstacles) items.push({ z: o.z, k: 'o', o });
+  for (const o of obstacles) items.push({ z: drawZ(o), k: 'o', o });
   for (const c of coins) items.push({ z: c.z, k: 'c', c });
   for (const k of pickups) items.push({ z: k.z, k: 'u', pk: k });
   items.sort((a, b) => b.z - a.z);                // от дальних к ближним
