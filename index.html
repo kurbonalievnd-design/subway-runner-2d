@@ -1842,9 +1842,9 @@ function buildEnv(lit, an) {
 
 /* ---- «Стена»: единая система координат для рисования деталей на фасаде здания или борту/торце поезда ----
    a — вдоль стены (для торцевой стены слева направо, для боковой — вглубь по z), v — высота в ед. Всё добавляется в текущий путь. */
-const WL = { front: false, xl: 0, xr: 0, yb: 0, us: 0, wu: 1, sx: 0, z0: 0, px: 0, py: 0 };
+const WL = { vk: 1, front: false, xl: 0, xr: 0, yb: 0, us: 0, wu: 1, sx: 0, z0: 0, px: 0, py: 0 };
 function wallF(f, wu, h) { WL.front = true; WL.xl = f.FTL.x; WL.xr = f.FTR.x; WL.yb = f.FBL.y; WL.us = (f.FBL.y - f.FTL.y) / h; WL.wu = wu; }
-function wallS(sx, z0, len) { WL.front = false; WL.sx = sx; WL.z0 = z0; WL.wu = len; WL.us = unit / (1 + K * Math.max(z0, nearZ)); }
+function wallS(sx, z0, len) { WL.front = false; WL.vk = 1; WL.sx = sx; WL.z0 = z0; WL.wu = len; WL.us = unit / (1 + K * Math.max(z0, nearZ)); }
 function wq(a0, a1, v0, v1) {
   if (WL.front) {
     const k = (WL.xr - WL.xl) / WL.wu, x0 = WL.xl + a0 * k, x1 = WL.xl + a1 * k, y0 = WL.yb - v0 * WL.us, y1 = WL.yb - v1 * WL.us;
@@ -1852,12 +1852,13 @@ function wq(a0, a1, v0, v1) {
   } else {
     const sa = 1 / (1 + K * Math.max(WL.z0 + a0, nearZ)), sb = 1 / (1 + K * Math.max(WL.z0 + a1, nearZ)), hb = baseY - horizonY;
     const xa = cx + WL.sx * laneW * sa, xb = cx + WL.sx * laneW * sb, ga = horizonY + hb * sa, gb = horizonY + hb * sb;
-    ctx.moveTo(xa, ga - v0 * unit * sa); ctx.lineTo(xb, gb - v0 * unit * sb); ctx.lineTo(xb, gb - v1 * unit * sb); ctx.lineTo(xa, ga - v1 * unit * sa);
+    const ua = unit * sa * WL.vk, ub = unit * sb * WL.vk;
+    ctx.moveTo(xa, ga - v0 * ua); ctx.lineTo(xb, gb - v0 * ub); ctx.lineTo(xb, gb - v1 * ub); ctx.lineTo(xa, ga - v1 * ua);
   }
 }
 function wpt(a, v) {
   if (WL.front) { WL.px = WL.xl + a * (WL.xr - WL.xl) / WL.wu; WL.py = WL.yb - v * WL.us; }
-  else { const s = 1 / (1 + K * Math.max(WL.z0 + a, nearZ)); WL.px = cx + WL.sx * laneW * s; WL.py = horizonY + (baseY - horizonY) * s - v * unit * s; }
+  else { const s = 1 / (1 + K * Math.max(WL.z0 + a, nearZ)); WL.px = cx + WL.sx * laneW * s; WL.py = horizonY + (baseY - horizonY) * s - v * unit * s * WL.vk; }
 }
 function wln(a0, v0, a1, v1) { wpt(a0, v0); ctx.moveTo(WL.px, WL.py); wpt(a1, v1); ctx.lineTo(WL.px, WL.py); }
 function wf(col, a) { ctx.globalAlpha = gA * (a === undefined ? 1 : a); ctx.fillStyle = col; ctx.fill(); }
@@ -2146,64 +2147,76 @@ function drawBuilding(i, sd, z) {
 }
 
 /* ---- Поезда: 4 типа (современный пассажирский, городской электрический, грузовой вагон, индустриальный тепловоз) ----
-   Тип и расцветка выбираются из устойчивого номера препятствия. Размеры коробки (хитбокс) — прежние: ширина 0.84, высота 2.0, длина o.len. */
+   Тип и расцветка выбираются из устойчивого номера препятствия. Хитбокс прежний (OBSTACLE_HALF, o.len); видимая высота — TRAIN_H. Детали торца и борта заданы для высоты 2.0 и растягиваются под TRAIN_H. */
+const TRAIN_H = 2.5;                                                                              // видимая высота поезда (глаз камеры ≈ 2.7)
 function fq(x0, x1, y0, y1) { wq(x0 * 0.84, x1 * 0.84, (1 - y1) * 2, (1 - y0) * 2); }       // прямоугольник в долях торца (x слева направо, y сверху вниз)
-function frontLights(nw, la, lampsAt, rad) {                                                    // фары: днём линзы, ночью — яркое свечение
+function frontLights(nw, la, lampsAt, rad) {                                                    // фары горят всегда; ночью ореол сильнее
   for (let q = 0; q < lampsAt.length; q++) {
-    const L = lampsAt[q]; wcirc(L[0] * 0.84, (1 - L[1]) * 2, nw * rad, '#dfe3ea', 1);
-    if (la > 0.02) { wcirc(L[0] * 0.84, (1 - L[1]) * 2, nw * rad * 3.2, '#fff6c8', la * 0.1); wcirc(L[0] * 0.84, (1 - L[1]) * 2, nw * rad * 1.9, '#fff6c8', la * 0.22); wcirc(L[0] * 0.84, (1 - L[1]) * 2, nw * rad * 0.95, '#fffbe6', la); }
+    const L = lampsAt[q], a = L[0] * 0.84, v = (1 - L[1]) * 2;
+    wcirc(a, v, nw * rad * 3.4, '#ffe9a0', 0.16 + 0.08 * la); wcirc(a, v, nw * rad * 2.0, '#fff0b8', 0.34 + 0.14 * la);
+    wcirc(a, v, nw * rad * 1.3, '#2a2620', 1); wcirc(a, v, nw * rad, '#fffbe6', 1);
   }
+}
+// прямоугольник со скруглёнными углами в долях торца (как fq); добавляется в текущий путь
+function fr(x0, x1, y0, y1, r) {
+  const k = WL.xr - WL.xl, h = 2 * WL.us, x = WL.xl + x0 * k, y = WL.yb - (1 - y0) * h, w = (x1 - x0) * k, hh = (y1 - y0) * h;
+  if (ctx.roundRect) { ctx.moveTo(x, y); ctx.roundRect(x, y, w, hh, Math.min(r * k, w / 2, hh / 2)); } else ctx.rect(x, y, w, hh);
+}
+// Большое светящееся лобовое стекло: ореол, рама, тёплый жёлтый свет, блик
+function trainGlass(x0, x1, y0, y1, P, la) {
+  const k = WL.xr - WL.xl, h = 2 * WL.us, mx = WL.xl + (x0 + x1) * 0.5 * k, my = WL.yb - (1 - (y0 + y1) * 0.5) * h;
+  const rx = (x1 - x0) * k, ry = (y1 - y0) * h;
+  ctx.fillStyle = '#ffd86a';
+  for (let q = 0; q < 2; q++) { ctx.globalAlpha = gA * (q ? 0.12 : 0.07) * (1 + la); ctx.beginPath(); ctx.ellipse(mx, my, rx * (q ? 0.68 : 0.88), ry * (q ? 0.66 : 0.86), 0, 0, 6.2832); ctx.fill(); }
+  ctx.beginPath(); fr(x0 - 0.035, x1 + 0.035, y0 - 0.016, y1 + 0.016, 0.2); wf(P.dark, 1);
+  ctx.beginPath(); fr(x0, x1, y0, y1, 0.17); wf('#ffc636', 1);
+  ctx.beginPath(); fr(x0 + 0.045, x1 - 0.045, y0 + 0.014, y0 + (y1 - y0) * 0.56, 0.13); wf('#ffe487', 1);
+  ctx.beginPath(); const u = x0 + (x1 - x0) * 0.16, t = y0 + (y1 - y0) * 0.08, b = y0 + (y1 - y0) * 0.9;
+  wpt(u * 0.84, 2 * (1 - b)); ctx.moveTo(WL.px, WL.py);
+  for (const p of [[u + (x1 - x0) * 0.3, t], [u + (x1 - x0) * 0.44, t], [u + (x1 - x0) * 0.14, b]]) { wpt(p[0] * 0.84, 2 * (1 - p[1])); ctx.lineTo(WL.px, WL.py); }
+  ctx.closePath(); wf('#ffffff', 0.3);
 }
 function trainFront(kind, P, lod, id, lamp, nw) {
   const la = Math.min(1, lamp * 1.1), sw = SW[3];
   ctx.beginPath(); fq(0, 1, 0.86, 1); wf(P.dark, 1);                                              // подвагонное пространство
   if (lod >= 1) { ctx.beginPath(); fq(0.1, 0.24, 0.94, 1); fq(0.76, 0.9, 0.94, 1); wf('#12141a', 1); }      // колёса тележки видны под рамой
-  if (kind === 0) {
+  if (kind === 0) {                                                                                // пассажирский: одно большое стекло
     ctx.beginPath(); fq(0, 1, 0, 0.05); wf(P.top, 1);
-    ctx.beginPath(); fq(0.07, 0.93, 0.09, 0.5); wf(P.dark, 1);                                    // рама лобового стекла
-    ctx.beginPath(); fq(0.1, 0.9, 0.11, 0.47); wf(P.glass, 1); if (la > 0.05) wf('#8aa8d8', la * 0.2);
-    if (E.glintA > 0.01) { ctx.beginPath(); fq(0.1, 0.52, 0.11, 0.47); wf(E.glint, 1); }
-    if (lod >= 2) { ctx.beginPath(); wpt(0.1 * 0.84, 0.94); ctx.moveTo(WL.px, WL.py); wpt(0.32 * 0.84, 1.8); ctx.lineTo(WL.px, WL.py); wpt(0.4 * 0.84, 1.8); ctx.lineTo(WL.px, WL.py); wpt(0.18 * 0.84, 0.94); ctx.lineTo(WL.px, WL.py); wf('#ffffff', 0.12); fq(0.485, 0.515, 0.09, 0.5); wf(P.dark, 1); }
-    ctx.beginPath(); fq(0.3, 0.7, 0.025, 0.07); wf('#1a1e28', 1); ctx.beginPath(); fq(0.34, 0.66, 0.035, 0.06); wf('#ffb347', 0.95);   // табло маршрута
-    ctx.beginPath(); fq(0, 1, 0.73, 0.8); wf(P.stripe, 1);
-    ctx.beginPath(); fq(0.4, 0.6, 0.58, 0.67); wf('#e8ecf2', 1);
-    ctx.beginPath(); fq(0.12, 0.88, 0.83, 0.93); wf(P.dark, 1); ctx.beginPath(); fq(0.4, 0.6, 0.83, 0.96); wf('#7c828e', 1);
-    frontLights(nw, la, [[0.17, 0.655], [0.83, 0.655]], 0.04);
-  } else if (kind === 1) {
+    ctx.beginPath(); fq(0, 1, 0.66, 0.73); wf(P.stripe, 1);
+    trainGlass(0.11, 0.89, 0.1, 0.59, P, la);
+    ctx.beginPath(); fq(0.3, 0.7, 0.02, 0.065); wf('#1a1e28', 1); ctx.beginPath(); fq(0.34, 0.66, 0.03, 0.055); wf('#ffb347', 0.95);   // табло маршрута
+    ctx.beginPath(); fq(0.4, 0.6, 0.6, 0.65); wf('#e8ecf2', 1);
+    ctx.beginPath(); fq(0.12, 0.88, 0.85, 0.93); wf(P.dark, 1); ctx.beginPath(); fq(0.4, 0.6, 0.85, 0.96); wf('#7c828e', 1);
+    frontLights(nw, la, [[0.19, 0.79], [0.81, 0.79]], 0.072);
+  } else if (kind === 1) {                                                                         // городской: стекло из двух половин
     ctx.beginPath(); fq(0, 1, 0, 0.05); wf(P.top, 1);
-    ctx.beginPath(); fq(0.06, 0.42, 0.09, 0.46); fq(0.58, 0.94, 0.09, 0.46); wf(P.dark, 1);
-    ctx.beginPath(); fq(0.08, 0.4, 0.11, 0.44); fq(0.6, 0.92, 0.11, 0.44); wf(P.glass, 1); if (la > 0.05) wf('#8aa8d8', la * 0.2);
-    if (E.glintA > 0.01) { ctx.beginPath(); fq(0.08, 0.24, 0.11, 0.44); fq(0.6, 0.76, 0.11, 0.44); wf(E.glint, 1); }
-    ctx.beginPath(); fq(0.43, 0.57, 0.1, 0.79); wf(P.dark, 1); ctx.beginPath(); fq(0.445, 0.555, 0.12, 0.77); wf(P.door, 1); ctx.beginPath(); fq(0.46, 0.54, 0.14, 0.4); wf(P.glass, 1); ctx.beginPath(); fq(0.497, 0.503, 0.12, 0.77); wf(P.dark, 1);
-    ctx.beginPath(); fq(0, 1, 0.5, 0.57); wf(P.stripe, 1);
-    ctx.beginPath(); fq(0.34, 0.66, 0.025, 0.07); wf('#1a1e28', 1); ctx.beginPath(); fq(0.38, 0.62, 0.035, 0.06); wf('#ffb347', 0.95);
-    ctx.beginPath(); fq(0, 1, 0.8, 0.86); wf(P.accent, 1);                                         // жёлтая предупреждающая полоса
-    frontLights(nw, la, [[0.13, 0.66], [0.87, 0.66]], 0.04);
-    if (sw > 0.02) { ctx.beginPath(); fq(0.06, 0.42, 0.44, 0.47); fq(0.58, 0.94, 0.44, 0.47); wf(SNOW_TOP, sw * 0.95); }
-  } else if (kind === 2) {
+    ctx.beginPath(); fq(0, 1, 0.62, 0.69); wf(P.stripe, 1);
+    trainGlass(0.1, 0.9, 0.1, 0.56, P, la);
+    ctx.beginPath(); fq(0.47, 0.53, 0.09, 0.57); wf(P.dark, 1);
+    ctx.beginPath(); fq(0.34, 0.66, 0.02, 0.065); wf('#1a1e28', 1); ctx.beginPath(); fq(0.38, 0.62, 0.03, 0.055); wf('#ffb347', 0.95);
+    ctx.beginPath(); fq(0, 1, 0.85, 0.9); wf(P.accent, 1);                                         // жёлтая предупреждающая полоса
+    frontLights(nw, la, [[0.17, 0.77], [0.83, 0.77]], 0.072);
+    if (sw > 0.02) { ctx.beginPath(); fq(0.1, 0.46, 0.545, 0.575); fq(0.54, 0.9, 0.545, 0.575); wf(SNOW_TOP, sw * 0.95); }
+  } else if (kind === 2) {                                                                         // грузовой состав: впереди кабина локомотива
     ctx.beginPath(); fq(0, 1, 0, 0.05); wf(P.top, 1);
-    if (lod >= 1) { ctx.beginPath(); for (let k = 1; k < 10; k++) { wln(k * 0.084, 0.3, k * 0.084, 1.9); } ws(P.dark, 0.38, 1); }   // профилированный торец
-    ctx.beginPath(); fq(0.06, 0.18, 0.06, 0.8); wf(P.dark, 0.8);                                  // лестница
-    if (lod >= 1) { ctx.beginPath(); for (let k = 0; k < 8; k++) { const v = 1.9 - k * 0.2; wln(0.06 * 0.84, v, 0.18 * 0.84, v); } ws('#e0e0e0', 0.55, 1); }
-    ctx.beginPath(); fq(0.52, 0.92, 0.42, 0.5); wf(P.stripe, 0.75); ctx.beginPath(); fq(0.52, 0.8, 0.53, 0.58); wf(P.accent, 0.7);   // трафаретные надписи
-    wcirc(0.78 * 0.84, 1.56, nw * 0.07, P.dark, 1); wcirc(0.78 * 0.84, 1.56, nw * 0.045, P.front, 1);                                // тормозной штурвал
-    if (lod >= 1) { ctx.beginPath(); wln(0.78 * 0.84, 1.56 - nw * 0 - 0.12, 0.78 * 0.84, 1.56 + 0.12); wln(0.78 * 0.84 - 0.06, 1.56, 0.78 * 0.84 + 0.06, 1.56); ws(P.dark, 0.9, 1); }
-    ctx.beginPath(); fq(0.04, 0.18, 0.78, 0.9); fq(0.82, 0.96, 0.78, 0.9); wf('#26282e', 1);     // буфера
-    if (lod >= 1) { ctx.beginPath(); fq(0.12, 0.32, 0.18, 0.3); fq(0.6, 0.7, 0.62, 0.74); wf(P.dark, 0.3); }   // ржавые пятна
-  } else {
+    ctx.beginPath(); fq(0, 1, 0.56, 0.62); wf(P.stripe, 0.9);
+    trainGlass(0.13, 0.87, 0.12, 0.49, P, la);
+    ctx.beginPath(); fq(0.36, 0.39, 0.12, 0.49); fq(0.61, 0.64, 0.12, 0.49); wf(P.dark, 1);        // стойки окна
+    if (lod >= 1) { ctx.beginPath(); for (let k = 1; k < 8; k++) wln(k * 0.105, 0.34, k * 0.105, 0.68); ws(P.dark, 0.5, 1); }   // рёбра капота
+    ctx.beginPath(); fq(0.04, 0.18, 0.81, 0.91); fq(0.82, 0.96, 0.81, 0.91); wf('#26282e', 1);     // буфера
+    if (lod >= 1) { ctx.beginPath(); fq(0.12, 0.32, 0.86, 0.9); fq(0.6, 0.7, 0.64, 0.7); wf(P.dark, 0.3); }   // ржавые пятна
+    frontLights(nw, la, [[0.5, 0.075], [0.2, 0.73], [0.8, 0.73]], 0.066);
+  } else {                                                                                         // тепловоз: высокие окна, решётка, «зебра»
     ctx.beginPath(); fq(0, 1, 0, 0.05); wf(P.top, 1);
-    ctx.beginPath(); fq(0.06, 0.46, 0.09, 0.44); fq(0.54, 0.94, 0.09, 0.44); wf(P.dark, 1);
-    ctx.beginPath(); fq(0.08, 0.44, 0.11, 0.42); fq(0.56, 0.92, 0.11, 0.42); wf(P.glass, 1); if (la > 0.05) wf('#8aa8d8', la * 0.2);
-    if (E.glintA > 0.01) { ctx.beginPath(); fq(0.08, 0.22, 0.11, 0.42); fq(0.56, 0.7, 0.11, 0.42); wf(E.glint, 1); }
-    ctx.beginPath(); fq(0.3, 0.7, 0.5, 0.68); wf(P.dark, 1);                                       // решётка радиатора
-    if (lod >= 1) { ctx.beginPath(); for (let k = 0; k < 4; k++) { const y = 0.53 + k * 0.04; wln(0.31 * 0.84, (1 - y) * 2, 0.69 * 0.84, (1 - y) * 2); } ws('#7a808a', 0.8, 1); }
+    trainGlass(0.1, 0.9, 0.11, 0.5, P, la);
+    ctx.beginPath(); fq(0.475, 0.525, 0.1, 0.51); wf(P.dark, 1);
+    ctx.beginPath(); fq(0.3, 0.7, 0.55, 0.69); wf(P.dark, 1);                                      // решётка радиатора
+    if (lod >= 1) { ctx.beginPath(); for (let k = 0; k < 4; k++) { const y = 0.575 + k * 0.03; wln(0.31 * 0.84, (1 - y) * 2, 0.69 * 0.84, (1 - y) * 2); } ws('#7a808a', 0.8, 1); }
     ctx.beginPath(); for (let k = 0; k < 9; k++) { const x0 = k * 0.115; wpt(x0 * 0.84, 2 * (1 - 0.74)); ctx.moveTo(WL.px, WL.py); wpt((x0 + 0.06) * 0.84, 2 * (1 - 0.74)); ctx.lineTo(WL.px, WL.py); wpt((x0 + 0.115) * 0.84, 2 * (1 - 0.86)); ctx.lineTo(WL.px, WL.py); wpt((x0 + 0.055) * 0.84, 2 * (1 - 0.86)); ctx.lineTo(WL.px, WL.py); ctx.closePath(); }
     wf(P.stripe, 1);                                                                               // чёрные «зебры» на бампере
-    ctx.beginPath(); fq(0.43, 0.57, 0.45, 0.5); wf('#f1ede0', 1);
     ctx.beginPath(); fq(0.03, 0.06, 0.1, 0.8); fq(0.94, 0.97, 0.1, 0.8); wf('#d4d8de', 0.9);                                               // поручни
-    ctx.beginPath(); fq(0.4, 0.6, 0.0, 0.08); wf(P.dark, 1);
-    frontLights(nw, la, [[0.5, 0.045], [0.14, 0.6], [0.86, 0.6]], 0.042);
-    if (sw > 0.02) { ctx.beginPath(); fq(0.06, 0.46, 0.43, 0.46); fq(0.54, 0.94, 0.43, 0.46); wf(SNOW_TOP, sw * 0.95); }
+    frontLights(nw, la, [[0.5, 0.075], [0.17, 0.62], [0.83, 0.62]], 0.066);
+    if (sw > 0.02) { ctx.beginPath(); fq(0.1, 0.46, 0.485, 0.515); fq(0.54, 0.9, 0.485, 0.515); wf(SNOW_TOP, sw * 0.95); }
   }
   if (sw > 0.02 && lod >= 1 && kind !== 2) { ctx.beginPath(); fq(0.0, 0.2, 0.05, 0.12); wf('rgb(228,240,255)', sw * 0.4); }      // иней на углу стекла
   if (lod >= 2) {                                                                                  // царапины и следы эксплуатации
@@ -2263,36 +2276,37 @@ function roofBox(lane, za, ln, hw, h0, h1, pal) {
   if (SW[3] > 0.02) { const ga = gA; ctx.globalAlpha = ga * SW[3] * 0.95; poly([project(lane - hw, za, h1 + 0.01), project(lane + hw, za, h1 + 0.01), project(lane + hw, za + ln, h1 + 0.01), project(lane - hw, za + ln, h1 + 0.01)], SNOW_TOP); ctx.globalAlpha = ga; }
 }
 function trainRoof(lane, z, len, hw, kind, P, lod, id) {
-  if (kind === 0) { roofBox(lane, z + 1.4, 1.5, 0.22, 2.0, 2.16, E.rp); if (lod >= 2) roofBox(lane, z + 5.2, 1.5, 0.22, 2.0, 2.16, E.rp); }
+  if (kind === 0) { roofBox(lane, z + 1.4, 1.5, 0.22, TRAIN_H, TRAIN_H + 0.16, E.rp); if (lod >= 2) roofBox(lane, z + 5.2, 1.5, 0.22, TRAIN_H, TRAIN_H + 0.16, E.rp); }
   else if (kind === 1) {
-    roofBox(lane, z + 1.6, 1.3, 0.2, 2.0, 2.14, E.rp);
-    const zc = z + 5.0, a = project(lane - 0.18, zc - 0.3, 2.0), b = project(lane, zc, 3.0), c = project(lane + 0.18, zc - 0.3, 2.0), d = project(lane - 0.3, zc, 3.02), e = project(lane + 0.3, zc, 3.02), us = unit * a.s;
+    roofBox(lane, z + 1.6, 1.3, 0.2, TRAIN_H, TRAIN_H + 0.14, E.rp);
+    const zc = z + 5.0, a = project(lane - 0.18, zc - 0.3, TRAIN_H), b = project(lane, zc, TRAIN_H + 0.66), c = project(lane + 0.18, zc - 0.3, TRAIN_H), d = project(lane - 0.3, zc, TRAIN_H + 0.68), e = project(lane + 0.3, zc, TRAIN_H + 0.68), us = unit * a.s;
     ctx.strokeStyle = E.metal; ctx.lineWidth = Math.max(1, 0.03 * us); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.moveTo(d.x, d.y); ctx.lineTo(e.x, e.y); ctx.stroke();
   } else if (kind === 2) {
-    const ga = gA; ctx.globalAlpha = ga * 0.7; poly([project(lane - 0.05, z + 0.3, 2.01), project(lane + 0.05, z + 0.3, 2.01), project(lane + 0.05, z + len - 0.3, 2.01), project(lane - 0.05, z + len - 0.3, 2.01)], P.dark); ctx.globalAlpha = ga;
-    if (lod >= 2) { roofBox(lane - 0.18, z + 2.0, 0.5, 0.12, 2.0, 2.1, E.rpD); roofBox(lane + 0.18, z + 5.5, 0.5, 0.12, 2.0, 2.1, E.rpD); }
+    const ga = gA; ctx.globalAlpha = ga * 0.7; poly([project(lane - 0.05, z + 0.3, TRAIN_H + 0.01), project(lane + 0.05, z + 0.3, TRAIN_H + 0.01), project(lane + 0.05, z + len - 0.3, TRAIN_H + 0.01), project(lane - 0.05, z + len - 0.3, TRAIN_H + 0.01)], P.dark); ctx.globalAlpha = ga;
+    if (lod >= 2) { roofBox(lane - 0.18, z + 2.0, 0.5, 0.12, TRAIN_H, TRAIN_H + 0.1, E.rpD); roofBox(lane + 0.18, z + 5.5, 0.5, 0.12, TRAIN_H, TRAIN_H + 0.1, E.rpD); }
   } else {
-    roofBox(lane, z + 4.4, 1.9, 0.3, 2.0, 2.28, E.rp);
-    roofBox(lane, z + 2.9, 0.22, 0.09, 2.0, 2.45, E.rpD);
-    if (lod >= 2) roofBox(lane - 0.18, z + 0.5, 0.5, 0.1, 2.0, 2.12, E.rpD);
-    if (lamp0() > 0.05) { const p = project(lane, z + 0.4, 2.1), us = unit * p.s, ga = gA; ctx.fillStyle = '#ffb02e'; ctx.globalAlpha = ga * DL.lamp * (0.5 + 0.5 * Math.sin(runTime * 6)); ctx.beginPath(); ctx.arc(p.x, p.y - 0.05 * us, Math.max(1.2, 0.05 * us), 0, 6.2832); ctx.fill(); ctx.globalAlpha = ga; }   // проблесковый маячок
+    roofBox(lane, z + 4.4, 1.9, 0.3, TRAIN_H, TRAIN_H + 0.28, E.rp);
+    roofBox(lane, z + 2.9, 0.22, 0.09, TRAIN_H, TRAIN_H + 0.45, E.rpD);
+    if (lod >= 2) roofBox(lane - 0.18, z + 0.5, 0.5, 0.1, TRAIN_H, TRAIN_H + 0.12, E.rpD);
+    if (lamp0() > 0.05) { const p = project(lane, z + 0.4, TRAIN_H + 0.1), us = unit * p.s, ga = gA; ctx.fillStyle = '#ffb02e'; ctx.globalAlpha = ga * DL.lamp * (0.5 + 0.5 * Math.sin(runTime * 6)); ctx.beginPath(); ctx.arc(p.x, p.y - 0.05 * us, Math.max(1.2, 0.05 * us), 0, 6.2832); ctx.fill(); ctx.globalAlpha = ga; }   // проблесковый маячок
   }
 }
 const lamp0 = () => DL.lamp;
 function drawTrain(o) {
   if (E.T.length === 0) seasonFrame();
   const id = snowId(o), kind = Math.floor(hash(id * 13 + 5) * 4), P = E.T[kind === 2 ? 2 + Math.floor(hash(id * 7 + 1) * 3) : kind === 3 ? 5 : kind];
-  const lane = o.lane, z = o.z, len = o.len, hw = 0.42, TH = 2.0, lamp = DL.lamp, ga = gA;
-  if (lamp > 0.03 && z > Z_MIN + 0.3 && kind !== 2) {                                              // свет фар на путях перед поездом
+  const lane = o.lane, z = o.z, len = o.len, hw = 0.42, TH = TRAIN_H, lamp = DL.lamp, ga = gA;
+  if (z > Z_MIN + 0.3) {                                                                           // свет фар на путях перед поездом (днём слабее)
     const pp = project(lane, z - 0.15, 0), us = unit * pp.s;
     ctx.fillStyle = '#ffeebb';
-    for (let q = 0; q < 2; q++) { ctx.globalAlpha = ga * lamp * (q ? 0.12 : 0.08); ctx.beginPath(); ctx.ellipse(pp.x, pp.y, us * (q ? 0.45 : 0.9), us * (q ? 0.14 : 0.26), 0, 0, 6.2832); ctx.fill(); }
+    for (let q = 0; q < 2; q++) { ctx.globalAlpha = ga * (0.45 + lamp) * (q ? 0.14 : 0.09); ctx.beginPath(); ctx.ellipse(pp.x, pp.y, us * (q ? 0.45 : 0.9), us * (q ? 0.14 : 0.26), 0, 0, 6.2832); ctx.fill(); }
+    ctx.globalAlpha = ga;                                                                          // иначе корпус рисуется прозрачностью пятна света
   }
   const f = drawBox(lane, z, len, hw, 0, TH, P);
   const nw = f.FTR.x - f.FTL.x, lod = nw < 26 * ENV_K[envQ] ? 0 : nw < 72 * ENV_K[envQ] ? 1 : 2;
   if (z + len > Z_MIN + 0.2) {
-    if (lane < -0.01 || lane > 0.01) { wallS(lane < 0 ? lane + hw : lane - hw, z, len); trainSide(kind, P, lod, id, len, lamp); }
-    wallF(f, 0.84, TH); trainFront(kind, P, lod, id, lamp, nw);
+    if (lane < -0.01 || lane > 0.01) { wallS(lane < 0 ? lane + hw : lane - hw, z, len); WL.vk = TH / 2; trainSide(kind, P, lod, id, len, lamp); }
+    wallF(f, 0.84, 2.0); trainFront(kind, P, lod, id, lamp, nw);
   }
   ctx.globalAlpha = ga;
   seasonCap(lane, z, len, hw, 0, TH, id, true);                                                    // снег (зима), листья/лепестки (осень/весна) на крыше
