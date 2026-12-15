@@ -5945,17 +5945,18 @@ function startPreview() {
 }
 function stopPreview() { if (previewRAF) cancelAnimationFrame(previewRAF); previewRAF = 0; }
 
-function applySel() {
+function applySel(noScroll) {
   const items = itemsOf(screen);
   items.forEach((it, i) => it.classList.toggle('sel', i === sel));
   if (screen === 'characters') updateStage();
   if (screen === 'skins') updateStyleStage();
-  if (isGrid(screen) && items[sel] && items[sel].scrollIntoView) items[sel].scrollIntoView({ block: 'nearest' });
+  if (!noScroll && isGrid(screen) && items[sel] && items[sel].scrollIntoView) items[sel].scrollIntoView({ block: 'nearest' });   // мышь только подсвечивает, не прокручивает
 }
 function showScreen(n, keep) {
   stopPreview(); disarmReset();
   screen = n; ui.dataset.screen = n;
   for (const k of MAIN_ORDER.slice(1).concat('main')) screenEl(k).classList.toggle('hidden', k !== n);
+  if (keep === undefined && n !== 'main') screenEl(n).querySelectorAll('.grid, .panel, #missionList').forEach((e) => { e.scrollTop = 0; });   // каждый экран открывается сверху
   if (n === 'power') renderPowers(); else if (n === 'skins') renderStyles(); else if (isGrid(n)) renderSkins(n);
   if (n === 'settings') syncSettings();
   if (n === 'missions') renderMissions(); else if (n === 'main') updateMissBadge();
@@ -6174,7 +6175,7 @@ ui.addEventListener('mouseover', (e) => {
   const it = e.target.closest('[data-item]');
   if (!it || screen === 'skins') return;              // в SKINS образ меняют только клик и клавиши: большая кнопка не «убегает»
   const i = itemsOf(screen).indexOf(it);
-  if (i >= 0 && i !== sel) { sel = i; applySel(); }
+  if (i >= 0 && i !== sel) { sel = i; applySel(true); }
 });
 ui.addEventListener('mousedown', (e) => { if (e.target.id !== 'vol' && e.target.id !== 'musicVol') e.preventDefault(); });   // без фокуса на кнопках: клавиши обрабатывает только игра
 ui.addEventListener('click', (e) => {
