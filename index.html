@@ -90,6 +90,7 @@
   .worn { margin-top: 8px; font-size: 12px; color: #9aa4c7; }
   .grid { flex: 1; min-width: 260px; min-height: 0; overflow-y: auto; padding: 8px 8px 10px 4px; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; align-content: start; }
   #shopGrid { flex: 1 1 auto; margin: 0 -8px 0 -4px; }
+  .grid .grp { grid-column: 1 / -1; margin: 6px 2px -2px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,211,77,.3); color: var(--amber); font-size: 13px; font-weight: 900; letter-spacing: .2em; }
   .card .pr { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: var(--amber); letter-spacing: .04em; }
   .card .st { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.08); }
   .card .st.own { color: #cfd6ee; }
@@ -410,7 +411,9 @@ function score() { return Math.floor(distance) + coinCount * 10; }
 
 /* ---- Профиль игрока (кошелёк, персонажи, настройки звука) — только для меню; игровую логику не затрагивает ---- */
 const PROFILE_KEY = 'subwayRunnerProfile';
-// Персонажи: 15 разных героев (id, имя, цена, цвета для интерфейса). Внешний вид каждого рисует paintHero по таблице LOOKS (ниже, рядом с drawPlayer).
+// Персонажи: 65 героев (id, имя, цена, цвета для интерфейса). Первые 15 имеют по 5 скинов, остальные 50 (поле group) — один базовый образ.
+// Id новых начинаются с x_, чтобы не пересечься со старыми id из LEGACY_SKIN (там уже есть blaze, shadow, cyber, frost).
+// Внешний вид каждого рисует paintHero по таблице LOOKS (ниже, рядом с drawPlayer).
 // Характеристики у всех одинаковые — различия только визуальные. Старые id (до обновления дизайна) см. LEGACY_SKIN.
 const SKINS = [
   { id: 'denver',   name: 'Дэнвер',  price: 0,    torso: '#17181d', pants: '#1c1d22', skin: '#e0ac69', hair: '#1b1519', desc: 'Стартовый герой: чёрная куртка с красными деталями, наушники и рюкзак.' },
@@ -428,7 +431,59 @@ const SKINS = [
   { id: 'amara',    name: 'Амара',   price: 2500, torso: '#8b1d3a', pants: '#2a2a33', skin: '#6b3e26', hair: '#1a0f12', desc: 'Бордовая куртка, длинные тёмные волосы и шарф.' },
   { id: 'monarch',  name: 'Монарх',  price: 2800, torso: '#101015', pants: '#101015', skin: '#e8b98a', hair: '#0e0e14', desc: 'Чёрно-золотой плащ и элегантная причёска.' },
   { id: 'reina',    name: 'Рейна',   price: 3500, torso: '#d81f2a', pants: '#f4f4f6', skin: '#f0c9a0', hair: '#1c1210', desc: 'Красная гоночная куртка, очки и гоночные перчатки.' },
+  { id: 'x_rex', name: 'REX', price: 1000, group: 'street', torso: '#15161c', pants: '#1b1c22', skin: '#e0ac69', hair: '#1c1410', desc: 'Чёрная уличная куртка, красная кепка, цепочка и массивные кроссовки.' },
+  { id: 'x_lexi', name: 'LEXI', price: 1200, group: 'street', torso: '#b49cf0', pants: '#383a48', skin: '#f5d0b5', hair: '#ff5fa8', desc: 'Розовые волосы, объёмная худи, уличные брюки и кеды для скейта.' },
+  { id: 'x_jax', name: 'JAX', price: 1400, group: 'street', torso: '#16a34a', pants: '#2b2e38', skin: '#8a5a3c', hair: '#17110d', desc: 'Спортивная жилетка, бандана, широкие кроссовки и спортивные штаны.' },
+  { id: 'x_pixie', name: 'PIXIE', price: 1600, group: 'street', torso: '#19c2c9', pants: '#19c2c9', skin: '#ffdbb4', hair: '#ff5fa8', desc: 'Разноцветные волосы, комбинезон, яркие аксессуары и баллончик краски.' },
+  { id: 'x_neo', name: 'NEO', price: 1800, group: 'street', torso: '#2a9d5a', pants: '#20232b', skin: '#c68642', hair: '#14110f', desc: 'Зелёная худи, наушники, рюкзак и тёмные штаны.' },
+  { id: 'x_vixen', name: 'VIXEN', price: 2000, group: 'street', torso: '#221a29', pants: '#17141c', skin: '#f3cfae', hair: '#8a3ffc', desc: 'Фиолетовые волосы, кожаная куртка, тёмные брюки и высокие ботинки.' },
+  { id: 'x_tony', name: 'TONY', price: 2200, group: 'street', torso: '#4674ab', pants: '#7d6d52', skin: '#f1c27d', hair: '#6a4326', desc: 'Вязаная шапка, джинсовая куртка, футболка и скейтборд за спиной.' },
+  { id: 'x_blaze', name: 'BLAZE', price: 2400, group: 'street', torso: '#d6232b', pants: '#d6232b', skin: '#d99a6c', hair: '#c9520f', desc: 'Красно-синий спортивный костюм и повязка на голове.' },
+  { id: 'x_knox', name: 'KNOX', price: 2600, group: 'street', torso: '#ffd21f', pants: '#25262d', skin: '#a86b3c', hair: '#3a2a1c', desc: 'Жёлтая куртка, защитные очки, перчатки и тёмные брюки.' },
+  { id: 'x_luna', name: 'LUNA', price: 2800, group: 'street', torso: '#2b2f55', pants: '#4a4f7a', skin: '#f5d5bf', hair: '#cfd8ea', desc: 'Серебристые волосы, короткая куртка и высокие кроссовки.' },
+  { id: 'x_rider', name: 'RIDER', price: 3000, group: 'extreme', torso: '#2d3140', pants: '#20222b', skin: '#e0ac69', hair: '#1b1519', desc: 'Спортивный шлем, защитная экипировка и перчатки.' },
+  { id: 'x_storm', name: 'STORM', price: 3200, group: 'extreme', torso: '#1d6fd1', pants: '#1d2640', skin: '#f3cfae', hair: '#4a3020', desc: 'Зимняя куртка, лыжные очки, перчатки и сноуборд.' },
+  { id: 'x_flip', name: 'FLIP', price: 3400, group: 'extreme', torso: '#3c4252', pants: '#6a7286', skin: '#a86b3c', hair: '#2b1c14', desc: 'Лёгкая спортивная одежда, наколенники и повязки на запястьях.' },
+  { id: 'x_roller', name: 'ROLLER', price: 3600, group: 'extreme', torso: '#e81e8c', pants: '#2b2455', skin: '#c68642', hair: '#5a2e1c', desc: 'Яркая куртка, шлем, защита и роликовые коньки.' },
+  { id: 'x_turbo', name: 'TURBO', price: 3800, group: 'extreme', torso: '#1746c9', pants: '#1746c9', skin: '#e8b98a', hair: '#2a1c14', desc: 'Гоночный костюм, спортивный шлем и перчатки.' },
+  { id: 'x_summit', name: 'SUMMIT', price: 4000, group: 'extreme', torso: '#2f6b52', pants: '#57523f', skin: '#d99a6c', hair: '#8a5a30', desc: 'Туристическая куртка, спортивные очки, большой рюкзак и прочные ботинки.' },
+  { id: 'x_wave', name: 'WAVE', price: 4200, group: 'extreme', torso: '#1aa7e0', pants: '#e8d29a', skin: '#d99a6c', hair: '#e3b866', desc: 'Пляжная рубашка, шорты, браслет и лёгкая обувь.' },
+  { id: 'x_dash', name: 'DASH', price: 4400, group: 'extreme', torso: '#ff7a00', pants: '#1f2028', skin: '#7a4a2c', hair: '#14100d', desc: 'Оранжевая форма бегуна, номер, спортивные часы и лёгкие кроссовки.' },
+  { id: 'x_volt', name: 'VOLT', price: 4600, group: 'extreme', torso: '#191b23', pants: '#191b23', skin: '#e0ac69', hair: '#27e8ff', desc: 'Неоновая экипировка, наколенники и яркие детали.' },
+  { id: 'x_freya', name: 'FREYA', price: 4800, group: 'extreme', torso: '#17171d', pants: '#1d1d24', skin: '#ffdbb4', hair: '#e8c56a', desc: 'Чёрно-жёлтая спортивная одежда и длинная коса.' },
+  { id: 'x_zero', name: 'ZERO', price: 5000, group: 'future', torso: '#c3cbd8', pants: '#aab3c2', skin: '#e8c4a8', hair: '#e6ebf4', desc: 'Серебристый костюм с бирюзовым свечением и футуристическая обувь.' },
+  { id: 'x_aria', name: 'ARIA', price: 5200, group: 'future', torso: '#28244a', pants: '#211e3a', skin: '#f3cfae', hair: '#ff6ac8', desc: 'Розовые волосы, футуристическая куртка и неоновые аксессуары.' },
+  { id: 'x_cyber', name: 'CYBER', price: 5400, group: 'future', torso: '#242732', pants: '#1d1f27', skin: '#c68642', hair: '#ff2a55', desc: 'Технологичный костюм, механическая рука и светящиеся элементы.' },
+  { id: 'x_nixa', name: 'NIXA', price: 5600, group: 'future', torso: '#f1f5fc', pants: '#e4eaf4', skin: '#d9b8a0', hair: '#dfe6f2', desc: 'Бело-серебристая одежда, светящийся визор и высокие сапоги.' },
+  { id: 'x_hacker', name: 'HACKER', price: 5800, group: 'future', torso: '#171a22', pants: '#1c1f27', skin: '#e0ac69', hair: '#14141a', desc: 'Тёмная худи с капюшоном, цифровые очки и перчатки.' },
+  { id: 'x_orbit', name: 'ORBIT', price: 6000, group: 'future', torso: '#e8ecf4', pants: '#d9dee9', skin: '#8a5a3c', hair: '#2b1c14', desc: 'Космический скафандр со звёздами и планетами.' },
+  { id: 'x_titan', name: 'TITAN', price: 6200, group: 'future', torso: '#3d434f', pants: '#3d434f', skin: '#c68642', hair: '#1b1519', desc: 'Массивная броня, механика и большие наплечники.' },
+  { id: 'x_echo', name: 'ECHO', price: 6400, group: 'future', torso: '#1f8a55', pants: '#14402b', skin: '#f1c27d', hair: '#0f3a2a', desc: 'Зелёный неоновый костюм и светящиеся наушники.' },
+  { id: 'x_nova', name: 'NOVA', price: 6600, group: 'future', torso: '#f4f7fc', pants: '#e3e9f4', skin: '#d99a6c', hair: '#7a5232', desc: 'Бело-синий костюм пилота, очки-консервы и шарф.' },
+  { id: 'x_raven', name: 'RAVEN', price: 6800, group: 'future', torso: '#101018', pants: '#14141c', skin: '#e8c4a8', hair: '#101018', desc: 'Чёрный костюм, красная маска, капюшон и рваный плащ.' },
+  { id: 'x_kenji', name: 'KENJI', price: 7000, group: 'world', torso: '#26305c', pants: '#20222e', skin: '#eebd8c', hair: '#14121a', desc: 'Современная японская куртка с узором волн и красным солнцем.' },
+  { id: 'x_samba', name: 'SAMBA', price: 7200, group: 'world', torso: '#e8347a', pants: '#f2ead8', skin: '#8a5a3c', hair: '#2b1712', desc: 'Праздничный наряд: перья, цветные оборки и браслеты.' },
+  { id: 'x_finn', name: 'FINN', price: 7400, group: 'world', torso: '#a8342a', pants: '#47597c', skin: '#f8d9c4', hair: '#d9531a', desc: 'Рыжие волосы, клетчатая куртка и удобные ботинки.' },
+  { id: 'x_priya', name: 'PRIYA', price: 7600, group: 'world', torso: '#e8246e', pants: '#3a2a7a', skin: '#a86b3c', hair: '#16100f', desc: 'Яркая куртка, украшения и коса с цветами.' },
+  { id: 'x_khalid', name: 'KHALID', price: 7800, group: 'world', torso: '#cfae72', pants: '#8f7248', skin: '#a0704a', hair: '#17120e', desc: 'Песочная одежда, шарф, защитные очки и практичные ботинки.' },
+  { id: 'x_zuri', name: 'ZURI', price: 8000, group: 'world', torso: '#f2b01e', pants: '#2b2b3a', skin: '#6b3e26', hair: '#1c120e', desc: 'Разноцветные косички, яркая куртка и крупные серьги.' },
+  { id: 'x_oliver', name: 'OLIVER', price: 8200, group: 'world', torso: '#2a6a4a', pants: '#2f3038', skin: '#f3cfae', hair: '#5a3a20', desc: 'Зелёное пальто, шарф и очки.' },
+  { id: 'x_yuna', name: 'YUNA', price: 8400, group: 'world', torso: '#2f9e8f', pants: '#2d2f3a', skin: '#f5d5bf', hair: '#1c1418', desc: 'Корейский уличный стиль: заколки, куртка с нашивками и крупные кроссовки.' },
+  { id: 'x_diego', name: 'DIEGO', price: 8600, group: 'world', torso: '#f4f4f6', pants: '#1a2a6c', skin: '#c68642', hair: '#1a1210', desc: 'Футбольная форма с номером 10, повязка, гетры и бутсы.' },
+  { id: 'x_amina', name: 'AMINA', price: 8800, group: 'world', torso: '#2440a8', pants: '#1c2458', skin: '#8a5a3c', hair: '#1a0f12', desc: 'Сине-золотая куртка, шарф на голове и украшения.' },
+  { id: 'x_draco', name: 'DRACO', price: 9000, group: 'legends', torso: '#4a0a10', pants: '#14080a', skin: '#e8d0c0', hair: '#140e12', desc: 'Тёмно-красное пальто и горящие глаза, свет которых виден из-за головы.' },
+  { id: 'x_frost', name: 'FROST', price: 9200, group: 'legends', torso: '#9fdcff', pants: '#5a8fc4', skin: '#e8ecf4', hair: '#dfeefa', desc: 'Ледяные доспехи, серебристые волосы и снежный плащ.' },
+  { id: 'x_ares', name: 'ARES', price: 9400, group: 'legends', torso: '#8d1218', pants: '#3a0a0c', skin: '#d99a6c', hair: '#2a1410', desc: 'Красно-золотая броня, шлем с гребнем и массивные ботинки.' },
+  { id: 'x_myst', name: 'MYST', price: 9600, group: 'legends', torso: '#2f1654', pants: '#1b0f2a', skin: '#d9b8a0', hair: '#1b0f2a', desc: 'Фиолетовый плащ и загадочная маска, сдвинутая набок.' },
+  { id: 'x_ronin', name: 'RONIN', price: 9800, group: 'legends', torso: '#2b3044', pants: '#3a3f52', skin: '#eebd8c', hair: '#17131a', desc: 'Современный самурай: широкие штаны, повязка и катана за спиной.' },
+  { id: 'x_solara', name: 'SOLARA', price: 10000, group: 'legends', torso: '#f2b91f', pants: '#c97a0a', skin: '#c68642', hair: '#ff7a1a', desc: 'Золотая одежда, огненные волосы и солнечный ореол.' },
+  { id: 'x_shadow', name: 'SHADOW', price: 10500, group: 'legends', torso: '#12131a', pants: '#101117', skin: '#c9a48a', hair: '#0e0f15', desc: 'Чёрный костюм ниндзя, маска, капюшон и тёмные ботинки.' },
+  { id: 'x_athena', name: 'ATHENA', price: 11000, group: 'legends', torso: '#f7f7fb', pants: '#e9e5da', skin: '#e8b98a', hair: '#7a4a22', desc: 'Бело-золотая броня, шлем с гребнем и щит за спиной.' },
+  { id: 'x_cosmo', name: 'COSMO', price: 12000, group: 'legends', torso: '#2d2a6e', pants: '#242060', skin: '#d99a6c', hair: '#1c1c30', desc: 'Звёздный скафандр, шлем с антенной и реактивный ранец.' },
+  { id: 'x_imperia', name: 'IMPERIA', price: 15000, group: 'legends', torso: '#171020', pants: '#140e1a', skin: '#e8b98a', hair: '#14101a', desc: 'Чёрно-золотой королевский костюм, корона и мантия.' },
 ];
+// Разделы магазина. Первые 15 героев без поля group попадают в первый раздел.
+const CHAR_GROUPS = { classic: 'ORIGINAL CREW', street: 'STREET CREW', extreme: 'EXTREME TEAM', future: 'FUTURE CREW', world: 'WORLD CREW', legends: 'LEGENDS' };
 // Старые id → новые (по порядку и цене: купленный персонаж остаётся купленным, надетый — надетым). Новые id с прежними не пересекаются.
 const LEGACY_SKIN = { max: 'denver', frost: 'kira', ranger: 'mark', neon: 'gold2', gold: 'vega', shadow: 'phoenix', blaze: 'sky', sprint: 'nord', iceberg: 'zara', lime: 'phantom2', phantom: 'mia', polaris: 'axel', dj: 'amara', cyber: 'monarch', emperor: 'reina' };
 const migrateSkinId = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(LEGACY_SKIN, id) ? LEGACY_SKIN[id] : id);
@@ -453,7 +508,9 @@ const STYLE_NAMES = {
   monarch:  ['Original', 'Royal Street', 'Dark Prince', 'Cyber Monarch', 'Emperor'],
   reina:    ['Original', 'Red Street', 'Night Racer', 'Cyber Reyna', 'Crimson Queen'],
 };
-const styleList = (id) => (STYLE_NAMES[id] || []).map((name, i) => ({ key: i ? name.toLowerCase().replace(/ /g, '_') : 'original', name, price: STYLE_PRICES[i] }));
+const hasSkins = (id) => Object.prototype.hasOwnProperty.call(STYLE_NAMES, id);
+// у героев без скинов список состоит из одного базового образа (так надевание и подписи работают одинаково для всех)
+const styleList = (id) => (hasSkins(id) ? STYLE_NAMES[id] : SKINS.some((c) => c.id === id) ? ['Original'] : []).map((name, i) => ({ key: i ? name.toLowerCase().replace(/ /g, '_') : 'original', name, price: STYLE_PRICES[i] }));
 function defaultStyles() { const o = {}; for (const c of SKINS) o[c.id] = { owned: ['original'], on: 'original' }; return o; }
 /* ================= POWER SHOP: способности ================= */
 // Покупка в магазине только ОТКРЫВАЕТ способность навсегда (у «Золотого дождя» дополнительно есть заряды: они покупаются наборами
@@ -496,7 +553,7 @@ function loadProfile() {
         if (Array.isArray(q.owned)) p.styles[c.id].owned = ['original', ...new Set(q.owned.filter((k) => k !== 'original' && known.includes(k)))];
         if (p.styles[c.id].owned.includes(q.on)) p.styles[c.id].on = q.on;
       }
-      if (SKINS.some((c) => c.id === r.shopChar)) p.shopChar = r.shopChar;
+      if (hasSkins(r.shopChar)) p.shopChar = r.shopChar;
       if (r.powers && typeof r.powers === 'object') {
         let refund = 0;
         for (const d of POWERS) {
@@ -3374,6 +3431,7 @@ const LOOKS = {
    Образ = тот же набор полей, что и в LOOKS, плюс: top / legs — цвета верха и брюк, aura(k) — свечение позади героя,
    alpha — прозрачность. Пропорции (tw, lw, gap, hem, hrx, aw) берутся у персонажа, поэтому он остаётся узнаваемым.
    Рисуется только надетый образ; таймеров и циклов по всем 75 образам нет. */
+let PARTS;                                                                // общие детали одежды из STYLE_LOOKS — для новых героев
 const STYLE_LOOKS = (() => {
   const PI = Math.PI;
   const make = (base, def) => { const B = LOOKS[base]; return Object.assign({ tw: B.tw, lw: B.lw, gap: B.gap, hem: B.hem, hrx: B.hrx, aw: B.aw, slv: B.slv }, def); };
@@ -3499,6 +3557,10 @@ const STYLE_LOOKS = (() => {
   const laurel = (k, c, hi) => { const hy = k.hy; for (const d of [-1, 1]) for (let i = 0; i < 5; i++) { const a = PI / 2 - d * (1.35 - i * 0.26), x = Math.cos(a) * (k.hrx + 0.012), y = hy + Math.sin(a) * (k.hry + 0.008); leaf(k, x, y, 0.065, a + d * 1.15, i % 2 ? hi : c); leaf(k, x, y, 0.055, a - d * 0.25, c); } };
   const furHat = (k, c, fur, shade) => { const hy = k.hy; k.cap(c, -0.02, 0.035); for (const d of [-1, 1]) { k.R(d * k.hrx - 0.035, hy + 0.06, 0.07, 0.17, 0.035, c); k.C(d * k.hrx, hy - 0.1, 0.036, fur); } for (let i = 0; i < 9; i++) k.C(-0.17 + i * 0.0425, hy + 0.055 + (i % 2) * 0.012, 0.037, i % 2 ? shade : fur); };
   const knightHelm = (k, c, hi, dark) => { const hy = k.hy; k.cap(c, 0.11, 0.032); k.R(-0.014, hy + 0.19, 0.028, 0.3, 0.008, hi); k.R(-k.hrx - 0.03, hy + 0.005, k.hrx * 2 + 0.06, 0.032, 0.012, dark); k.R(-k.hrx - 0.012, hy - 0.085, k.hrx * 2 + 0.024, 0.042, 0.016, hi); for (const d of [-1, 0, 1]) k.C(d * 0.1, hy - 0.11, 0.011, dark); };
+
+  PARTS = { sz, shY, star, diamond, bolt, flake, flame, crownIcon, heart, flower, sparkle, glow, number, hem, yoke, rows, zip, belt, sash, collarHigh, furCollar, scarf, chain,
+    side, cargo, kneePad, greave, shorts, cuffAnkle, band, boot, sneaker, glowShoe, cape, skirt, jetpack, skate, blade, shield, pauldron,
+    capBack, beanie, hood, helmet, bubble, crown, headBand, goggles };
 
   /* =================================== 60 образов =================================== */
   return {
@@ -3947,6 +4009,361 @@ const STYLE_LOOKS = (() => {
       }),
     },
   };
+})();
+
+/* =================== НОВЫЕ ГЕРОИ 16–65: по одному базовому образу ===================
+   Тот же набор полей, что и в LOOKS (tw, lw, shoe, pants, body, head…), поэтому бег, прыжок и подкат у них работают так же,
+   как у первых 15. Всё рисуется теми же фигурами на Canvas; рисуется только тот герой, который сейчас на экране. */
+(() => {
+  const PI = Math.PI;
+  const { sz, shY, star, diamond, bolt, flake, flame, crownIcon, heart, flower, sparkle, glow, number, hem, yoke, rows, zip, belt, sash, collarHigh, furCollar, scarf, chain,
+    side, cargo, kneePad, greave, shorts, cuffAnkle, band, boot, sneaker, glowShoe, cape, skirt, jetpack, skate, blade, shield, pauldron,
+    capBack, beanie, hood, helmet, bubble, crown, headBand, goggles } = PARTS;
+
+  /* ---------- причёски ---------- */
+  const short = (k, c, hi) => { const hy = k.hy; k.cap(c, 0.1, 0.012); if (hi) k.ln([-0.07, hy + 0.11, -0.02, hy + 0.16], hi, 0.014); };
+  const fade = (k, top, sides) => { const hy = k.hy; k.cap(sides, 0.07, 0.006); k.E(0, hy + 0.085, 0.1, 0.085, top); };
+  const shaggy = (k, c, hi) => { const hy = k.hy; k.spikes(c, 11, -0.5, PI + 0.5, 0.06, 4, 0.004); k.cap(c, 0.1, 0.016); k.ln([-0.07, hy + 0.11, -0.02, hy + 0.17], hi, 0.016); k.ln([0.05, hy + 0.08, 0.1, hy + 0.12], hi, 0.012); };
+  // распущенные волосы по спине: len — на сколько ниже центра головы, w — полуширина
+  const flow = (k, c, hi, len, w, wave) => {
+    const hy = k.hy, l = k.sl ? Math.min(len, 0.28) : len, a = k.sway2 * 0.022 + k.sw * 0.012, q = wave || 0.03;
+    k.P([-w, hy + 0.02, w, hy + 0.02, w * 1.12 + a * 0.5, hy - l * 0.55, w + a, hy - l, w * 0.55 + a, hy - l + q, w * 0.15 + a, hy - l, -w * 0.3 + a, hy - l + q, -w * 0.65 + a, hy - l, -w + a, hy - l + q * 0.6, -w * 1.12 + a * 0.5, hy - l * 0.55], c);
+    k.cap(c, 0.08, 0.014);
+    k.ln([-w * 0.45, hy - 0.02, -w * 0.62 + a * 0.6, hy - l * 0.8], hi, 0.015); k.ln([w * 0.35, hy + 0.02, w * 0.55 + a * 0.6, hy - l * 0.75], hi, 0.013);
+  };
+  const bob = (k, c, hi) => { const hy = k.hy; k.R(-0.17, hy + 0.04, 0.34, 0.17, 0.07, c); k.cap(c, 0.06, 0.02); k.ln([-0.09, hy + 0.1, -0.12, hy - 0.08], hi, 0.016); k.ln([0.05, hy + 0.14, 0.11, hy + 0.04], hi, 0.012); };
+  const pony = (k, c, hi, tie, len, dx) => {
+    const hy = k.hy, sw = k.sway * 0.035 + (dx || 0), l = k.sl ? Math.min(len, 0.2) : len;
+    k.cap(c, 0.1, 0.012);
+    k.E(sw * 0.3, hy + 0.19, 0.055, 0.065, c);
+    k.P([-0.045, hy + 0.17, 0.045, hy + 0.17, 0.07 + sw, hy - l * 0.35, 0.02 + sw * 1.7, hy - l, -0.05 + sw, hy - l * 0.4], c);
+    k.ln([-0.012, hy + 0.15, sw, hy - l * 0.2, sw * 1.5, hy - l * 0.75], hi, 0.015);
+    k.R(-0.05, hy + 0.2, 0.1, 0.045, 0.02, tie);
+  };
+  const buns = (k, c, hi, pin) => { const hy = k.hy; k.cap(c, 0.09, 0.012); for (const d of [-1, 1]) { k.C(d * 0.11, hy + 0.165, 0.07, c); k.arc(d * 0.11, hy + 0.165, 0.042, 0.042, 0.4, 2.6, hi, 0.014); k.ln([d * 0.06, hy + 0.21, d * 0.19, hy + 0.13], pin, 0.014); k.C(d * 0.19, hy + 0.13, 0.016, pin); } k.ln([0, hy + 0.15, 0, hy - 0.02], hi, 0.01); };
+  const knot = (k, c, hi, tie) => { const hy = k.hy; k.cap(c, 0.09, 0.01); k.C(0, hy + 0.21, 0.062, c); k.arc(0, hy + 0.21, 0.036, 0.036, 0.6, 2.4, hi, 0.012); k.R(-0.045, hy + 0.17, 0.09, 0.028, 0.012, tie); };
+  const pigtails = (k, c1, c2, tie) => {
+    const hy = k.hy, sw = k.sway * 0.02;
+    k.cap(c1, 0.1, 0.014); k.P([0, hy + 0.17, 0.09, hy + 0.14, 0.15, hy + 0.02, 0.14, hy - 0.08, 0, hy - 0.02], c2);
+    for (const [d, c] of [[-1, c1], [1, c2]]) { k.P([d * 0.13, hy + 0.07, d * 0.27 + sw, hy + 0.01, d * 0.28 + sw * 1.6, hy - 0.16, d * 0.21 + sw, hy - 0.13, d * 0.18 + sw, hy - 0.18, d * 0.12, hy - 0.05], c); k.C(d * 0.15, hy + 0.06, 0.032, tie); }
+  };
+  const afro = (k, c, hi, r) => { const hy = k.hy; k.curls(c, hi, 0, hy + 0.03, 0.14 * r, 0.14 * r, 0.075 * r, 13, -0.6, PI + 0.6); k.cap(c, 0.08, 0.03); k.curls(c, hi, 0, hy + 0.08, 0.08 * r, 0.075 * r, 0.065 * r, 6, 0.1, PI - 0.1); };
+  // косички по спине: cols — цвета, len — число звеньев
+  const manyBraids = (k, base, cols, beads, len) => {
+    const hy = k.hy, n = cols.length, m = k.sl ? 3 : len, a = k.sway * 0.016;
+    k.cap(base, 0.09, 0.014);
+    for (let j = 0; j < n; j++) {
+      const q = j / (n - 1) * 2 - 1, x0 = q * 0.14;
+      for (let i = 0; i < m; i++) k.E(x0 + q * i * 0.011 + a * i * 0.2 * (j % 2 ? 1 : -1), hy - 0.02 - i * 0.05 - (1 - Math.abs(q)) * 0.02, 0.022, 0.032, i % 2 ? cols[j] : base);
+      k.C(x0 + q * m * 0.011 + a * m * 0.2 * (j % 2 ? 1 : -1), hy - 0.02 - m * 0.05 - (1 - Math.abs(q)) * 0.02, 0.017, beads[j % beads.length]);
+    }
+    k.ln([0, hy + 0.16, 0, hy + 0.02], 'rgba(0,0,0,0.25)', 0.008);
+  };
+  const oneBraid = (k, c, c2, tie, len) => {
+    const hy = k.hy, m = k.sl ? 4 : len, a = k.sway * 0.012;
+    k.cap(c, 0.1, 0.012);
+    for (let i = 0; i < m; i++) k.E(a * i * 0.5 + (i % 2 ? 0.014 : -0.014), hy - 0.04 - i * 0.052, 0.048 - i * 0.003, 0.038, i % 2 ? c2 : c);
+    k.C(a * m * 0.5, hy - 0.05 - m * 0.052, 0.024, tie); k.ln([a * m * 0.5, hy - 0.06 - m * 0.052, a * m * 0.55, hy - 0.13 - m * 0.052], c, 0.022);
+  };
+
+  /* ---------- уборы и мелочи ---------- */
+  // кепка козырьком вперёд: со спины видны купол, вырез с ремешком и края козырька
+  const capFront = (k, c, c2) => { const hy = k.hy; k.cap(c, -0.012, 0.026); k.ln([0, hy + 0.17, 0, hy + 0.06], 'rgba(0,0,0,0.2)', 0.01); k.E(0, hy + 0.012, 0.052, 0.034, k.o.hair); k.R(-0.06, hy + 0.02, 0.12, 0.018, 0.007, c2); for (const d of [-1, 1]) k.E(d * 0.19, hy + 0.035, 0.035, 0.016, c2); k.C(0, hy + 0.18, 0.018, c2); };
+  const bandana = (k, c, dot) => { const hy = k.hy, a = k.sway * 0.025; k.cap(c, -0.005, 0.02); for (let i = -2; i <= 2; i++) k.C(i * 0.055, hy + 0.1 + (i % 2) * 0.03, 0.012, dot); k.P([-0.02, hy + 0.02, 0.02, hy + 0.02, -0.07 + a, hy - 0.11, -0.12 + a, hy - 0.07], c); k.P([-0.02, hy + 0.02, 0.02, hy + 0.02, 0.1 + a, hy - 0.08, 0.05 + a, hy - 0.12], c); k.C(0, hy + 0.012, 0.03, c); };
+  const visor = (k, frame, rgb) => { const hy = k.hy, p = 0.75 + 0.25 * Math.sin(k.t * 4); k.R(-k.hrx - 0.014, hy + 0.05, k.hrx * 2 + 0.028, 0.042, 0.016, frame); k.R(-k.hrx, hy + 0.04, k.hrx * 2, 0.02, 0.008, 'rgba(' + rgb + ',' + p + ')'); for (const d of [-1, 1]) { k.C(d * (k.hrx + 0.028), hy + 0.022, 0.045, 'rgba(' + rgb + ',0.3)'); k.R(d * (k.hrx + 0.02) - 0.026, hy + 0.062, 0.052, 0.07, 0.022, 'rgb(' + rgb + ')'); } };
+  const specs = (k, c, lens) => { const hy = k.hy; k.ln([-k.hrx - 0.01, hy + 0.02, -k.hrx + 0.05, hy + 0.035], c, 0.016); k.ln([k.hrx + 0.01, hy + 0.02, k.hrx - 0.05, hy + 0.035], c, 0.016); for (const d of [-1, 1]) { k.C(d * (k.hrx + 0.03), hy + 0.006, 0.038, c); k.C(d * (k.hrx + 0.03), hy + 0.006, 0.023, lens); } };
+  const rings = (k, c) => { const hy = k.hy; for (const d of [-1, 1]) k.arc(d * (k.hrx + 0.016), hy - 0.085, 0.03, 0.036, 0, PI * 2, c, 0.012); };
+  const drops = (k, c, gem) => { const hy = k.hy; for (const d of [-1, 1]) { k.ln([d * (k.hrx + 0.012), hy - 0.045, d * (k.hrx + 0.016), hy - 0.095], c, 0.01); k.C(d * (k.hrx + 0.016), hy - 0.11, 0.024, c); k.C(d * (k.hrx + 0.016), hy - 0.11, 0.012, gem); } };
+  const maskTies = (k, c, edge) => { const hy = k.hy, a = k.sway * 0.02; for (const d of [-1, 1]) { k.P([d * (k.hrx - 0.035), hy + 0.035, d * (k.hrx + 0.038), hy + 0.02, d * (k.hrx + 0.02), hy - 0.11, d * (k.hrx - 0.03), hy - 0.09], c); if (edge) k.ln([d * (k.hrx + 0.038), hy + 0.02, d * (k.hrx + 0.02), hy - 0.11], edge, 0.012); } k.R(-k.hrx - 0.004, hy + 0.012, k.hrx * 2 + 0.008, 0.028, 0.01, c); k.P([-0.015, hy, 0.015, hy, -0.05 + a, hy - 0.15, -0.09 + a, hy - 0.12], c); k.P([-0.015, hy, 0.015, hy, 0.08 + a, hy - 0.12, 0.04 + a, hy - 0.15], c); k.C(0, hy, 0.024, c); };
+  // гребень на шлеме (сзади виден полосой вдоль макушки и хвостом вниз)
+  const plume = (k, c, c2) => { const hy = k.hy, a = k.sway * 0.015; for (let i = 0; i < 9; i++) { const q = i / 8 * 2 - 1, x = q * 0.12; k.E(x, hy + 0.235 - q * q * 0.06, 0.028, 0.055, i % 2 ? c2 : c); } if (!k.sl) k.P([-0.035, hy + 0.2, 0.035, hy + 0.2, 0.045 + a, hy - 0.06, a, hy - 0.14, -0.045 + a, hy - 0.06], c); };
+  const antenna = (k, c, tip) => { const hy = k.hy, p = 0.6 + 0.4 * Math.sin(k.t * 6); k.ln([0.09, hy + 0.17, 0.14, hy + 0.29], c, 0.014); k.C(0.14, hy + 0.295, 0.024 * p + 0.01, tip); };
+
+  /* ---------- одежда и предметы ---------- */
+  // плед-клетка по торсу
+  const plaid = (k, c1, c2) => { for (const b of [0.2, 0.48, 0.76]) { k.TR(-1, b, 1, b + 0.07, 0, c1); k.TR(-1, b + 0.11, 1, b + 0.125, 0, c2); } for (const a of [-0.62, -0.12, 0.38]) { k.TR(a, 0.02, a + 0.2, 0.98, 0, 'rgba(20,10,10,0.22)'); k.TR(a + 0.31, 0.02, a + 0.35, 0.98, 0, c2); } };
+  const quilt = (k, c, hi) => { for (const b of [0.22, 0.46, 0.7]) { k.TR(-1, b, 1, b + 0.025, 0, c); k.TR(-0.96, b + 0.025, 0.96, b + 0.05, 0, hi); } };
+  const studs = (k, c) => { for (let i = 0; i < 7; i++) k.C(k.tx(-0.84 + i * 0.28), k.ty(0.93), 0.013, c); };
+  const sleeveStripe = (c, t) => (k, x0, top) => { k.R(x0 < 0 ? x0 + 0.008 : x0 + k.aw - 0.033, top - 0.01, 0.025, t || 0.24, 0.008, c); };
+  const bangles = (cols) => (k, x0, top) => { for (let i = 0; i < cols.length; i++) k.R(x0 + 0.004, top - 0.27 - i * 0.026, k.aw - 0.008, 0.019, 0.009, cols[i]); };
+  const elbowPad = (c, hi) => (k, x0, top) => { k.R(x0 - 0.006, top - 0.12, k.aw + 0.012, 0.085, 0.03, c); k.R(x0 + 0.012, top - 0.13, k.aw - 0.024, 0.016, 0.006, hi); };
+  const chunky = (up, sole, tab, stripe) => ({ up, sole, tab, h: 0.12, ex: 0.032, x: (k, x0, lift) => { k.R(x0 - 0.032, lift + 0.05, k.lw + 0.064, 0.03, 0.01, sole); k.R(x0 - 0.02, lift + 0.09, k.lw + 0.04, 0.014, 0.006, stripe); } });
+  const skates = (up, frame, wheel) => ({ up, sole: frame, tab: wheel, h: 0.12, ex: 0.012, x: (k, x0, lift) => { for (let i = 0; i < 3; i++) { const x = x0 + 0.012 + i * (k.lw - 0.024) / 2; k.C(x, lift - 0.004, 0.03, wheel); k.C(x, lift - 0.004, 0.012, '#2a2a33'); } k.R(x0 - 0.016, lift + 0.026, k.lw + 0.032, 0.014, 0.005, frame); } });
+  // доска за спиной
+  const board = (k, c, c2, w) => { const y0 = k.sl ? 0.1 : 0.3, y1 = k.sl ? 0.42 : 0.92; k.ln([-0.15, y0, 0.15, y1], c, w); k.ln([-0.09, y0 + (y1 - y0) * 0.2, 0.09, y0 + (y1 - y0) * 0.8], c2, w * 0.28); };
+  const sock = (k, x0, y, c, c2) => { k.R(x0 + 0.01, y + 0.27, k.lw - 0.02, 0.15, 0.012, c); k.R(x0 + 0.01, y + 0.27, k.lw - 0.02, 0.028, 0.006, c2); };
+  const planet = (k, x, y, r, c, ring) => { k.C(x, y, r, c); k.C(x - r * 0.3, y + r * 0.25, r * 0.35, 'rgba(255,255,255,0.35)'); k.arc(x, y, r * 1.8, r * 0.55, -0.35, PI + 0.35, ring, 0.014); };
+  const wingsSmall = (k, c, c2) => { const y = k.sl ? 0.3 : 0.7, s = k.sl ? 0.6 : 1; for (const d of [-1, 1]) { k.P([d * 0.07, y + 0.05 * s, d * 0.3 * s, y + 0.14 * s, d * 0.26 * s, y + 0.06 * s, d * 0.07, y - 0.04 * s], c); k.ln([d * 0.08, y + 0.02 * s, d * 0.27 * s, y + 0.12 * s], c2, 0.012); } };
+
+  Object.assign(LOOKS, {
+    /* ================= STREET CREW ================= */
+    x_rex: { tw: 0.5, lw: 0.14, slv: 0.3, cuff: '#2a2a31', shoe: chunky('#f2f2f5', '#c9c9d2', '#d81f2a', '#d81f2a'),
+      pants(k, x0, s, y) { cargo(k, x0, s, y, '#1a1b21', '#30313a'); },
+      body(k) { yoke(k, '#2b2c35', 0.82); hem(k, '#2b2c35', 0.11); zip(k, '#3a3b45'); collarHigh(k, '#101116', '#d81f2a'); const x = k.tx(0), y = k.ty(0.55), s = sz(k); crownIcon(k, x, y, 0.09 * s, 0.05 * s, '#d81f2a'); },
+      head(k) { fade(k, '#2a1c12', '#7a5636'); capFront(k, '#d81f2a', '#8f121a'); },
+      late(k) { const y = k.nk - 0.045; k.ln([-0.11, y + 0.04, -0.07, y - 0.02, 0, y - 0.045, 0.07, y - 0.02, 0.11, y + 0.04], '#f2c14e', 0.022); diamond(k, 0, y - 0.075, 0.028, 0.04, '#f2c14e'); } },
+    x_lexi: { tw: 0.55, lw: 0.125, hem: 0.3, slv: 0.31, cuff: '#8d74d8', shoe: { up: '#ff5fa8', sole: '#ffffff', tab: '#2b2b35', h: 0.085, ex: 0.028, x: (k, x0, lift) => { k.R(x0 - 0.028, lift + 0.052, k.lw + 0.056, 0.012, 0.004, '#2b2b35'); } },
+      pants(k, x0, s, y) { cuffAnkle(k, x0, y, '#2c2d38'); side(k, x0, s, y, '#ff8fc4', 0.018); },
+      body(k) { hem(k, '#8d74d8', 0.11); k.hoodBundle('#9b82e0', '#7a62c4', 1.35); const s = sz(k), x = k.tx(0), y = k.ty(0.46); heart(k, x, y, 0.1 * s, '#ff5fa8'); heart(k, x, y, 0.055 * s, '#ffd1e6'); },
+      head(k) { bob(k, '#ff5fa8', '#ffb3d5'); k.ln([0.07, k.hy + 0.13, 0.17, k.hy + 0.06], '#ffd84a', 0.018); k.ln([0.09, k.hy + 0.1, 0.18, k.hy + 0.02], '#4fe0d0', 0.018); } },
+    x_jax: { tw: 0.5, lw: 0.145, gap: 0.035, slv: 0.1, aw: 0.11, shoe: { up: '#ffffff', sole: '#16a34a', tab: '#16a34a', h: 0.095, ex: 0.036 },
+      sleeve: () => '#e7e9ee',
+      pants(k, x0, s, y) { side(k, x0, s, y, '#ffffff', 0.02); side(k, x0, s, y, '#16a34a', 0.016, 0.028); cuffAnkle(k, x0, y, '#22242c'); },
+      body(k) { for (const d of [-1, 1]) k.TR(d < 0 ? -1 : 0.62, 0.7, d < 0 ? -0.62 : 1, 1, 0.01, '#e7e9ee'); hem(k, '#0f6b31', 0.1); zip(k, '#0f6b31', 0.014); k.TR(-0.55, 0.5, 0.55, 0.62, 0.02, '#ffffff'); number(k, 7, k.tx(0), k.ty(0.56), sz(k) * 0.85, '#0f6b31'); },
+      arm(k, x0, top) { k.R(x0 - 0.002, top - 0.12, k.aw + 0.004, 0.022, 0.008, '#16a34a'); if (x0 > 0) k.R(x0 + 0.006, top - 0.29, k.aw - 0.012, 0.035, 0.012, '#1b1b22'); },
+      head(k) { fade(k, '#17110d', '#2a1f18'); bandana(k, '#16a34a', '#d8f5e1'); } },
+    x_pixie: { tw: 0.36, lw: 0.11, gap: 0.035, hem: 0.44, slv: 0.13, cuff: '#ffd84a', shoe: sneaker('#ffd84a', '#ffffff', '#ff5fa8', '#19c2c9'),
+      sleeve: () => '#ff8a3d',
+      pants(k, x0, s, y) { k.R(x0 - 0.008, y + 0.19, k.lw + 0.016, 0.045, 0.016, '#ffd84a'); k.C(x0 + (s < 0 ? 0.04 : 0.07), y + 0.33, 0.022, s < 0 ? '#ff5fa8' : '#ffd84a'); k.C(x0 + (s < 0 ? 0.075 : 0.03), y + 0.26, 0.016, '#ffffff'); },
+      body(k) { k.TR(-1, 0.72, 1, 1, 0.03, '#ff8a3d'); for (const d of [-1, 1]) { k.ln([k.tx(d * 0.55), k.ty(0.98), k.tx(d * 0.35), k.ty(0.4)], '#19c2c9', 0.035); k.C(k.tx(d * 0.35), k.ty(0.4), 0.018, '#ffd84a'); } belt(k, '#0f8f96', '#ffd84a'); const s = sz(k), x = k.sl ? 0.28 : k.T.r - 0.03, y = k.sl ? 0.3 : 0.5;
+        k.R(x, y, 0.085 * s, 0.14 * s, 0.02, '#c9ced8'); k.R(x, y - 0.035 * s, 0.085 * s, 0.065 * s, 0.006, '#ff5fa8'); k.R(x + 0.026 * s, y + 0.035 * s, 0.032 * s, 0.035 * s, 0.008, '#4a4c58'); k.C(x + 0.02 * s, y - 0.1 * s, 0.014, '#ff5fa8'); },
+      arm: bangles(['#19c2c9', '#ff5fa8']),
+      head(k) { pigtails(k, '#ff5fa8', '#3fb8ff', '#ffd84a'); k.ln([-0.06, k.hy + 0.15, -0.03, k.hy + 0.04], '#8ee84a', 0.02); } },
+    x_neo: { tw: 0.46, hem: 0.34, slv: 0.29, cuff: '#1f7a45', shoe: sneaker('#2b2d35', '#f4f4f6', '#35d07f', '#35d07f'),
+      pants(k, x0, s, y) { k.R(x0 - 0.004, y + 0.2, k.lw + 0.008, 0.02, 0, '#35d07f'); },
+      body(k) { hem(k, '#1f7a45', 0.09); k.hoodBundle('#2a9d5a', '#1f7a45', 1.2); if (!k.sl) { k.R(-0.14, 0.78, 0.28, 0.36, 0.035, '#20232b'); k.R(-0.14, 0.78, 0.28, 0.05, 0.02, '#343846'); k.R(-0.09, 0.64, 0.18, 0.16, 0.02, '#2b2f3a'); k.R(-0.05, 0.6, 0.1, 0.022, 0.008, '#35ffa0'); k.R(-0.05, 0.555, 0.1, 0.022, 0.008, 'rgba(53,255,160,0.5)'); for (const d of [-1, 1]) k.ln([d * 0.13, 0.77, d * 0.17, 0.84], '#20232b', 0.035); } else k.pack(0.3, 0.3, '#20232b', '#35d07f', '#343846'); },
+      head(k) { fade(k, '#14110f', '#2b231d'); k.phones('#20232b', '#35ffa0', 1.05); } },
+    x_vixen: { tw: 0.4, lw: 0.115, hem: 0.45, slv: 0.29, cuff: '#1c1520', glove: '#1c1520', shoe: { up: '#141016', sole: '#3a2a46', tab: '#a45cff', h: 0.19, ex: 0.01, x: (k, x0, lift) => { for (const h of [0.16, 0.12]) { k.R(x0 - 0.01, lift + h, k.lw + 0.02, 0.016, 0.006, '#4a3a58'); k.R(x0 + k.lw / 2 - 0.015, lift + h + 0.004, 0.03, 0.022, 0.006, '#cfd6e0'); } } },
+      pants(k, x0, s, y) { if (s < 0) k.R(x0 - 0.004, y + 0.34, k.lw + 0.008, 0.024, 0.006, '#4a3a58'); },
+      body(k) { yoke(k, '#2e2236', 0.8); hem(k, '#0f0b12', 0.1); k.ln([k.tx(-0.9), k.ty(0.8), k.tx(0), k.ty(0.6), k.tx(0.9), k.ty(0.8)], '#4a3a58', 0.012); studs(k, '#cfd6e0'); collarHigh(k, '#1c1520', '#a45cff'); const s = sz(k); bolt(k, k.tx(0), k.ty(0.4), 0.9 * s, '#a45cff'); if (!k.sl) k.ln([k.tx(0.95), k.ty(0.06), k.tx(0.75), k.ty(-0.22), k.tx(0.4), k.ty(-0.12), k.tx(0.2), k.ty(0.04)], '#cfd6e0', 0.012); },
+      arm: elbowPad('#2e2236', '#4a3a58'),
+      head(k) { k.cap('#2a1733', 0.09, 0.008); pony(k, '#8a3ffc', '#c79bff', '#141016', 0.34, 0.07); for (let i = 0; i < 3; i++) k.ln([-0.13, k.hy + 0.02 - i * 0.035, -0.06, k.hy + 0.05 - i * 0.035], '#a45cff', 0.01); rings(k, '#cfd6e0'); } },
+    x_tony: { tw: 0.47, slv: 0.28, cuff: '#365f8f', shoe: sneaker('#b23a2e', '#f2ead8', '#f2ead8', '#f2ead8'),
+      pants(k, x0, s, y) { k.R(x0 + 0.015, y + 0.3, k.lw - 0.03, 0.014, 0, '#8a7a5c'); cargo(k, x0, s, y, '#6e6048', '#837256'); cuffAnkle(k, x0, y, '#5a4e3a'); },
+      body(k) { k.TR(-0.96, -0.09, 0.96, 0.08, 0.02, '#f1efe8'); hem(k, '#365f8f', 0.11); yoke(k, '#5b88bd', 0.76); k.ln([k.tx(-1), k.ty(0.76), k.tx(1), k.ty(0.76)], '#e6c46a', 0.008); for (const a of [-0.55, 0.55]) k.ln([k.tx(a), k.ty(0.74), k.tx(a * 0.65), k.ty(0.14)], '#365f8f', 0.012); board(k, '#e8b14a', '#b23a2e', 0.13); const y0 = k.sl ? 0.1 : 0.3, y1 = k.sl ? 0.42 : 0.92; for (const f of [0.12, 0.88]) { const x = -0.15 + 0.3 * f, y = y0 + (y1 - y0) * f; k.C(x - 0.085, y + 0.03, 0.03, '#f4f4f6'); k.C(x + 0.085, y - 0.03, 0.03, '#f4f4f6'); } },
+      head(k) { shaggy(k, '#6a4326', '#9a6a40'); beanie(k, '#d99a14', '#b37d0c'); } },
+    x_blaze: { tw: 0.44, slv: 0.28, cuff: '#ffffff', shoe: sneaker('#ffffff', '#1e4fd6', '#d6232b', '#d6232b'),
+      pants(k, x0, s, y) { k.R(x0, y + 0.5, k.lw, 0.45, 0.04, s < 0 ? '#d6232b' : '#1e4fd6'); side(k, x0, s, y, '#ffffff', 0.022); cuffAnkle(k, x0, y, '#1b1e2a'); },
+      sleeve: (k, s) => (s < 0 ? '#d6232b' : '#1e4fd6'),
+      body(k) { k.TR(0, 0, 1, 1, 0.03, '#1e4fd6'); k.P([k.tx(-0.1), k.ty(1), k.tx(0.3), k.ty(1), k.tx(0.1), k.ty(0), k.tx(-0.3), k.ty(0)], '#ffffff'); hem(k, '#1b1e2a', 0.08); flame(k, k.tx(0), k.ty(0.34), 0.07 * sz(k), 0.17 * sz(k), '#ff9a1f', '#ffe05a'); },
+      head(k) { k.spikes('#e0631a', 8, 0.2, PI - 0.2, 0.09, 6, 0.004); short(k, '#c9520f', '#ff9a50'); headBand(k, '#ffffff', '#d6232b'); } },
+    x_knox: { tw: 0.51, lw: 0.14, slv: 0.3, cuff: '#2a2b30', glove: '#2a2b30', shoe: boot('#3a3226', '#1c1a16', '#ffd21f', '#57493a'),
+      pants(k, x0, s, y) { cargo(k, x0, s, y, '#1f2026', '#ffd21f'); kneePad(k, x0, y - 0.05, '#31323b', '#ffd21f'); },
+      body(k) { yoke(k, '#2a2b30', 0.82); hem(k, '#c79a00', 0.1); rows(k, [0.38], '#dfe3ea', 0.075); rows(k, [0.405], '#9aa2b0', 0.02); k.TR(-0.34, 0.5, 0.34, 0.74, 0.02, '#2a2b30'); diamond(k, k.tx(0), k.ty(0.62), 0.05 * sz(k), 0.075 * sz(k), '#ffd21f'); },
+      arm: elbowPad('#2a2b30', '#dfe3ea'),
+      head(k) { short(k, '#3a2a1c', '#5a4330'); goggles(k, '#2a2b30', '#ffd21f', '#7fe3ff'); } },
+    x_luna: { tw: 0.39, lw: 0.115, hem: 0.52, slv: 0.27, cuff: '#8a7cff', shoe: { up: '#e9ecf6', sole: '#8a7cff', tab: '#4de1ff', h: 0.16, ex: 0.014, x: (k, x0, lift) => { k.R(x0 - 0.014, lift + 0.1, k.lw + 0.028, 0.018, 0.006, '#4de1ff'); } },
+      pants(k, x0, s, y) { k.R(x0 - 0.002, y + 0.5, k.lw + 0.004, 0.035, 0.008, '#e9ecf6'); side(k, x0, s, y, '#8a7cff', 0.014); },
+      body(k) { if (!k.sl) k.R(k.T.l + 0.025, 0.53, k.tw - 0.05, 0.1, 0.02, k.o.skin); hem(k, '#8a7cff', 0.09); k.ln([k.tx(-1), k.ty(0.1), k.tx(1), k.ty(0.1)], '#4de1ff', 0.01); const s = sz(k), x = k.tx(0), y = k.ty(0.5); k.C(x, y, 0.078 * s, '#fdf6c8'); k.C(x + 0.038 * s, y + 0.022 * s, 0.068 * s, k.o.torso); },
+      head(k) { flow(k, '#cfd8ea', '#ffffff', 0.34, 0.165, 0.035); sparkle(k, 0.14, k.hy + 0.14, 0.04, '#ffffff', 1); } },
+
+    /* ================= EXTREME TEAM ================= */
+    x_rider: { tw: 0.5, lw: 0.14, slv: 0.3, cuff: '#14151b', glove: '#14151b', shoe: boot('#181a21', '#ff6a1f', '#ff6a1f', '#2c2f3a'),
+      pants(k, x0, s, y) { kneePad(k, x0, y, '#ff6a1f', '#2a2c35'); side(k, x0, s, y, '#ff6a1f', 0.018); },
+      body(k) { yoke(k, '#ff6a1f', 0.8); hem(k, '#14151b', 0.11); k.TR(-0.5, 0.18, 0.5, 0.82, 0.04, '#2b2e39'); for (const b of [0.3, 0.45, 0.6]) k.TR(-0.38, b, 0.38, b + 0.08, 0.02, '#414655'); k.TR(-0.08, 0.2, 0.08, 0.8, 0.02, '#ff6a1f'); },
+      arm(k, x0, top) { elbowPad('#2b2e39', '#ff6a1f')(k, x0, top); k.E(x0 + k.aw / 2, top - 0.02, k.aw * 0.66, 0.045, '#2b2e39'); },
+      head(k) { helmet(k, '#1d1f27', '#ff6a1f', '#3b3f4c'); k.R(-0.06, k.hy + 0.02, 0.12, 0.03, 0.01, '#ff6a1f'); } },
+    x_storm: { tw: 0.55, lw: 0.145, hem: 0.36, slv: 0.3, cuff: '#0f2a55', glove: '#10141f', shoe: boot('#232a3d', '#e8f4ff', '#35c6ff', '#48526e'),
+      pants(k, x0, s, y) { k.R(x0 - 0.012, y + 0.3, k.lw + 0.024, 0.17, 0.04, '#27324d'); k.R(x0 - 0.012, y + 0.17, k.lw + 0.024, 0.035, 0.012, '#35c6ff'); },
+      body(k) { yoke(k, '#e8f4ff', 0.78); board(k, '#ff4f5e', '#ffffff', 0.15); quilt(k, 'rgba(8,30,70,0.35)', 'rgba(255,255,255,0.25)'); collarHigh(k, '#0f2a55', '#35c6ff'); },
+      arm(k, x0, top) { for (const h of [0.08, 0.17]) k.R(x0, top - h, k.aw, 0.012, 0, 'rgba(8,30,70,0.35)'); },
+      head(k) { beanie(k, '#1d6fd1', '#e8f4ff', '#ffffff'); goggles(k, '#10141f', '#ff8a1f', '#ffd36b', 0.075); } },
+    x_flip: { tw: 0.39, lw: 0.115, hem: 0.43, slv: 0.11, cuff: null, shoe: sneaker('#2ec4b6', '#f4f4f6', '#ffffff', '#ffffff'),
+      pants(k, x0, s, y) { kneePad(k, x0, y, '#2c313c', '#2ec4b6'); cuffAnkle(k, x0, y, '#4b5262'); },
+      body(k) { hem(k, '#2ec4b6', 0.08); k.TR(-1, 0.86, -0.45, 1, 0.01, k.o.skin); k.TR(0.45, 0.86, 1, 1, 0.01, k.o.skin); k.ln([k.tx(-0.7), k.ty(0.7), k.tx(0), k.ty(0.4), k.tx(0.7), k.ty(0.7)], '#2ec4b6', 0.045); k.ln([k.tx(-0.7), k.ty(0.55), k.tx(0), k.ty(0.25), k.tx(0.7), k.ty(0.55)], '#ffffff', 0.018); },
+      arm(k, x0, top) { for (let i = 0; i < 3; i++) k.R(x0 + 0.008, top - 0.24 - i * 0.026, k.aw - 0.016, 0.018, 0.006, '#e8e2d2'); },
+      head(k) { knot(k, '#2b1c14', '#6a4a36', '#2ec4b6'); headBand(k, '#2ec4b6'); } },
+    x_roller: { tw: 0.41, lw: 0.12, hem: 0.45, slv: 0.28, cuff: '#19d3da', shoe: skates('#e81e8c', '#c9ced8', '#ffe14a'),
+      pants(k, x0, s, y) { kneePad(k, x0, y, '#19d3da', '#ffffff'); },
+      body(k) { yoke(k, '#19d3da', 0.8); hem(k, '#19d3da', 0.1); k.P([k.tx(-1), k.ty(0.62), k.tx(1), k.ty(0.42), k.tx(1), k.ty(0.26), k.tx(-1), k.ty(0.46)], '#ffe14a'); star(k, k.tx(0), k.ty(0.66), 0.06 * sz(k), '#ffffff'); if (k.sl) for (const d of [-1, 1]) for (let i = 0; i < 3; i++) k.C(d * 0.275 + (i - 1) * 0.055, 0.015, 0.024, '#ffe14a'); },
+      arm: elbowPad('#19d3da', '#ffffff'),
+      head(k) { pony(k, '#5a2e1c', '#a35c3a', '#ffe14a', 0.24, -0.02); k.curls('#5a2e1c', '#a35c3a', k.sway * 0.04, k.hy - 0.13, 0.055, 0.075, 0.048, 7, -PI, PI); helmet(k, '#e81e8c', '#ffe14a', '#9c1260'); } },
+    x_turbo: { tw: 0.45, slv: 0.3, cuff: '#f5f7fb', glove: '#d91e28', noSeam: true, shoe: sneaker('#1746c9', '#10131c', '#ffffff', '#ffffff'),
+      pants(k, x0, s, y) { side(k, x0, s, y, '#d91e28', 0.026); side(k, x0, s, y, '#ffffff', 0.012, 0.032); },
+      body(k) { yoke(k, '#f5f7fb', 0.8); belt(k, '#10131c', '#c9ced8'); for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) k.TR(-0.72 + i * 0.24, 0.24 + j * 0.08, -0.72 + i * 0.24 + 0.24, 0.32 + j * 0.08, 0, (i + j) % 2 ? '#10131c' : '#f5f7fb'); const s = sz(k); k.C(k.tx(0), k.ty(0.6), 0.075 * s, '#f5f7fb'); number(k, 1, k.tx(0), k.ty(0.6), s, '#d91e28'); },
+      arm: sleeveStripe('#d91e28', 0.28),
+      head(k) { helmet(k, '#f5f7fb', '#1746c9', '#10131c'); k.P([-0.03, k.hy + 0.2, 0.03, k.hy + 0.2, 0.012, k.hy + 0.29, -0.012, k.hy + 0.29], '#d91e28'); k.R(-0.11, k.hy - 0.02, 0.22, 0.026, 0.01, '#d91e28'); } },
+    x_summit: { tw: 0.5, lw: 0.14, slv: 0.29, cuff: '#1f4a3a', glove: '#5a4634', shoe: boot('#6b4a2c', '#2a1f14', '#e0a020', '#8a6a44'),
+      pants(k, x0, s, y) { cargo(k, x0, s, y, '#4a4636', '#6a634c'); k.R(x0 - 0.006, y + 0.2, k.lw + 0.012, 0.04, 0.012, '#b8432a'); },
+      body(k) { yoke(k, '#1f4a3a', 0.82); hem(k, '#1f4a3a', 0.1); const s = k.sl ? 0.62 : 1, top = k.sl ? 0.42 : 0.92;
+        k.R(-0.17 * s, top, 0.34 * s, 0.5 * s, 0.05, '#c9542c'); k.R(-0.17 * s, top, 0.34 * s, 0.1 * s, 0.03, '#a53e1c'); k.R(-0.12 * s, top - 0.27 * s, 0.24 * s, 0.16 * s, 0.03, '#a53e1c'); k.R(-0.2 * s, top + 0.075 * s, 0.4 * s, 0.085 * s, 0.04, '#5f7d3a'); for (const d of [-1, 1]) { k.R(d * 0.1 * s - 0.012, top + 0.075 * s, 0.024, 0.085 * s, 0.004, '#2a1f14'); k.R(d * 0.09 * s - 0.012, top - 0.03, 0.024, 0.22 * s, 0.006, '#2a1f14'); } k.arc(0.17 * s, top - 0.33 * s, 0.055 * s, 0.08 * s, -1.4, 1.6, '#e8c04a', 0.02); },
+      head(k) { short(k, '#8a5a30', '#b07e4a'); specs(k, '#e8601f', '#7fe3ff'); headBand(k, '#2a2a30', null, 0.04); } },
+    x_wave: { tw: 0.44, slv: 0.13, cuff: null, shoe: sneaker('#f2ead8', '#e0b25a', '#1aa7e0', '#1aa7e0'),
+      pants(k, x0, s, y) { shorts(k, x0, y, 0.33); k.R(x0 - 0.008, y + 0.5, k.lw + 0.016, 0.21, 0.025, '#e8d29a'); side(k, x0, s, y + 0.205, '#1aa7e0', 0.02); k.R(x0 - 0.008, y + 0.31, k.lw + 0.016, 0.022, 0.006, '#c9ac6a'); },
+      legs: '#e8d29a',
+      body(k) { for (const [a, b, c] of [[-0.6, 0.72, '#ffffff'], [0.45, 0.6, '#ffd23a'], [-0.25, 0.36, '#ffd23a'], [0.6, 0.22, '#ffffff'], [-0.7, 0.14, '#ff6a5a'], [0.15, 0.82, '#ff6a5a']]) flower(k, k.tx(a), k.ty(b), 0.026, c, '#0f6b8f'); hem(k, '#0f86c2', 0.05); k.P([k.tx(-0.35), k.ty(1), k.tx(0.35), k.ty(1), k.tx(0), k.ty(0.86)], '#0f86c2'); },
+      arm(k, x0, top) { if (x0 < 0) { k.R(x0 + 0.005, top - 0.28, k.aw - 0.01, 0.022, 0.008, '#ff6a5a'); k.C(x0 + k.aw / 2, top - 0.29, 0.016, '#ffd23a'); } },
+      head(k) { shaggy(k, '#e3b866', '#fbe2a4'); } },
+    x_dash: { tw: 0.37, lw: 0.108, gap: 0.04, hem: 0.45, slv: 0.06, aw: 0.088, shoe: sneaker('#ff7a00', '#ffffff', '#1b1b22', '#c6ff1a'),
+      sleeve: () => '#ff7a00',
+      pants(k, x0, s, y) { shorts(k, x0, y, 0.34); k.R(x0 - 0.004, y + 0.5, k.lw + 0.008, 0.17, 0.02, '#1f2028'); side(k, x0, s, y + 0.17, '#ff7a00', 0.014); sock(k, x0, y - 0.09, '#ffffff', '#ff7a00'); },
+      body(k) { k.TR(-1, 0.78, -0.5, 1, 0.01, k.o.skin); k.TR(0.5, 0.78, 1, 1, 0.01, k.o.skin); hem(k, '#d96200', 0.07); k.TR(-0.68, 0.28, 0.68, 0.7, 0.015, '#ffffff'); const s = sz(k); number(k, 42, k.tx(0), k.ty(0.49), s, '#1b1b22'); for (const a of [-0.56, 0.56]) { k.C(k.tx(a), k.ty(0.66), 0.01, '#8a8f9c'); k.C(k.tx(a), k.ty(0.32), 0.01, '#8a8f9c'); } },
+      arm(k, x0, top) { if (x0 < 0) { k.R(x0 + 0.004, top - 0.265, k.aw - 0.008, 0.05, 0.014, '#14151b'); k.R(x0 + 0.02, top - 0.274, k.aw - 0.04, 0.03, 0.008, '#35ffd0'); } },
+      head(k) { fade(k, '#14100d', '#3a2c22'); k.ln([-0.09, k.hy + 0.03, -0.02, k.hy + 0.06], '#ff7a00', 0.008); } },
+    x_volt: { tw: 0.43, lw: 0.125, slv: 0.28, cuff: '#c6ff1a', glove: '#14151c', shoe: glowShoe('#14151c', '#27e8ff', '39,232,255'),
+      pants(k, x0, s, y) { kneePad(k, x0, y, '#c6ff1a', '#14151c'); k.ln([x0 + (s < 0 ? 0.02 : k.lw - 0.02), y + 0.48, x0 + (s < 0 ? 0.06 : k.lw - 0.06), y + 0.4, x0 + (s < 0 ? 0.02 : k.lw - 0.02), y + 0.36], '#27e8ff', 0.016); },
+      body(k) { yoke(k, '#c6ff1a', 0.82); hem(k, '#27e8ff', 0.07); for (const d of [-1, 1]) k.ln([k.tx(d), k.ty(0.8), k.tx(d * 0.45), k.ty(0.12)], '#27e8ff', 0.022); const s = sz(k); glow(k, k.tx(0), k.ty(0.5), 0.14 * s, '198,255,26', 0.3); bolt(k, k.tx(0), k.ty(0.5), 1.5 * s, '#c6ff1a'); },
+      arm: sleeveStripe('#c6ff1a'),
+      head(k) { short(k, '#14151c'); k.P([-0.045, k.hy - 0.01, -0.04, k.hy + 0.16, -0.075, k.hy + 0.27, -0.01, k.hy + 0.22, 0.03, k.hy + 0.31, 0.025, k.hy + 0.21, 0.08, k.hy + 0.24, 0.045, k.hy + 0.14, 0.045, k.hy - 0.01], '#27e8ff'); headBand(k, '#c6ff1a', null, 0.02); } },
+    x_freya: { tw: 0.41, lw: 0.125, hem: 0.45, slv: 0.27, cuff: '#ffd21f', shoe: sneaker('#ffd21f', '#14141a', '#14141a', '#14141a'),
+      pants(k, x0, s, y) { side(k, x0, s, y, '#ffd21f', 0.03); k.R(x0 - 0.004, y + 0.19, k.lw + 0.008, 0.024, 0, '#ffd21f'); },
+      body(k) { yoke(k, '#ffd21f', 0.74); hem(k, '#ffd21f', 0.11); k.P([k.tx(-1), k.ty(0.74), k.tx(0), k.ty(0.52), k.tx(1), k.ty(0.74)], '#ffd21f'); for (const b of [0.34, 0.22]) k.ln([k.tx(-0.6), k.ty(b + 0.08), k.tx(0), k.ty(b), k.tx(0.6), k.ty(b + 0.08)], '#ffd21f', 0.02); },
+      arm: sleeveStripe('#ffd21f'),
+      head(k) { oneBraid(k, '#e8c56a', '#c9a04a', '#14141a', 8); k.R(-0.04, k.hy - 0.03, 0.08, 0.028, 0.012, '#ffd21f'); for (const d of [-1, 1]) k.ln([d * 0.02, k.hy + 0.16, d * 0.11, k.hy + 0.04], '#a9833a', 0.012); } },
+
+    /* ================= FUTURE CREW ================= */
+    x_zero: { tw: 0.42, lw: 0.12, slv: 0.29, cuff: '#2ff5e0', glove: '#aab3c2', noSeam: true, shoe: glowShoe('#dfe5ee', '#2ff5e0', '47,245,224'),
+      pants(k, x0, s, y) { k.ln([x0 + k.lw / 2, y + 0.48, x0 + k.lw / 2, y + 0.13], '#2ff5e0', 0.014); k.R(x0 - 0.004, y + 0.33, k.lw + 0.008, 0.035, 0.012, '#8f99ab'); },
+      body(k) { yoke(k, '#8f99ab', 0.82); hem(k, '#8f99ab', 0.09); const x = k.tx(0); for (const d of [-1, 1]) k.ln([k.tx(d * 0.85), k.ty(0.82), k.tx(d * 0.25), k.ty(0.56), k.tx(d * 0.25), k.ty(0.1)], '#2ff5e0', 0.016); glow(k, x, k.ty(0.66), 0.09 * sz(k), '47,245,224', 0.5); k.arc(x, k.ty(0.66), 0.038 * sz(k), 0.038 * sz(k), 0, PI * 2, '#dffffa', 0.014); collarHigh(k, '#aab3c2', '#2ff5e0'); },
+      arm(k, x0, top) { k.R(x0 + 0.012, top - 0.1, k.aw - 0.024, 0.016, 0.006, '#2ff5e0'); },
+      head(k) { short(k, '#e6ebf4', '#ffffff'); k.ln([0, k.hy + 0.165, 0, k.hy - 0.05], '#2ff5e0', 0.018); for (const d of [-1, 1]) { k.C(d * (k.hrx + 0.012), k.hy - 0.01, 0.034, '#8f99ab'); k.C(d * (k.hrx + 0.012), k.hy - 0.01, 0.015, '#2ff5e0'); } } },
+    x_aria: { tw: 0.41, lw: 0.115, hem: 0.46, slv: 0.29, cuff: '#3ef0ff', shoe: { up: '#1b1830', sole: '#ff4fd0', tab: '#3ef0ff', h: 0.13, ex: 0.016, x: (k, x0, lift) => { k.R(x0 - 0.016, lift + 0.07, k.lw + 0.032, 0.014, 0.005, '#3ef0ff'); } },
+      pants(k, x0, s, y) { side(k, x0, s, y, '#ff4fd0', 0.016); k.R(x0 - 0.006, y + 0.2, k.lw + 0.012, 0.035, 0.012, '#3b3566'); },
+      body(k) { const y = shY(k) + 0.02; k.P([-0.24, y - 0.02, -0.17, y + 0.14, -0.09, y + 0.03, 0.09, y + 0.03, 0.17, y + 0.14, 0.24, y - 0.02], '#3b3566'); k.ln([-0.24, y - 0.02, -0.17, y + 0.14, -0.09, y + 0.03], '#3ef0ff', 0.012); k.ln([0.24, y - 0.02, 0.17, y + 0.14, 0.09, y + 0.03], '#3ef0ff', 0.012); hem(k, '#ff4fd0', 0.08); for (const d of [-1, 1]) k.ln([k.tx(d * 0.9), k.ty(0.62), k.tx(0), k.ty(0.42)], '#3ef0ff', 0.02); diamond(k, k.tx(0), k.ty(0.62), 0.045 * sz(k), 0.075 * sz(k), '#ff4fd0'); },
+      arm(k, x0, top) { k.R(x0 - 0.004, top - 0.16, k.aw + 0.008, 0.022, 0.01, '#ff4fd0'); },
+      head(k) { buns(k, '#ff6ac8', '#ffc0ea', '#3ef0ff'); rings(k, '#3ef0ff'); } },
+    x_cyber: { tw: 0.48, lw: 0.135, slv: 0.28, cuff: '#ff2a55', shoe: glowShoe('#1d1f27', '#ff2a55', '255,42,85'),
+      pants(k, x0, s, y) { if (s < 0) { k.R(x0 + 0.01, y + 0.4, k.lw - 0.02, 0.2, 0.02, '#4a4f5e'); for (const h of [0.36, 0.28]) k.C(x0 + k.lw / 2, y + h, 0.015, '#ff2a55'); } else k.ln([x0 + 0.03, y + 0.47, x0 + 0.03, y + 0.3, x0 + 0.09, y + 0.22], '#27e8ff', 0.014); },
+      body(k) { yoke(k, '#3a3f4e', 0.8); hem(k, '#14151c', 0.1); k.TR(-0.22, 0.14, 0.22, 0.78, 0.02, '#14151c'); for (let i = 0; i < 4; i++) k.TR(-0.14, 0.2 + i * 0.14, 0.14, 0.28 + i * 0.14, 0.008, i === Math.floor(k.t * 5) % 4 ? '#ff2a55' : '#5a2030'); k.ln([k.tx(-0.9), k.ty(0.6), k.tx(-0.45), k.ty(0.45), k.tx(-0.45), k.ty(0.2)], '#27e8ff', 0.014); },
+      arm(k, x0, top) { if (x0 < 0) return; k.R(x0 - 0.004, top + 0.015, k.aw + 0.008, 0.37, 0.04, '#9aa3b5'); k.E(x0 + k.aw / 2, top - 0.02, k.aw * 0.72, 0.05, '#c9d0dc'); for (const h of [0.11, 0.22]) { k.R(x0, top - h, k.aw, 0.022, 0.006, '#4a4f5e'); k.C(x0 + k.aw / 2, top - h - 0.011, 0.014, '#27e8ff'); } k.R(x0 + 0.01, top - 0.355, k.aw - 0.02, 0.07, 0.025, '#c9d0dc'); k.ln([x0 + k.aw / 2, top - 0.385, x0 + k.aw / 2, top - 0.425], '#4a4f5e', 0.012); },
+      head(k) { const hy = k.hy; k.cap('#3a3f4e', 0.08, 0.006); k.spikes('#ff2a55', 6, 0.5, 1.9, 0.08, 3, 0.002); k.E(-0.045, hy + 0.085, 0.095, 0.085, '#ff2a55'); k.ln([0.05, hy + 0.12, 0.1, hy + 0.06, 0.1, hy - 0.04], '#27e8ff', 0.014); k.C(0.1, hy - 0.05, 0.02, '#27e8ff'); } },
+    x_nixa: { tw: 0.38, lw: 0.11, gap: 0.035, hem: 0.45, slv: 0.3, cuff: '#c9d2e2', glove: '#f4f7fc', noSeam: true, shoe: { up: '#f4f7fc', sole: '#9fb0cc', tab: '#6fd6ff', h: 0.2, ex: 0.006, x: (k, x0, lift) => { k.R(x0 - 0.006, lift + 0.2, k.lw + 0.012, 0.02, 0.008, '#9fb0cc'); } },
+      pants(k, x0, s, y) { side(k, x0, s, y, '#c9d2e2', 0.022); },
+      body(k) { if (!k.sl) { const sw = k.sway2 * 0.018; for (const d of [-1, 1]) k.P([d * 0.03, k.ty(0.04), d * 0.17, k.ty(0.04), d * 0.2 + sw, k.ty(-0.5), d * 0.07 + sw, k.ty(-0.38)], '#e6ecf5'); } k.TR(-1, 0, 1, 0.06, 0.02, '#9fb0cc'); k.ln([k.tx(0), k.ty(0.9), k.tx(0), k.ty(0.12)], '#6fd6ff', 0.018); collarHigh(k, '#e6ecf5', '#9fb0cc'); },
+      head(k) { bob(k, '#dfe6f2', '#ffffff'); visor(k, '#3a4256', '111,214,255'); } },
+    x_hacker: { tw: 0.48, lw: 0.135, hem: 0.33, slv: 0.3, cuff: '#0b0d11', glove: '#23262e', shoe: sneaker('#14161c', '#3a3f4a', '#2bff7a', '#2bff7a'),
+      pants(k, x0, s, y) { cargo(k, x0, s, y, '#14161c', '#262a33'); },
+      body(k) { hem(k, '#0b0d11', 0.09); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const ph = (k.t * 2 + i * 0.73 + j * 0.31) % 1, a = -0.66 + i * 0.33; if ((i * 7 + j * 3) % 5 < 4) k.TR(a - 0.04, 0.16 + j * 0.15, a + 0.04, 0.25 + j * 0.15, 0.003, 'rgba(43,255,122,' + (0.25 + 0.65 * ((ph + j * 0.22) % 1)) + ')'); } },
+      head(k) { hood(k, '#1b1e27', '#0b0d11', '#2b303d'); k.P([-0.04, k.hy + 0.22, 0.04, k.hy + 0.22, 0, k.hy + 0.28], '#1b1e27'); for (const d of [-1, 1]) { k.R(d * 0.205 - 0.022, k.hy + 0.055, 0.044, 0.04, 0.012, '#0b0d11'); k.R(d * 0.205 - 0.015, k.hy + 0.045, 0.03, 0.018, 0.006, '#2bff7a'); k.C(d * 0.205, k.hy + 0.036, 0.04, 'rgba(43,255,122,0.25)'); } } },
+    x_orbit: { tw: 0.52, lw: 0.15, gap: 0.035, slv: 0.3, cuff: '#ff7a1f', glove: '#ff7a1f', shoe: boot('#e8ecf4', '#6a7286', '#ff7a1f', '#c4cbd8'),
+      pants(k, x0, s, y) { k.R(x0 - 0.006, y + 0.34, k.lw + 0.012, 0.05, 0.016, '#c4cbd8'); k.R(x0 - 0.006, y + 0.2, k.lw + 0.012, 0.028, 0.008, '#ff7a1f'); },
+      body(k) { yoke(k, '#c4cbd8', 0.84); hem(k, '#ff7a1f', 0.08); const s = sz(k); planet(k, k.tx(0), k.ty(0.48), 0.085 * s, '#4a7dff', '#ffd34d'); star(k, k.tx(-0.6), k.ty(0.72), 0.035 * s, '#ff7a1f'); star(k, k.tx(0.58), k.ty(0.26), 0.03 * s, '#ff7a1f'); k.C(k.tx(0.62), k.ty(0.72), 0.026 * s, '#ff5a6a'); },
+      arm(k, x0, top) { k.R(x0 - 0.002, top - 0.11, k.aw + 0.004, 0.03, 0.01, '#ff7a1f'); if (x0 < 0) star(k, x0 + k.aw / 2, top - 0.06, 0.024, '#4a7dff'); },
+      head(k) { short(k, '#2b1c14'); bubble(k, '#e8ecf4', '#c4cbd8'); } },
+    x_titan: { tw: 0.56, lw: 0.17, gap: 0.03, hem: 0.4, hrx: 0.14, slv: 0.3, aw: 0.12, cuff: '#2b2f38', glove: '#3a404c', noSeam: true, shoe: { up: '#515968', sole: '#1c1f26', tab: '#ff9a1f', h: 0.15, ex: 0.028, x: (k, x0, lift) => { k.R(x0 - 0.028, lift + 0.1, k.lw + 0.056, 0.022, 0.006, '#ff9a1f'); } },
+      pants(k, x0, s, y) { greave(k, x0, y, '#6d7688', '#98a2b6', '#ff9a1f'); k.C(x0 + k.lw / 2, y + 0.4, 0.032, '#2b2f38'); },
+      body(k) { k.TR(-0.82, 0.14, 0.82, 0.9, 0.05, '#6d7688'); k.TR(-0.82, 0.78, 0.82, 0.9, 0.02, '#98a2b6'); belt(k, '#2b2f38', '#ff9a1f'); const s = sz(k), x = k.tx(0), y = k.ty(0.52); k.C(x, y, 0.095 * s, '#2b2f38'); glow(k, x, y, 0.075 * s, '255,154,31', 0.7); k.C(x, y, 0.024 * s, '#fff2d0'); for (const d of [-1, 1]) { k.ln([k.tx(d * 0.3), k.ty(0.68), k.tx(d * 0.62), k.ty(0.8)], '#2b2f38', 0.03); for (const b of [0.26, 0.68]) k.C(k.tx(d * 0.66), k.ty(b), 0.014, '#2b2f38'); } },
+      arm(k, x0, top) { const d = x0 < 0 ? -1 : 1, cx = x0 + k.aw / 2 + d * 0.02; k.R(cx - 0.095, top + 0.085, 0.19, 0.16, 0.06, '#6d7688'); k.R(cx - 0.095, top + 0.085, 0.19, 0.04, 0.02, '#98a2b6'); k.R(cx - 0.095, top - 0.045, 0.19, 0.028, 0.008, '#ff9a1f'); k.C(cx, top + 0.01, 0.018, '#2b2f38'); k.R(x0 - 0.006, top - 0.17, k.aw + 0.012, 0.13, 0.025, '#515968'); },
+      head(k) { const hy = k.hy; k.cap('#6d7688', 0.12, 0.03); k.R(-0.016, hy + 0.195, 0.032, 0.29, 0.008, '#ff9a1f'); k.R(-k.hrx - 0.02, hy - 0.07, k.hrx * 2 + 0.04, 0.05, 0.018, '#3a404c'); for (const d of [-1, 1]) { k.R(d * (k.hrx + 0.028) - 0.028, hy + 0.07, 0.056, 0.14, 0.016, '#3a404c'); k.C(d * (k.hrx + 0.028), hy + 0.0, 0.017, '#ff9a1f'); } } },
+    x_echo: { tw: 0.43, lw: 0.125, slv: 0.29, cuff: '#39ff88', shoe: glowShoe('#0f2a1c', '#39ff88', '57,255,136'),
+      pants(k, x0, s, y) { k.ln([x0 + (s < 0 ? 0.025 : k.lw - 0.025), y + 0.48, x0 + (s < 0 ? 0.025 : k.lw - 0.025), y + 0.13], '#39ff88', 0.016); },
+      body(k) { yoke(k, '#123d27', 0.82); hem(k, '#123d27', 0.09); for (let i = -3; i <= 3; i++) { const h = 0.08 + 0.22 * Math.abs(Math.sin(k.t * 7 + i * 1.7)), a = i * 0.22; k.TR(a - 0.07, 0.48 - h, a + 0.07, 0.48 + h, 0.006, i % 2 ? '#39ff88' : '#b6ffd6'); } },
+      arm: sleeveStripe('#39ff88'),
+      head(k) { short(k, '#0f3a2a', '#39ff88'); k.spikes('#39ff88', 4, 1.15, 2.0, 0.05, 1, 0.01); for (const d of [-1, 1]) k.C(d * (k.hrx + 0.04), k.hy, 0.11, 'rgba(57,255,136,0.22)'); k.phones('#0f2a1c', '#39ff88', 1.3); } },
+    x_nova: { tw: 0.44, slv: 0.29, cuff: '#2a5fd0', glove: '#6a4a30', noSeam: true, shoe: boot('#2a5fd0', '#10192e', '#f4f7fc', '#f4f7fc'),
+      pants(k, x0, s, y) { side(k, x0, s, y, '#2a5fd0', 0.026); cuffAnkle(k, x0, y, '#2a5fd0'); },
+      body(k) { wingsSmall(k, '#2a5fd0', '#7fd4ff'); yoke(k, '#2a5fd0', 0.8); belt(k, '#1b3f8a', '#ffd34d'); k.P([k.tx(0), k.ty(0.68), k.tx(0.28), k.ty(0.4), k.tx(0), k.ty(0.48), k.tx(-0.28), k.ty(0.4)], '#2a5fd0'); star(k, k.tx(0), k.ty(0.3), 0.028 * sz(k), '#ffd34d'); },
+      head(k) { const hy = k.hy; k.cap('#7a5232', 0.08, 0.022); k.ln([0, hy + 0.17, 0, hy - 0.04], '#5c3c22', 0.012); for (const d of [-1, 1]) k.R(d * k.hrx - 0.032, hy + 0.01, 0.064, 0.14, 0.03, '#7a5232'); goggles(k, '#2b2f38', '#c9ced8', '#7fd4ff', 0.085); },
+      late(k) { scarf(k, '#f4f7fc', '#2a5fd0', k.sl ? 0 : 0.2); } },
+    x_raven: { tw: 0.43, lw: 0.12, slv: 0.3, cuff: '#c81e2e', glove: '#0b0b10', shoe: boot('#0e0e14', '#26262f', '#c81e2e', '#1c1c26'),
+      pants(k, x0, s, y) { k.R(x0 - 0.004, y + 0.34, k.lw + 0.008, 0.022, 0.006, '#c81e2e'); },
+      body(k) { cape(k, '#16161f', { len: 0.42, top: 1.05, bot: 1.55, jag: true }); const y = k.sl ? 0.33 : 0.8; for (const d of [-1, 1]) for (let i = 0; i < 4; i++) { const x = d * (0.05 + i * 0.045); k.P([x, y - i * 0.012, x + d * 0.07, y - 0.1 - i * 0.02, x + d * 0.015, y - 0.075 - i * 0.02], i % 2 ? '#2a2a38' : '#22222e'); } k.ln([-0.12, y + 0.02, 0, y - 0.05, 0.12, y + 0.02], '#c81e2e', 0.016); },
+      head(k) { hood(k, '#14141c', '#06060a', '#2b2b38'); maskTies(k, '#c81e2e', '#ff6a72'); } },
+
+    /* ================= WORLD CREW ================= */
+    x_kenji: { tw: 0.47, lw: 0.14, slv: 0.3, cuff: '#f1ede2', shoe: sneaker('#f1ede2', '#1a1a22', '#c22a2a', '#1a1a22'),
+      pants(k, x0, s, y) { cuffAnkle(k, x0, y, '#14141c'); },
+      body(k) { const s = sz(k), x = k.tx(0); k.C(x, k.ty(0.6), 0.1 * s, '#d63a2f'); for (let j = 0; j < 2; j++) for (let i = -2; i <= 2; i++) k.arc(k.tx(i * 0.4 + (j ? 0.2 : 0)), k.ty(0.14 + j * 0.13), 0.05 * s, 0.045 * s, 0.1, PI - 0.1, j ? '#cfd8f0' : '#f1ede2', 0.014); hem(k, '#f1ede2', 0.06); collarHigh(k, '#f1ede2', '#c22a2a'); },
+      arm(k, x0, top) { k.R(x0 - 0.002, top - 0.14, k.aw + 0.004, 0.05, 0.006, '#f1ede2'); k.R(x0 - 0.002, top - 0.155, k.aw + 0.004, 0.018, 0.004, '#c22a2a'); },
+      head(k) { knot(k, '#14121a', '#3b3646', '#c22a2a'); k.ln([-0.09, k.hy + 0.1, -0.03, k.hy + 0.155], '#3b3646', 0.012); } },
+    x_samba: { tw: 0.4, lw: 0.12, hem: 0.47, slv: 0.12, cuff: null, shoe: sneaker('#ffd21f', '#e8347a', '#1fb86a', '#19b7d8'),
+      sleeve: () => '#e8347a',
+      pants(k, x0, s, y) { for (const [h, c] of [[0.42, '#1fb86a'], [0.34, '#19b7d8'], [0.26, '#8a4fe0']]) k.R(x0 - 0.004, y + h, k.lw + 0.008, 0.035, 0, c); },
+      body(k) { for (const [b, c] of [[0.72, '#ffd21f'], [0.5, '#1fb86a'], [0.28, '#19b7d8']]) k.P([k.tx(-1), k.ty(b), k.tx(-0.5), k.ty(b + 0.1), k.tx(0), k.ty(b), k.tx(0.5), k.ty(b + 0.1), k.tx(1), k.ty(b), k.tx(1), k.ty(b - 0.1), k.tx(0.5), k.ty(b), k.tx(0), k.ty(b - 0.1), k.tx(-0.5), k.ty(b), k.tx(-1), k.ty(b - 0.1)], c); for (let i = 0; i < 8; i++) k.C(k.tx(-0.88 + i * 0.25), k.ty(0.06) - 0.02, 0.022, ['#ffd21f', '#1fb86a', '#19b7d8', '#ff7a3d'][i % 4]); },
+      arm(k, x0, top) { for (const d of [-0.02, 0.02, 0.06]) k.C(x0 + k.aw / 2 + d - 0.02, top - 0.1 - Math.abs(d), 0.028, d > 0.03 ? '#ffd21f' : '#ff7a3d'); bangles(['#ffd21f', '#1fb86a', '#19b7d8'])(k, x0, top); },
+      head(k) { const hy = k.hy; for (let i = -3; i <= 3; i++) { const c = ['#1fb86a', '#19b7d8', '#ffd21f', '#e8347a'][Math.abs(i)], a = k.sway * 0.008 * i; k.P([i * 0.028 - 0.022, hy + 0.13, i * 0.064 - 0.02 + a, hy + 0.33 - Math.abs(i) * 0.028, i * 0.064 + 0.028 + a, hy + 0.31 - Math.abs(i) * 0.028, i * 0.028 + 0.022, hy + 0.13], c); } afro(k, '#2b1712', '#5a362a', 0.9); headBand(k, '#ffd21f', null, 0.075); drops(k, '#ffd21f', '#1fb86a'); } },
+    x_finn: { tw: 0.48, lw: 0.135, hem: 0.36, slv: 0.29, cuff: '#6e1f1a', shoe: boot('#8a5a32', '#e8dcc0', '#3d2a18', '#a87a4a'),
+      pants(k, x0, s, y) { k.R(x0 + 0.015, y + 0.32, k.lw - 0.03, 0.012, 0, '#6a84a8'); cuffAnkle(k, x0, y, '#51688c'); },
+      body(k) { plaid(k, '#7a1f1a', '#f0d9a0'); hem(k, '#6e1f1a', 0.07); k.hoodBundle('#5c6270', '#3f4450', 1.05); },
+      arm(k, x0, top) { for (const h of [0.07, 0.16]) k.R(x0, top - h, k.aw, 0.03, 0, '#7a1f1a'); k.R(x0 + k.aw / 2 - 0.006, top, 0.012, 0.27, 0, '#f0d9a0'); },
+      head(k) { shaggy(k, '#d9531a', '#ff8a45'); } },
+    x_priya: { tw: 0.4, lw: 0.12, hem: 0.42, slv: 0.27, cuff: '#ffd34d', shoe: sneaker('#12998a', '#ffd34d', '#e8246e', '#ffd34d'),
+      pants(k, x0, s, y) { k.R(x0 - 0.008, y + 0.19, k.lw + 0.016, 0.055, 0.018, '#ffd34d'); for (let i = 0; i < 3; i++) k.C(x0 + 0.02 + i * (k.lw - 0.04) / 2, y + 0.165, 0.01, '#e8246e'); },
+      body(k) { yoke(k, '#12998a', 0.82); hem(k, '#12998a', 0.13); k.TR(-1, 0.13, 1, 0.16, 0, '#ffd34d'); for (let i = 0; i < 6; i++) k.C(k.tx(-0.75 + i * 0.3), k.ty(0.065), 0.015, '#ffd34d'); const s = sz(k); for (const [a, b] of [[-0.55, 0.62], [0.55, 0.62], [-0.45, 0.34], [0.45, 0.34]]) flower(k, k.tx(a), k.ty(b), 0.022 * s, '#ffd34d', '#12998a'); },
+      arm: bangles(['#ffd34d', '#e8246e', '#ffd34d']),
+      head(k) { const hy = k.hy; oneBraid(k, '#16100f', '#2c211f', '#e8246e', 7); for (let i = 0; i < 7; i++) { const a = -1 + i / 3; flower(k, a * 0.085, hy - 0.045 - (1 - a * a) * 0.02, 0.013, '#ffffff', '#ff9a1f'); } k.ln([0, hy + 0.17, 0, hy + 0.06], '#ffd34d', 0.01); k.C(0, hy + 0.17, 0.016, '#ffd34d'); drops(k, '#ffd34d', '#e8246e'); } },
+    x_khalid: { tw: 0.48, lw: 0.14, slv: 0.29, cuff: '#8a6a3e', glove: '#6b4a2c', shoe: boot('#9a7444', '#4a3520', '#5a3f22', '#b08a56'),
+      pants(k, x0, s, y) { cargo(k, x0, s, y, '#a8864f', '#c2a06a'); k.R(x0 - 0.006, y + 0.2, k.lw + 0.012, 0.045, 0.014, '#7a5c34'); },
+      body(k) { yoke(k, '#b8955c', 0.78); hem(k, '#8a6a3e', 0.08); belt(k, '#5a3f22', '#c9a05a'); k.ln([k.tx(-0.95), k.ty(0.92), k.tx(0.75), k.ty(0.2)], '#5a3f22', 0.035); const s = sz(k), x = k.tx(0.72), y = k.ty(0.3); k.R(x - 0.075 * s, y, 0.15 * s, 0.14 * s, 0.025, '#7a5c34'); k.R(x - 0.075 * s, y, 0.15 * s, 0.05 * s, 0.015, '#8f6e42'); },
+      head(k) { short(k, '#17120e', '#3a2e26'); goggles(k, '#5a3f22', '#c9a05a', '#8fd8c8', 0.085); },
+      late(k) { const nk = k.nk, sw = k.sway * 0.03; k.R(-0.18, nk + 0.055, 0.36, 0.11, 0.045, '#d8c08a'); k.ln([-0.15, nk + 0.02, 0, nk - 0.015, 0.15, nk + 0.02], '#b0925c', 0.014); if (!k.sl) { k.P([0.03, nk - 0.03, 0.15, nk - 0.01, 0.24 + sw, nk - 0.28, 0.12 + sw, nk - 0.3], '#d8c08a'); for (let i = 0; i < 4; i++) k.ln([0.13 + i * 0.03 + sw, nk - 0.3 + i * 0.006, 0.135 + i * 0.03 + sw, nk - 0.35 + i * 0.006], '#b0925c', 0.008); } } },
+    x_zuri: { tw: 0.42, lw: 0.125, hem: 0.45, slv: 0.28, cuff: '#ffd21f', shoe: sneaker('#ff5a2a', '#ffffff', '#8a2be2', '#ffd21f'),
+      pants(k, x0, s, y) { side(k, x0, s, y, s < 0 ? '#19b7d8' : '#ff5a2a', 0.03); },
+      sleeve: (k, s) => (s < 0 ? '#19b7d8' : '#ff5a2a'),
+      body(k) { k.P([k.tx(-1), k.ty(1), k.tx(1), k.ty(1), k.tx(-1), k.ty(0.3)], '#19b7d8'); k.P([k.tx(1), k.ty(0.66), k.tx(1), k.ty(0), k.tx(-0.6), k.ty(0)], '#ff5a2a'); k.ln([k.tx(-1), k.ty(0.3), k.tx(1), k.ty(1)], '#ffd21f', 0.03); k.ln([k.tx(-0.6), k.ty(0), k.tx(1), k.ty(0.66)], '#ffd21f', 0.03); hem(k, '#8a2be2', 0.07); },
+      arm: bangles(['#8a2be2']),
+      head(k) { manyBraids(k, '#1c120e', ['#19b7d8', '#ff4f9a', '#ffd21f', '#8ee84a', '#ff5a2a', '#a45cff'], ['#ffd21f', '#ffffff', '#19b7d8'], 7); headBand(k, '#ff5a2a', null, 0.085); for (const d of [-1, 1]) { k.arc(d * (k.hrx + 0.045), k.hy - 0.1, 0.05, 0.056, 0, PI * 2, '#ffd21f', 0.016); k.C(d * (k.hrx + 0.045), k.hy - 0.165, 0.018, '#ff4f9a'); } } },
+    x_oliver: { tw: 0.43, lw: 0.12, hem: 0.42, slv: 0.3, cuff: '#1d4a34', glove: '#3a2a1c', shoe: { up: '#3a2416', sole: '#1c120c', tab: '#c9a063', h: 0.085, ex: 0.016 },
+      pants(k, x0, s, y) { k.R(x0 + k.lw / 2 - 0.006, y + 0.3, 0.012, 0.19, 0.004, 'rgba(255,255,255,0.12)'); },
+      body(k) { skirt(k, '#2a6a4a', '#1d4a34', 0.42, 1.28); belt(k, '#1d4a34'); for (const d of [-1, 1]) { k.C(k.tx(d * 0.38), k.ty(0.11), 0.018, '#c9a063'); k.ln([k.tx(d * 0.5), k.ty(0.95), k.tx(d * 0.3), k.ty(0.2)], '#1d4a34', 0.012); } if (!k.sl) k.ln([0, k.ty(-0.05), 0, k.ty(-0.4)], '#143626', 0.012); collarHigh(k, '#1d4a34', '#2a6a4a'); },
+      head(k) { const hy = k.hy; short(k, '#5a3a20'); k.E(-0.035, hy + 0.095, 0.11, 0.075, '#6a4628'); k.ln([0.055, hy + 0.16, 0.085, hy + 0.04], '#3a2414', 0.012); specs(k, '#2a1c10', '#bfe6ff'); },
+      late(k) { scarf(k, '#d99a2a', '#7a2f1f', k.sl ? 0 : 0.3); } },
+    x_yuna: { tw: 0.53, lw: 0.15, gap: 0.028, hem: 0.5, slv: 0.31, cuff: '#2f9e8f', shoe: chunky('#ffffff', '#f2e6ea', '#ff8fb8', '#8fd8ff'),
+      pants(k, x0, s, y) { k.R(x0 - 0.016, y + 0.34, k.lw + 0.028, 0.19, 0.03, '#2d2f3a'); k.R(x0 - 0.016, y + 0.165, k.lw + 0.028, 0.02, 0.005, '#4a4d5c'); },
+      sleeve: () => '#f7f2e8',
+      body(k) { hem(k, '#f7f2e8', 0.11); k.TR(-1, 0.035, 1, 0.065, 0, '#2f9e8f'); yoke(k, '#f7f2e8', 0.86); const s = sz(k); heart(k, k.tx(-0.3), k.ty(0.56), 0.05 * s, '#ff8fb8'); star(k, k.tx(0.3), k.ty(0.56), 0.06 * s, '#ffd84a'); k.TR(-0.6, 0.34, 0.6, 0.39, 0.004, '#f7f2e8'); },
+      head(k) { const hy = k.hy; flow(k, '#1c1418', '#4a343e', 0.26, 0.16, 0.015); k.C(0, hy + 0.11, 0.05, '#1c1418'); k.E(0, hy + 0.07, 0.04, 0.018, '#ff8fb8'); for (const [x, y, c] of [[-0.12, 0.09, '#ff8fb8'], [-0.14, 0.04, '#8fd8ff'], [0.12, 0.09, '#ffd84a'], [0.14, 0.04, '#b6ff9a']]) k.ln([x - 0.025, hy + y, x + 0.025, hy + y + 0.008], c, 0.022); } },
+    x_diego: { tw: 0.43, lw: 0.13, gap: 0.04, slv: 0.13, cuff: '#ffffff', shoe: { up: '#14141a', sole: '#e8ff3a', tab: '#e8ff3a', h: 0.075, ex: 0.014, x: (k, x0, lift) => { for (let i = 0; i < 3; i++) k.R(x0 + 0.005 + i * (k.lw - 0.025) / 2, lift + 0.004, 0.015, 0.022, 0.003, '#9aa3b5'); } },
+      legs: '#1a2a6c',
+      pants(k, x0, s, y) { shorts(k, x0, y, 0.34); k.R(x0 - 0.008, y + 0.5, k.lw + 0.016, 0.19, 0.02, '#1a2a6c'); side(k, x0, s, y + 0.185, '#ffffff', 0.016); sock(k, x0, y - 0.035, '#f4f4f6', '#e0242c'); k.R(x0 + 0.01, y + 0.2, k.lw - 0.02, 0.016, 0.004, '#e0242c'); },
+      body(k) { for (const a of [-0.66, 0.34]) k.TR(a, 0, a + 0.32, 1, 0, '#e0242c'); k.TR(-0.8, 0.66, 0.8, 0.8, 0.008, '#ffffff'); number(k, 10, k.tx(0), k.ty(0.4), sz(k) * 1.45, '#1a1a22'); for (const x of [-0.03, 0.0, 0.03, 0.06]) k.R(k.tx(x * 8 - 0.2), k.ty(0.76), 0.022, 0.028 * sz(k), 0.003, '#1a2a6c'); collarHigh(k, '#1a2a6c', '#ffffff'); },
+      sleeve: () => '#f4f4f6',
+      head(k) { shaggy(k, '#1a1210', '#4a342a'); headBand(k, '#ffffff', null, 0.06); } },
+    x_amina: { tw: 0.45, lw: 0.125, hem: 0.3, slv: 0.3, cuff: '#e8b923', shoe: sneaker('#1c2f7a', '#e8b923', '#e8b923', '#ffffff'),
+      pants(k, x0, s, y) { k.R(x0 - 0.004, y + 0.18, k.lw + 0.008, 0.024, 0.004, '#e8b923'); },
+      body(k) { hem(k, '#e8b923', 0.07); for (const d of [-1, 1]) k.ln([k.tx(d * 0.92), k.ty(0.78), k.tx(d * 0.42), k.ty(0.5), k.tx(d * 0.92), k.ty(0.22)], '#e8b923', 0.022); const s = sz(k), x = k.tx(0), y = k.ty(0.5); diamond(k, x, y, 0.07 * s, 0.11 * s, '#e8b923'); diamond(k, x, y, 0.036 * s, 0.058 * s, '#2440a8'); },
+      arm: bangles(['#e8b923']),
+      head(k) { const hy = k.hy, sw = k.sway2 * 0.025; if (!k.sl) k.P([-0.12, hy, 0.12, hy, 0.2 + sw, hy - 0.34, 0.06 + sw, hy - 0.28, -0.02 + sw, hy - 0.38, -0.16 + sw, hy - 0.3], '#2440a8'); k.cap('#2f52cc', 0.1, 0.032); k.E(-0.015, hy + 0.15, 0.13, 0.075, '#2440a8'); k.C(0.09, hy + 0.17, 0.062, '#2f52cc'); k.C(0.09, hy + 0.17, 0.026, '#e8b923'); k.ln([-k.hrx - 0.02, hy + 0.05, -0.03, hy + 0.11, 0.08, hy + 0.09, k.hrx + 0.02, hy + 0.06], '#e8b923', 0.022); drops(k, '#e8b923', '#2440a8'); } },
+
+    /* ================= LEGENDS ================= */
+    x_draco: { tw: 0.49, lw: 0.13, hem: 0.4, slv: 0.3, cuff: '#2a070b', glove: '#140507', shoe: boot('#17090b', '#0a0405', '#c81e2e', '#4a1018'),
+      pants(k, x0, s, y) { k.R(x0 - 0.004, y + 0.19, k.lw + 0.008, 0.022, 0.004, '#4a1018'); },
+      body(k) { cape(k, '#5a0c14', { len: 0.52, top: 1.02, bot: 1.42, jag: true, trim: '#c81e2e' }); const s = sz(k); k.ln([0, k.ty(0.86), 0, k.ty(0.1)], '#2a070b', 0.016); for (const b of [0.68, 0.5, 0.32]) k.ln([-0.07 * s, k.ty(b), 0, k.ty(b - 0.07), 0.07 * s, k.ty(b)], '#c81e2e', 0.014); },
+      head(k) { flow(k, '#140e12', '#4a1822', 0.24, 0.16, 0.045); for (const d of [-1, 1]) { const x = d * (k.hrx - 0.008), y = k.hy + 0.005, a = k.sway * 0.012; k.ln([x, y, d * (k.hrx + 0.09), y + 0.035 + a, d * (k.hrx + 0.17), y + 0.025 - a], 'rgba(255,40,30,0.45)', 0.022); glow(k, x, y, 0.062, '255,40,30', 0.6); k.E(x, y, 0.024, 0.014, '#ffe08a'); } },
+      late(k) { const y = shY(k); for (const d of [-1, 1]) { k.P([d * 0.06, y + 0.02, d * 0.25, y + 0.01, d * 0.26, y + 0.17, d * 0.15, y + 0.09], '#3a0810'); k.ln([d * 0.25, y + 0.01, d * 0.26, y + 0.17, d * 0.15, y + 0.09], '#c81e2e', 0.014); } } },
+    x_frost: { tw: 0.46, lw: 0.125, slv: 0.29, cuff: '#eaf9ff', glove: '#bfe8ff', shoe: { up: '#cdeeff', sole: '#4aa8e8', tab: '#ffffff', h: 0.12, ex: 0.016, x: (k, x0, lift) => { for (const [x, h] of [[0.01, 0.055], [0.055, 0.035], [k.lw - 0.015, 0.05]]) k.P([x0 + x - 0.02, lift + 0.115, x0 + x + 0.02, lift + 0.115, x0 + x, lift + 0.115 + h], '#eaf9ff'); } },
+      aura(k) { glow(k, 0, k.sl ? 0.3 : 0.68, 0.5, '120,210,255', 0.16); },
+      pants(k, x0, s, y) { k.P([x0, y + 0.3, x0 + k.lw / 2, y + 0.44, x0 + k.lw, y + 0.3, x0 + k.lw / 2, y + 0.26], '#8fd4ff'); },
+      body(k) { cape(k, 'rgba(190,232,255,0.75)', { len: 0.3, top: 0.9, bot: 1.4, jag: true, trim: '#ffffff' }); const s = sz(k), x = k.tx(0), y = k.ty(0.5); flake(k, x, y, 0.13 * s, '#2f8fd8', 0.024); flake(k, x, y, 0.07 * s, '#ffffff', 0.012); furCollar(k, '#ffffff', '#cdeeff', 9, 0.048); },
+      arm(k, x0, top) { const cx = x0 + k.aw / 2; for (const [d, h] of [[-0.035, 0.09], [0.005, 0.13], [0.04, 0.075]]) k.P([cx + d - 0.024, top - 0.01, cx + d + 0.024, top - 0.01, cx + d * 1.7, top + h], '#cdeeff'); k.R(x0 - 0.002, top - 0.015, k.aw + 0.004, 0.03, 0.012, '#4aa8e8'); },
+      head(k) { flow(k, '#dfeefa', '#ffffff', 0.2, 0.155, 0.05); k.spikes('#eaf9ff', 5, 0.75, PI - 0.75, 0.085, 2, 0.004); sparkle(k, -0.19, k.hy + 0.12, 0.04, '#ffffff', 0); sparkle(k, 0.2, k.hy - 0.02, 0.032, '#bfe8ff', 2); } },
+    x_ares: { tw: 0.52, lw: 0.155, gap: 0.035, slv: 0.12, aw: 0.115, cuff: null, noSeam: true, shoe: { up: '#7a1418', sole: '#1c0a0a', tab: '#f2c14e', h: 0.17, ex: 0.03, x: (k, x0, lift) => { k.R(x0 - 0.03, lift + 0.175, k.lw + 0.06, 0.03, 0.01, '#f2c14e'); k.C(x0 + k.lw / 2, lift + 0.11, 0.022, '#f2c14e'); } },
+      sleeve: () => '#7a1418',
+      pants(k, x0, s, y) { greave(k, x0, y, '#a81c22', '#f2c14e', '#f2c14e'); },
+      body(k) { cape(k, '#8d0f16', { len: 0.3, top: 0.8, bot: 1.3, trim: '#f2c14e' }); k.TR(-0.62, 0.36, 0.62, 0.88, 0.04, '#c4222a'); k.TR(-0.62, 0.82, 0.62, 0.88, 0.01, '#f2c14e'); k.ln([k.tx(0), k.ty(0.84), k.tx(0), k.ty(0.38)], '#f2c14e', 0.018); for (let i = 0; i < 6; i++) { const a = -0.96 + i * 0.33; k.TR(a, -0.12, a + 0.27, 0.16, 0.012, '#a81c22'); k.TR(a, -0.12, a + 0.27, -0.06, 0.006, '#f2c14e'); } belt(k, '#3a0a0c', '#f2c14e'); },
+      arm(k, x0, top) { pauldron(k, x0, top, '#f2c14e', '#fff0b8', '#c4222a'); k.R(x0 - 0.004, top - 0.2, k.aw + 0.008, 0.11, 0.022, '#c99a2a'); },
+      head(k) { const hy = k.hy; k.cap('#d9a72e', 0.12, 0.03); k.R(-k.hrx - 0.024, hy - 0.075, k.hrx * 2 + 0.048, 0.045, 0.016, '#f2c14e'); for (const d of [-1, 1]) k.R(d * (k.hrx + 0.02) - 0.024, hy + 0.0, 0.048, 0.13, 0.018, '#d9a72e'); plume(k, '#d6222a', '#a8121a'); } },
+    x_myst: { tw: 0.44, lw: 0.12, slv: 0.31, cuff: '#e3c35a', glove: '#24113a', shoe: boot('#1b0f2a', '#0c0614', '#8a4fe0', '#3a2158'),
+      aura(k) { glow(k, 0, k.sl ? 0.3 : 0.62, 0.52, '138,79,224', 0.14); },
+      pants(k, x0, s, y) { k.R(x0 - 0.004, y + 0.19, k.lw + 0.008, 0.016, 0.004, '#8a4fe0'); },
+      body(k) { cape(k, '#46207a', { len: 0.68, top: 1.12, bot: 1.62, trim: '#e3c35a' }); const s = sz(k), x = k.tx(0), y = k.ty(0.5); k.arc(x, y, 0.09 * s, 0.09 * s, 0, PI * 2, '#e3c35a', 0.012); k.E(x, y, 0.066 * s, 0.03 * s, '#e3c35a'); k.C(x, y, 0.02 * s, '#2a0f4a'); for (let i = 0; i < 4; i++) sparkle(k, x + Math.cos(k.t * 0.8 + i * PI / 2) * 0.15 * s, y + Math.sin(k.t * 0.8 + i * PI / 2) * 0.15 * s, 0.028 * s, '#d9b8ff', i); },
+      head(k) { const hy = k.hy; hood(k, '#3a1a66', '#1b0f2a', '#e3c35a'); k.P([-0.04, hy + 0.21, 0.04, hy + 0.21, 0.13 + k.sway * 0.015, hy + 0.32], '#3a1a66');
+        k.E(0.135, hy - 0.005, 0.085, 0.11, '#f4f0fa'); k.E(0.135, hy - 0.005, 0.085, 0.11, 'rgba(0,0,0,0.0)'); for (const d of [-0.033, 0.033]) k.E(0.135 + d, hy + 0.018, 0.022, 0.012, '#2a0f4a'); k.ln([0.11, hy - 0.05, 0.135, hy - 0.064, 0.16, hy - 0.05], '#8a4fe0', 0.012); diamond(k, 0.135, hy + 0.065, 0.014, 0.024, '#e3c35a'); k.arc(0.135, hy - 0.005, 0.085, 0.11, 0, PI * 2, '#e3c35a', 0.01); } },
+    x_ronin: { tw: 0.46, lw: 0.17, gap: 0.02, hem: 0.44, slv: 0.19, cuff: null, shoe: { up: '#1b1d24', sole: '#c9a063', tab: '#8a1f24', h: 0.075, ex: 0.012 },
+      pants(k, x0, s, y) { for (const q of [0.3, 0.55, 0.8]) k.ln([x0 + k.lw * q, y + 0.48, x0 + k.lw * q + s * 0.012, y + 0.13], '#171922', 0.01); },
+      body(k) { blade(k, 1, '#2a2d38', '#8a1f24', '#c9a063'); k.ln([k.tx(-0.8), k.ty(0.98), k.tx(0), k.ty(0.62), k.tx(0.8), k.ty(0.98)], '#c9ced8', 0.02); belt(k, '#8a1f24', '#c9a063'); if (!k.sl) k.P([k.tx(-0.25), k.ty(0.08), k.tx(-0.05), k.ty(0.08), k.tx(-0.2), k.ty(-0.34), k.tx(-0.45), k.ty(-0.3)], '#8a1f24'); },
+      arm(k, x0, top) { k.R(x0 - 0.016, top - 0.11, k.aw + 0.032, 0.1, 0.012, '#3b4256'); k.R(x0 - 0.016, top - 0.2, k.aw + 0.032, 0.014, 0.004, '#8a1f24'); for (let i = 0; i < 3; i++) k.R(x0 + 0.008, top - 0.235 - i * 0.028, k.aw - 0.016, 0.02, 0.006, '#23252e'); },
+      head(k) { knot(k, '#17131a', '#453a4a', '#c9ced8'); headBand(k, '#8a1f24', '#8a1f24', 0.03); } },
+    x_solara: { tw: 0.4, lw: 0.12, hem: 0.45, slv: 0.24, cuff: '#fff0b0', shoe: glowShoe('#f2b91f', '#ff7a1a', '255,140,30'),
+      aura(k) { const x = 0, y = k.sl ? 0.34 : 0.86; glow(k, x, y, 0.45, '255,170,40', 0.2); for (let i = 0; i < 12; i++) { const a = i * PI / 6 + k.t * 0.5, r0 = 0.3, r1 = i % 2 ? 0.4 : 0.47; k.P([x + Math.cos(a - 0.09) * r0, y + Math.sin(a - 0.09) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1, x + Math.cos(a + 0.09) * r0, y + Math.sin(a + 0.09) * r0], 'rgba(255,196,50,0.75)'); } },
+      pants(k, x0, s, y) { flame(k, x0 + k.lw / 2, y + 0.13, k.lw * 0.45, 0.17, '#ff5a1a', '#ffd23a', s * 2); },
+      body(k) { yoke(k, '#fff0b0', 0.82); hem(k, '#d98a0a', 0.08); const s = sz(k), x = k.tx(0), y = k.ty(0.56); for (let i = 0; i < 8; i++) { const a = i * PI / 4; k.ln([x + Math.cos(a) * 0.07 * s, y + Math.sin(a) * 0.07 * s, x + Math.cos(a) * 0.12 * s, y + Math.sin(a) * 0.12 * s], '#ff5a1a', 0.018); } k.C(x, y, 0.06 * s, '#ff7a1a'); k.C(x, y, 0.035 * s, '#fff0b0'); },
+      arm(k, x0, top) { flame(k, x0 + k.aw / 2, top - 0.02, k.aw * 0.55, 0.14, '#ff5a1a', '#ffd23a', x0 * 9); bangles(['#fff0b0'])(k, x0, top); },
+      head(k) { const hy = k.hy; flow(k, '#ff7a1a', '#ffd23a', 0.3, 0.16, 0.06); for (let i = -2; i <= 2; i++) flame(k, i * 0.06, hy + 0.13 - Math.abs(i) * 0.022, 0.038, 0.16 - Math.abs(i) * 0.03, '#ff5a1a', '#ffd23a', i); k.arc(0, hy + 0.0, k.hrx - 0.004, k.hry - 0.008, 0.5, PI - 0.5, '#fff0b0', 0.022); drops(k, '#fff0b0', '#ff5a1a'); } },
+    x_shadow: { tw: 0.4, lw: 0.12, hem: 0.45, slv: 0.3, cuff: '#2b2e3a', glove: '#06070a', shoe: boot('#0b0c10', '#1c1d24', '#3a3d4a', '#171920'),
+      pants(k, x0, s, y) { for (let i = 0; i < 3; i++) k.R(x0 - 0.004, y + 0.2 + i * 0.034, k.lw + 0.008, 0.015, 0.003, '#2b2e3a'); },
+      body(k) { k.ln([k.tx(-0.95), k.ty(0.95), k.tx(0.95), k.ty(0.1)], '#2b2e3a', 0.035); k.ln([k.tx(0.95), k.ty(0.95), k.tx(-0.95), k.ty(0.1)], '#2b2e3a', 0.035); belt(k, '#2b2e3a'); const s = sz(k), x = k.tx(0), y = k.ty(0.52), a = k.t * 2; for (let i = 0; i < 4; i++) { const q = a + i * PI / 2; k.P([x + Math.cos(q) * 0.095 * s, y + Math.sin(q) * 0.095 * s, x + Math.cos(q + 0.9) * 0.035 * s, y + Math.sin(q + 0.9) * 0.035 * s, x + Math.cos(q - 0.9) * 0.035 * s, y + Math.sin(q - 0.9) * 0.035 * s], '#9aa3b5'); } k.C(x, y, 0.028 * s, '#9aa3b5'); k.C(x, y, 0.012 * s, '#14151c'); },
+      head(k) { const hy = k.hy, a = k.sway * 0.04; hood(k, '#0e0f15', '#050507', '#232530'); k.P([-0.035, hy - 0.1, 0.035, hy - 0.1, 0.2 + a, hy - 0.34, 0.11 + a, hy - 0.36], '#3a3d4a'); maskTies(k, '#23252f', '#565b6e'); } },
+    x_athena: { tw: 0.44, lw: 0.125, hem: 0.44, slv: 0.12, cuff: null, noSeam: true, shoe: { up: '#f7f7fb', sole: '#c99a2a', tab: '#f2c14e', h: 0.17, ex: 0.014, x: (k, x0, lift) => { k.R(x0 - 0.014, lift + 0.175, k.lw + 0.028, 0.028, 0.01, '#f2c14e'); k.R(x0 - 0.008, lift + 0.11, k.lw + 0.016, 0.016, 0.005, '#f2c14e'); } },
+      sleeve: () => '#f7f7fb',
+      pants(k, x0, s, y) { greave(k, x0, y, '#f2c14e', '#fff0b8', '#c99a2a'); },
+      body(k) { if (!k.sl) { for (let i = 0; i < 6; i++) { const a = -1 + i * 0.335; k.TR(a, -0.3, a + 0.3, 0.14, 0.014, '#f7f7fb'); k.TR(a, -0.3, a + 0.3, -0.24, 0.006, '#f2c14e'); } } yoke(k, '#f2c14e', 0.82); shield(k, '#f7f7fb', '#f2c14e', (q, x, y, s) => { q.arc(x, y, 0.09 * s, 0.09 * s, 0, PI * 2, '#c99a2a', 0.016); star(q, x, y, 0.065 * s, '#f2c14e', 8, 0.5); }); belt(k, '#c99a2a'); },
+      arm(k, x0, top) { pauldron(k, x0, top, '#f2c14e', '#fff0b8'); k.R(x0 - 0.002, top - 0.23, k.aw + 0.004, 0.08, 0.02, '#f2c14e'); },
+      head(k) { const hy = k.hy; flow(k, '#7a4a22', '#b87a3e', 0.24, 0.15, 0.04); k.cap('#f7f7fb', 0.04, 0.032); k.arc(0, hy - 0.005, k.hrx + 0.026, k.hry + 0.02, 0.05, PI - 0.05, '#f2c14e', 0.028); k.R(-k.hrx - 0.03, hy - 0.018, k.hrx * 2 + 0.06, 0.034, 0.012, '#f2c14e'); k.R(-0.014, hy + 0.185, 0.028, 0.19, 0.006, '#f2c14e'); plume(k, '#f2c14e', '#fff6d8'); } },
+    x_cosmo: { tw: 0.47, lw: 0.14, slv: 0.3, cuff: '#b48cff', glove: '#d9dcf2', shoe: glowShoe('#2a2660', '#b48cff', '180,140,255'),
+      aura(k) { glow(k, 0, k.sl ? 0.32 : 0.7, 0.52, '120,90,255', 0.16); for (let i = 0; i < 6; i++) { const a = k.t * 0.9 + i * PI / 3; sparkle(k, Math.cos(a) * 0.42, (k.sl ? 0.34 : 0.68) + Math.sin(a) * 0.36, 0.045, i % 2 ? '#ffe98a' : '#ffffff', i); } },
+      pants(k, x0, s, y) { star(k, x0 + k.lw / 2, y + 0.36, 0.028, '#ffe98a'); k.C(x0 + 0.03, y + 0.24, 0.01, '#ffffff'); k.R(x0 - 0.006, y + 0.2, k.lw + 0.012, 0.028, 0.008, '#b48cff'); },
+      body(k) { yoke(k, '#4b3fa8', 0.82); for (const [a, b, r] of [[-0.66, 0.68, 0.022], [0.6, 0.76, 0.015], [-0.4, 0.3, 0.015], [0.7, 0.34, 0.022], [0.05, 0.14, 0.014]]) star(k, k.tx(a), k.ty(b), r, '#ffe98a'); jetpack(k, '#d9dcf2', '#8a7ce8', '180,140,255', '255,240,255'); },
+      arm(k, x0, top) { k.R(x0 - 0.002, top - 0.12, k.aw + 0.004, 0.028, 0.01, '#b48cff'); },
+      head(k) { const hy = k.hy; k.cap('#d9dcf2', 0.13, 0.045); k.arc(0, hy, k.hrx + 0.03, k.hry + 0.028, 0.9, 2.1, 'rgba(255,255,255,0.8)', 0.024); k.R(-k.hrx - 0.04, hy - 0.08, k.hrx * 2 + 0.08, 0.045, 0.02, '#8a7ce8'); star(k, 0, hy + 0.04, 0.052, '#6a5ae0'); for (const d of [-1, 1]) { k.C(d * (k.hrx + 0.035), hy + 0.0, 0.042, '#8a7ce8'); k.C(d * (k.hrx + 0.035), hy + 0.0, 0.018, '#ffe98a'); } antenna(k, '#d9dcf2', '#ffe98a'); } },
+    x_imperia: { tw: 0.48, lw: 0.13, slv: 0.3, cuff: '#f2c14e', glove: '#14101a', noSeam: true, shoe: { up: '#100c14', sole: '#f2c14e', tab: '#f2c14e', h: 0.15, ex: 0.016, x: (k, x0, lift) => { k.R(x0 - 0.016, lift + 0.15, k.lw + 0.032, 0.028, 0.01, '#f2c14e'); k.C(x0 + k.lw / 2, lift + 0.1, 0.018, '#e0103a'); } },
+      aura(k) { glow(k, 0, k.sl ? 0.32 : 0.72, 0.55, '255,205,70', 0.2); for (let i = 0; i < 5; i++) sparkle(k, Math.cos(i * 1.35 + 0.4) * 0.45, (k.sl ? 0.3 : 0.66) + Math.sin(i * 1.35 + 0.4) * 0.45, 0.045, '#fff0b8', i * 1.7); },
+      pants(k, x0, s, y) { side(k, x0, s, y, '#f2c14e', 0.024); k.R(x0 - 0.006, y + 0.19, k.lw + 0.012, 0.035, 0.012, '#f2c14e'); },
+      body(k) { cape(k, '#16101c', { len: 0.66, top: 1.12, bot: 1.6, trim: '#f2c14e' }); const s = sz(k), x = k.tx(0), y = k.ty(0.5); for (const a of [-0.62, 0.62]) k.ln([k.tx(a), k.ty(0.9), k.tx(a * 1.25), k.ty(0.05)], '#f2c14e', 0.014); crownIcon(k, x, y, 0.095 * s, 0.06 * s, '#f2c14e'); k.ln([x - 0.11 * s, y - 0.11 * s, x, y - 0.15 * s, x + 0.11 * s, y - 0.11 * s], '#f2c14e', 0.016); k.C(x, y - 0.015 * s, 0.022 * s, '#e0103a'); },
+      arm(k, x0, top) { pauldron(k, x0, top, '#f2c14e', '#fff0b8'); k.R(x0 + 0.004, top - 0.22, k.aw - 0.008, 0.016, 0.004, '#f2c14e'); },
+      head(k) { short(k, '#14101a', '#4a3e58'); crown(k, '#f2c14e', '#e0103a', 0.19, 0.125); diamond(k, 0, k.hy + 0.21, 0.026, 0.044, '#7fe3ff'); },
+      late(k) { furCollar(k, '#ffffff', '#e4e0ea', 9, 0.05); const y = shY(k) + 0.02; for (const a of [-0.13, -0.045, 0.045, 0.13]) k.E(a, y - 0.03 - a * a * 0.6, 0.01, 0.018, '#14101a'); chain(k, '#f2c14e'); } },
+  });
 })();
 
 function paintHero(g, x, fy, u, o, pose) {
@@ -4614,8 +5031,15 @@ function resetProgress() {
 
 function renderSkins(n) {
   const grid = $(n === 'shop' ? 'shopGrid' : 'chGrid');
+  const scrolled = grid.scrollTop;
   grid.innerHTML = '';
+  let group = '';
   for (const s of SKINS) {
+    const g = s.group || 'classic';
+    if (g !== group) {                                                  // заголовок раздела (не карточка: выбирать его нельзя)
+      group = g;
+      const h = document.createElement('div'); h.className = 'grp'; h.textContent = CHAR_GROUPS[g]; grid.appendChild(h);
+    }
     const owned = profile.owned.includes(s.id), eq = profile.skin === s.id;
     const card = document.createElement('div');
     card.className = 'card' + (owned ? '' : ' locked') + (eq ? ' equipped' : '');
@@ -4629,13 +5053,14 @@ function renderSkins(n) {
     const st = document.createElement('div'); st.className = 'st' + (eq ? ' on' : owned ? ' own' : ' lock');   // статус
     st.textContent = eq ? 'ВЫБРАН' : owned ? 'КУПЛЕН' : 'ЗАКРЫТ';
     card.append(cv, nm, pr, st);
-    if (n === 'shop') {
+    if (n === 'shop' && hasSkins(s.id)) {
       const sk = document.createElement('button'); sk.className = 'skb'; sk.tabIndex = -1; sk.setAttribute('data-skins', s.id);
       sk.textContent = 'СКИНЫ ' + profile.styles[s.id].owned.length + '/' + STYLE_NAMES[s.id].length;
       card.append(sk);
     }
     grid.appendChild(card);
   }
+  grid.scrollTop = scrolled;                                            // после покупки список не прыгает в начало
 }
 /* ---- СКИНЫ: экран SHOP · SKINS ---- */
 const styleOutfit = (charId, key) => (key === 'original' ? skinById(charId) : Object.assign({}, skinById(charId), { style: key }));
@@ -4677,10 +5102,10 @@ function updateStyleStage() {
   btn.textContent = !has ? 'КУПИТЬ ПЕРСОНАЖА' : eq ? 'EQUIPPED' : owned ? 'EQUIP' : 'BUY · ' + fmtCoins(d.price);
   $('skWorn').textContent = !has ? 'Персонаж закрыт: сначала купи его в SHOP за ' + fmtCoins(hero.price) + ' монет' : 'Сейчас в игре: ' + outfit.name + ' · ' + styleList(profile.skin).find((x) => x.key === wornStyle(profile.skin)).name;
 }
-function openSkins(id) { profile.shopChar = skinById(id).id; saveProfile(); showScreen('skins'); }
+function openSkins(id) { if (!hasSkins(id)) return; profile.shopChar = skinById(id).id; saveProfile(); showScreen('skins'); }
 function stepChar(d) {
-  const i = SKINS.findIndex((c) => c.id === profile.shopChar);
-  openSkins(SKINS[(i + d + SKINS.length) % SKINS.length].id);
+  const list = SKINS.filter((c) => hasSkins(c.id)), i = list.findIndex((c) => c.id === profile.shopChar);
+  openSkins(list[(i + d + list.length) % list.length].id);
 }
 // Кнопки скина: act = 'buy' | 'equip' | 'main' (главное действие). Покупка НЕ надевает скин.
 function styleAction(i, act) {
@@ -4915,18 +5340,29 @@ function activate(n, i) {
 }
 function gridCols(n) { return Math.max(1, getComputedStyle($(n === 'shop' ? 'shopGrid' : n === 'skins' ? 'skinGrid' : n === 'power' ? 'powerGrid' : 'chGrid')).gridTemplateColumns.split(' ').length); }
 
+// Стрелки вверх/вниз в списке с разделами: ближайшая карточка в соседнем ряду (ряды разделов бывают неполными)
+function rowStep(items, from, dy) {
+  const top = items[from].offsetTop, left = items[from].offsetLeft;
+  let best = -1, bd = 0, bx = 0;
+  items.forEach((it, i) => {
+    const d = (it.offsetTop - top) * dy, x = Math.abs(it.offsetLeft - left);
+    if (d > 4 && (best < 0 || d < bd - 4 || (d < bd + 4 && x < bx))) { best = i; bd = d; bx = x; }
+  });
+  return best;
+}
+
 // Клавиатура в меню (вызывается из общего keydown, пока state === 'menu')
 function menuKey(e, code) {
   const n = screen, len = itemsOf(n).length;
   if (code === 'Escape' || code === 'Backspace') { e.preventDefault(); if (n !== 'main') goBack(); return; }
-  if (n === 'shop' && code === 'KeyS') { if (SKINS[sel]) openSkins(SKINS[sel].id); return; }
+  if (n === 'shop' && code === 'KeyS') { if (SKINS[sel]) openSkins(SKINS[sel].id); return; }   // у героев без скинов ничего не происходит
   if (n === 'skins' && (code === 'KeyQ' || code === 'KeyE')) { stepChar(code === 'KeyE' ? 1 : -1); return; }
   if (code === 'Enter' || code === 'Space') { e.preventDefault(); activate(n, sel); return; }
   const dx = code === 'ArrowRight' ? 1 : code === 'ArrowLeft' ? -1 : 0, dy = code === 'ArrowDown' ? 1 : code === 'ArrowUp' ? -1 : 0;
   if (!dx && !dy) return;
   e.preventDefault();
   if (isGrid(n)) {
-    const t = dx ? sel + dx : sel + dy * gridCols(n);
+    const t = dx ? sel + dx : n === 'shop' || n === 'characters' ? rowStep(itemsOf(n), sel, dy) : sel + dy * gridCols(n);
     if (t >= 0 && t < len) sel = t;
   } else if (n === 'settings' && dx) {
     const a = itemsOf(n)[sel].dataset.act;
