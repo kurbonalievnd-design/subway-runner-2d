@@ -90,6 +90,12 @@
   .worn { margin-top: 8px; font-size: 12px; color: #9aa4c7; }
   .grid { flex: 1; min-width: 260px; min-height: 0; overflow-y: auto; padding: 8px 8px 10px 4px; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; align-content: start; }
   #shopGrid { flex: 1 1 auto; margin: 0 -8px 0 -4px; }
+  .tabs { flex: none; display: flex; gap: 6px; margin: -2px 0 10px; padding: 0 0 2px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; margin: 0; padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #b6bedc; font: 800 11px "Segoe UI", sans-serif; letter-spacing: .14em; cursor: pointer; outline: none; transition: background .15s, color .15s, border-color .15s; }
+  .tabs button:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .tabs button.on { background: rgba(255,211,77,.16); border-color: var(--amber); color: var(--amber); }
+  .tabs button i { font-style: normal; font-weight: 700; opacity: .7; margin-left: 6px; letter-spacing: .04em; }
   .grid .grp { grid-column: 1 / -1; margin: 6px 2px -2px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,211,77,.3); color: var(--amber); font-size: 13px; font-weight: 900; letter-spacing: .2em; }
   .card .pr { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: var(--amber); letter-spacing: .04em; }
   .card .st { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.08); }
@@ -243,6 +249,7 @@
   <section id="scr-shop" class="screen panel-screen hidden">
     <div class="panel">
       <div class="ph"><h2>SHOP</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
+      <div class="tabs" id="shopTabs" role="tablist"></div>
       <div class="grid" id="shopGrid"></div>
       <div class="help">Монеты, собранные в забегах, копятся в кошельке. <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор (список прокручивается) · <kbd>Enter</kbd> купить · <kbd>S</kbd> скины · <kbd>Esc</kbd> назад</div>
     </div>
@@ -5858,7 +5865,46 @@ function renderSkins(n) {
     grid.appendChild(card);
   }
   grid.scrollTop = scrolled;                                            // после покупки список не прыгает в начало
+  if (n === 'shop') renderShopTabs();
 }
+/* ---- вкладки групп в SHOP: быстрый переход по списку из 65 героев ---- */
+function renderShopTabs() {
+  const box = $('shopTabs'), groups = [];
+  for (const s of SKINS) { const g = s.group || 'classic'; if (!groups.includes(g)) groups.push(g); }
+  box.innerHTML = '';
+  for (const g of groups) {
+    const all = SKINS.filter((s) => (s.group || 'classic') === g), have = all.filter((s) => profile.owned.includes(s.id)).length;
+    const b = document.createElement('button'); b.tabIndex = -1; b.dataset.grp = g; b.setAttribute('role', 'tab');
+    b.append((CHAR_GROUPS[g] || g).replace(/ (CREW|TEAM)$/, ''));
+    const c = document.createElement('i'); c.textContent = have + '/' + all.length; b.appendChild(c);
+    box.appendChild(b);
+  }
+  markShopTab();
+}
+function markShopTab() {                                                // подсветить вкладку группы, которая сейчас сверху списка
+  const grid = $('shopGrid'), heads = [...grid.querySelectorAll('.grp')];
+  if (!heads.length) return;
+  const keyOf = (h) => Object.keys(CHAR_GROUPS).find((k) => CHAR_GROUPS[k] === h.textContent);
+  const top = grid.getBoundingClientRect().top + 24;
+  let cur = keyOf(heads[0]);
+  for (const h of heads) if (h.getBoundingClientRect().top <= top) cur = keyOf(h);
+  if (grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 2) cur = keyOf(heads[heads.length - 1]);   // в самом низу — последняя группа
+  const box = $('shopTabs');
+  box.querySelectorAll('button').forEach((bt) => {
+    const on = bt.dataset.grp === cur; bt.classList.toggle('on', on);
+    if (on) { const l = bt.offsetLeft - 8, r = bt.offsetLeft + bt.offsetWidth + 8; if (l < box.scrollLeft) box.scrollLeft = l; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth; }
+  });
+}
+function jumpToGroup(g) {
+  const grid = $('shopGrid'), h = [...grid.querySelectorAll('.grp')].find((e) => e.textContent === CHAR_GROUPS[g]);
+  if (!h) return;
+  const dy = h.getBoundingClientRect().top - grid.getBoundingClientRect().top - 6;
+  grid.scrollTo({ top: grid.scrollTop + dy, behavior: Math.abs(dy) > 1500 ? 'auto' : 'smooth' });   // далёкий прыжок — сразу, близкий — плавно
+  const first = h.nextElementSibling, i = itemsOf('shop').indexOf(first);       // клавиатурный выбор продолжается с первого героя группы
+  if (i >= 0) { sel = i; applySel(true); }
+}
+let tabRAF = 0;
+$('shopGrid').addEventListener('scroll', () => { if (!tabRAF) tabRAF = requestAnimationFrame(() => { tabRAF = 0; if (screen === 'shop') markShopTab(); }); }, { passive: true });
 /* ---- СКИНЫ: экран SHOP · SKINS ---- */
 const styleOutfit = (charId, key) => (key === 'original' ? skinById(charId) : Object.assign({}, skinById(charId), { style: key }));
 const isEquipped = (charId, key) => profile.skin === charId && wornStyle(charId) === key;
@@ -6180,6 +6226,8 @@ ui.addEventListener('mouseover', (e) => {
 ui.addEventListener('mousedown', (e) => { if (e.target.id !== 'vol' && e.target.id !== 'musicVol') e.preventDefault(); });   // без фокуса на кнопках: клавиши обрабатывает только игра
 ui.addEventListener('click', (e) => {
   if (state !== 'menu') return;
+  const tab = e.target.closest('[data-grp]');
+  if (tab) { jumpToGroup(tab.dataset.grp); return; }
   if (e.target.closest('[data-back]')) { goBack(); return; }
   if (screen === 'skins') {
     const st = e.target.closest('[data-char-step]');
