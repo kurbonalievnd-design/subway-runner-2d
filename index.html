@@ -230,29 +230,29 @@
       <p class="tag">Беги по рельсам, уворачивайся от поездов и не дай Гарри тебя поймать.</p>
     </div>
     <nav class="menu">
-      <button class="btn primary" data-item data-act="play" tabindex="-1" style="--i:0"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>PLAY</button>
-      <button class="btn" data-item data-act="shop" tabindex="-1" style="--i:1"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>SHOP</button>
-      <button class="btn" data-item data-act="power" tabindex="-1" style="--i:2"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l9-11h-6.5z"/></svg>POWER SHOP</button>
-      <button class="btn" data-item data-act="missions" tabindex="-1" style="--i:3"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>MISSIONS<i class="bdg" id="missBadge"></i></button>
-      <button class="btn" data-item data-act="settings" tabindex="-1" style="--i:4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>SETTINGS</button>
+      <button class="btn primary" data-item data-act="play" tabindex="-1" style="--i:0"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>ИГРАТЬ</button>
+      <button class="btn" data-item data-act="shop" tabindex="-1" style="--i:1"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>МАГАЗИН</button>
+      <button class="btn" data-item data-act="power" tabindex="-1" style="--i:2"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l9-11h-6.5z"/></svg>УСИЛЕНИЯ</button>
+      <button class="btn" data-item data-act="missions" tabindex="-1" style="--i:3"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>ЗАДАНИЯ<i class="bdg" id="missBadge"></i></button>
+      <button class="btn" data-item data-act="settings" tabindex="-1" style="--i:4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>НАСТРОЙКИ</button>
     </nav>
     <div class="legend"><span><kbd>↑</kbd><kbd>↓</kbd> выбор</span><span><kbd>Enter</kbd> / <kbd>Пробел</kbd> подтвердить</span><span><kbd>Esc</kbd> назад</span><span><kbd>M</kbd> звук</span></div>
   </section>
 
   <section id="scr-characters" class="screen panel-screen hidden">
     <div class="panel">
-      <div class="ph"><h2>CHARACTERS</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
+      <div class="ph"><h2>ПЕРСОНАЖИ</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div class="split">
         <div class="stage"><canvas id="stage"></canvas><div class="nm" id="stName"></div><div class="ds" id="stDesc"></div><span class="badge" id="stState"></span><div class="worn" id="stWorn"></div></div>
         <div class="grid" id="chGrid"></div>
       </div>
-      <div class="help"><span class="kb"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор · <kbd>Enter</kbd> надеть · </span>закрытых персонажей можно купить в SHOP<span class="kb"> · <kbd>Esc</kbd> назад</span></div>
+      <div class="help"><span class="kb"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор · <kbd>Enter</kbd> надеть · </span>закрытых персонажей можно купить в магазине<span class="kb"> · <kbd>Esc</kbd> назад</span></div>
     </div>
   </section>
 
   <section id="scr-shop" class="screen panel-screen hidden">
     <div class="panel">
-      <div class="ph"><h2>SHOP</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
+      <div class="ph"><h2>МАГАЗИН</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div class="tabs" id="shopTabs" role="tablist"></div>
       <div class="grid" id="shopGrid"></div>
       <div class="help">Монеты, собранные в забегах, копятся в кошельке.<span class="kb"> <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор (список прокручивается) · <kbd>Enter</kbd> купить · <kbd>S</kbd> скины · <kbd>Esc</kbd> назад</span></div>
@@ -261,7 +261,7 @@
 
   <section id="scr-skins" class="screen panel-screen hidden">
     <div class="panel">
-      <div class="ph"><h2>SHOP · SKINS</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
+      <div class="ph"><h2>МАГАЗИН · СКИНЫ</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div class="split">
         <div class="stage">
           <div class="pick"><button class="step" data-char-step="-1" tabindex="-1" aria-label="Предыдущий персонаж">‹</button><div class="nm" id="skChar"></div><button class="step" data-char-step="1" tabindex="-1" aria-label="Следующий персонаж">›</button></div>
@@ -269,13 +269,13 @@
         </div>
         <div class="grid" id="skinGrid"></div>
       </div>
-      <div class="help"><span class="kb"><kbd>←</kbd><kbd>→</kbd> образ · <kbd>Q</kbd><kbd>E</kbd> персонаж · <kbd>Enter</kbd> купить / надеть · <kbd>Esc</kbd> назад в SHOP. </span>Скин меняет только внешний вид.</div>
+      <div class="help"><span class="kb"><kbd>←</kbd><kbd>→</kbd> образ · <kbd>Q</kbd><kbd>E</kbd> персонаж · <kbd>Enter</kbd> купить / надеть · <kbd>Esc</kbd> назад в магазин. </span>Скин меняет только внешний вид.</div>
     </div>
   </section>
 
   <section id="scr-power" class="screen panel-screen hidden">
     <div class="panel">
-      <div class="ph"><h2>POWER SHOP</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← BACK</button></div>
+      <div class="ph"><h2>УСИЛЕНИЯ</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div class="grid" id="powerGrid"></div>
       <div class="help"><span class="kb"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор (список прокручивается) · <kbd>Enter</kbd> купить / улучшить · <kbd>Esc</kbd> назад. </span>Покупка открывает способность навсегда, улучшения увеличивают время действия.</div>
     </div>
@@ -283,7 +283,7 @@
 
   <section id="scr-missions" class="screen panel-screen hidden">
     <div class="panel">
-      <div class="ph"><h2>MISSIONS</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
+      <div class="ph"><h2>ЗАДАНИЯ</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div id="missionList"></div>
       <div class="help">Три задания на день, награда сразу попадает в кошелёк после забега. Осталось невыполненных: <b id="missLeft">3</b>. Новые задания появятся завтра (в полночь по твоему времени).<span class="kb"> <kbd>Esc</kbd> назад</span></div>
     </div>
@@ -291,10 +291,10 @@
 
   <section id="scr-settings" class="screen panel-screen hidden">
     <div class="panel">
-      <div class="ph"><h2>SETTINGS</h2><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
+      <div class="ph"><h2>НАСТРОЙКИ</h2><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div class="row" data-item data-act="sound"><div class="lb"><b>ЗВУК</b><small>Вся музыка и эффекты.<span class="kb"> Быстрая клавиша — M</span></small></div><span class="val" id="soundVal">ВКЛ</span><div class="sw on" id="swSound"></div></div>
-      <div class="row" data-item data-act="music"><div class="lb"><b>MUSIC</b><small>Фоновая музыка<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="musicVol" min="0" max="100" step="5" value="50" tabindex="-1"><span class="val" id="musicVolVal">50%</span></div>
-      <div class="row" data-item data-act="volume"><div class="lb"><b>SOUND EFFECTS</b><small>Монеты и приземление<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="vol" min="0" max="100" step="5" value="100" tabindex="-1"><span class="val" id="volVal">100%</span></div>
+      <div class="row" data-item data-act="music"><div class="lb"><b>МУЗЫКА</b><small>Фоновая музыка<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="musicVol" min="0" max="100" step="5" value="50" tabindex="-1"><span class="val" id="musicVolVal">50%</span></div>
+      <div class="row" data-item data-act="volume"><div class="lb"><b>ЗВУКОВЫЕ ЭФФЕКТЫ</b><small>Монеты и приземление<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="vol" min="0" max="100" step="5" value="100" tabindex="-1"><span class="val" id="volVal">100%</span></div>
       <div class="row" data-item data-act="quality"><div class="lb"><b>ГРАФИКА</b><small>АВТО подстраивает детали под скорость кадров<span class="kb"> · ← → или Enter меняют</span></small></div><span class="val" id="qualVal">АВТО</span></div>
       <div class="row" data-item data-act="export"><div class="lb"><b>ЭКСПОРТ СОХРАНЕНИЯ</b><small>Копирует код с прогрессом — его можно вставить на другом устройстве</small></div></div>
       <div class="row" data-item data-act="import"><div class="lb"><b>ИМПОРТ СОХРАНЕНИЯ</b><small>Заменяет текущий прогресс кодом из экспорта</small></div></div>
@@ -506,7 +506,8 @@ const SKINS = [
   { id: 'x_imperia', name: 'IMPERIA', price: 15000, group: 'legends', torso: '#171020', pants: '#140e1a', skin: '#e8b98a', hair: '#14101a', desc: 'Чёрно-золотой королевский костюм, корона и мантия.' },
 ];
 // Разделы магазина. Первые 15 героев без поля group попадают в первый раздел.
-const CHAR_GROUPS = { classic: 'ORIGINAL CREW', street: 'STREET CREW', extreme: 'EXTREME TEAM', future: 'FUTURE CREW', world: 'WORLD CREW', legends: 'LEGENDS' };
+const CHAR_GROUPS = { classic: 'ОРИГИНАЛЬНАЯ КОМАНДА', street: 'УЛИЧНАЯ КОМАНДА', extreme: 'ЭКСТРЕМ-КОМАНДА', future: 'КОМАНДА БУДУЩЕГО', world: 'КОМАНДА МИРА', legends: 'ЛЕГЕНДЫ' };
+const CHAR_TABS = { classic: 'ОРИГИНАЛ', street: 'УЛИЦА', extreme: 'ЭКСТРИМ', future: 'БУДУЩЕЕ', world: 'МИР', legends: 'ЛЕГЕНДЫ' };   // короткие названия для вкладок SHOP
 // Старые id → новые (по порядку и цене: купленный персонаж остаётся купленным, надетый — надетым). Новые id с прежними не пересекаются.
 const LEGACY_SKIN = { max: 'denver', frost: 'kira', ranger: 'mark', neon: 'gold2', gold: 'vega', shadow: 'phoenix', blaze: 'sky', sprint: 'nord', iceberg: 'zara', lime: 'phantom2', phantom: 'mia', polaris: 'axel', dj: 'amara', cyber: 'monarch', emperor: 'reina' };
 const migrateSkinId = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(LEGACY_SKIN, id) ? LEGACY_SKIN[id] : id);
@@ -5884,7 +5885,7 @@ function renderShopTabs() {
   for (const g of groups) {
     const all = SKINS.filter((s) => (s.group || 'classic') === g), have = all.filter((s) => profile.owned.includes(s.id)).length;
     const b = document.createElement('button'); b.tabIndex = -1; b.dataset.grp = g; b.setAttribute('role', 'tab');
-    b.append((CHAR_GROUPS[g] || g).replace(/ (CREW|TEAM)$/, ''));
+    b.append(CHAR_TABS[g] || g);
     const c = document.createElement('i'); c.textContent = have + '/' + all.length; b.appendChild(c);
     box.appendChild(b);
   }
@@ -5935,7 +5936,7 @@ function renderStyles() {
     const act = eq ? 'none' : owned ? 'equip' : 'buy';
     b.className = 'pb' + (eq || !profile.owned.includes(id) ? ' off' : act === 'buy' && profile.wallet < d.price ? ' poor' : '');
     b.setAttribute('data-sact', act);
-    b.textContent = eq ? 'EQUIPPED' : owned ? 'EQUIP' : 'BUY';
+    b.textContent = eq ? 'НАДЕТ' : owned ? 'НАДЕТЬ' : 'КУПИТЬ';
     card.append(cv, nm, pr, b);
     grid.appendChild(card);
   }
@@ -5948,11 +5949,11 @@ function updateStyleStage() {
   $('skName').textContent = d.name;
   const b = $('skState');
   b.className = 'badge' + (eq ? ' on' : owned ? '' : ' lock');
-  b.textContent = eq ? 'EQUIPPED · НАДЕТ' : owned ? 'КУПЛЕН' : 'ЗАКРЫТ · ' + fmtCoins(d.price) + ' МОНЕТ';
+  b.textContent = eq ? 'НАДЕТ' : owned ? 'КУПЛЕН' : 'ЗАКРЫТ · ' + fmtCoins(d.price) + ' МОНЕТ';
   const btn = $('skBtn');
   btn.className = 'pb' + (eq ? ' off' : !owned && has && profile.wallet < d.price ? ' poor' : '');
-  btn.textContent = !has ? 'КУПИТЬ ПЕРСОНАЖА' : eq ? 'EQUIPPED' : owned ? 'EQUIP' : 'BUY · ' + fmtCoins(d.price);
-  $('skWorn').textContent = !has ? 'Персонаж закрыт: сначала купи его в SHOP за ' + fmtCoins(hero.price) + ' монет' : 'Сейчас в игре: ' + outfit.name + ' · ' + styleList(profile.skin).find((x) => x.key === wornStyle(profile.skin)).name;
+  btn.textContent = !has ? 'КУПИТЬ ПЕРСОНАЖА' : eq ? 'НАДЕТ' : owned ? 'НАДЕТЬ' : 'КУПИТЬ · ' + fmtCoins(d.price);
+  $('skWorn').textContent = !has ? 'Персонаж закрыт: сначала купи его в магазине за ' + fmtCoins(hero.price) + ' монет' : 'Сейчас в игре: ' + outfit.name + ' · ' + styleList(profile.skin).find((x) => x.key === wornStyle(profile.skin)).name;
 }
 function openSkins(id) { if (!hasSkins(id)) return; profile.shopChar = skinById(id).id; saveProfile(); showScreen('skins'); }
 function stepChar(d) {
@@ -5969,7 +5970,7 @@ function styleAction(i, act) {
   if (act === 'none' || (act === 'equip' && isEquipped(id, d.key))) { toast(d.name + ' уже надет'); return; }
   const r = act === 'buy' ? buyStyle(id, d.key) : equipStyle(id, d.key);
   renderStyles(); applySel(); refreshStats();
-  if (r.ok) toast(act === 'buy' ? 'Куплено: ' + d.name + ' (−' + fmtCoins(r.paid) + '). Нажми EQUIP, чтобы надеть' : 'Надет образ: ' + skinById(id).name + ' · ' + d.name);
+  if (r.ok) toast(act === 'buy' ? 'Куплено: ' + d.name + ' (−' + fmtCoins(r.paid) + '). Нажми «НАДЕТЬ», чтобы надеть' : 'Надет образ: ' + skinById(id).name + ' · ' + d.name);
   else {
     toast(r.reason === 'poor' ? 'Недостаточно монет: нужно ' + fmtCoins(r.need) + ', у тебя ' + fmtCoins(r.have) : r.reason === 'owned' ? d.name + ' уже куплен' : r.reason === 'locked' ? 'Сначала купи скин ' + d.name : 'Недоступно', true);
     const c = itemsOf('skins')[i]; if (c) { c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad'); }
@@ -6119,15 +6120,15 @@ function renderPowers() {
       const act = st === 'locked' ? 'buy' : full ? 'max' : 'charges', price = st === 'locked' ? d.unlock : d.packPrice;
       const b = full
         ? '<button class="pb off" data-pact="max" tabindex="-1"><span>МАКСИМУМ ' + ch + '/' + d.maxCharges + '</span></button>'
-        : '<button class="pb' + (profile.wallet < price || (act === 'charges' && !room) ? ' poor' : '') + '" data-pact="' + act + '" tabindex="-1"><span>' + (act === 'buy' ? 'BUY' : d.pack + ' ЗАРЯДА') + '</span><span class="pp">' + coin + fmtCoins(price) + '</span></button>';
+        : '<button class="pb' + (profile.wallet < price || (act === 'charges' && !room) ? ' poor' : '') + '" data-pact="' + act + '" tabindex="-1"><span>' + (act === 'buy' ? 'КУПИТЬ' : d.pack + ' ЗАРЯДА') + '</span><span class="pp">' + coin + fmtCoins(price) + '</span></button>';
       card.innerHTML =
-        '<div class="pw-top"><div class="pw-ic">' + POWER_ICONS[d.id] + '</div><div class="pw-info"><div class="nm">' + d.title + ' · ' + d.name + '</div><div class="ds">' + d.desc + '</div></div><span class="pw-st">' + (st === 'locked' ? 'LOCKED' : ch + '/' + d.maxCharges) + '</span></div>' +
+        '<div class="pw-top"><div class="pw-ic">' + POWER_ICONS[d.id] + '</div><div class="pw-info"><div class="nm">' + d.name + '</div><div class="ds">' + d.desc + '</div></div><span class="pw-st">' + (st === 'locked' ? 'ЗАКРЫТО' : ch + '/' + d.maxCharges) + '</span></div>' +
         '<div class="pw-prog"><div class="pw-bar ch">' + pips + '</div><div class="pw-line"><span class="cur"><em>ЗАРЯДЫ</em> ' + (st === 'locked' ? 'закрыто' : ch + ' из ' + d.maxCharges) + '</span><span class="nx">' + d.times[0] + ' с на заряд</span></div></div>' +
         '<div class="pw-btns">' + b + '</div>';
       grid.appendChild(card);
       return;
     }
-    const label = st === 'locked' ? 'LOCKED' : st === 'max' ? 'MAX LEVEL' : 'LEVEL ' + lv;
+    const label = st === 'locked' ? 'ЗАКРЫТО' : st === 'max' ? 'МАКСИМУМ' : 'УРОВЕНЬ ' + lv;
     const nowTxt = st === 'locked' ? 'закрыто' : 'ур. ' + lv + ' · ' + d.times[lv - 1] + ' с';
     const nxTxt = st === 'locked' ? 'ур. 1 · ' + d.times[0] + ' с' : st === 'max' ? 'максимум' : 'ур. ' + (lv + 1) + ' · ' + d.times[lv] + ' с';
     let chips = '', tip = [];
@@ -6138,8 +6139,8 @@ function renderPowers() {
     }
     const cost = st === 'locked' ? d.unlock : st === 'max' ? 0 : d.up[lv - 1];
     const btn = st === 'max'
-      ? '<button class="pb off" data-pact="max" tabindex="-1"><span>MAX LEVEL</span></button>'
-      : '<button class="pb' + (profile.wallet < cost ? ' poor' : '') + '" data-pact="' + (st === 'locked' ? 'buy' : 'upgrade') + '" tabindex="-1"><span>' + (st === 'locked' ? 'BUY' : 'UPGRADE → УР. ' + (lv + 1)) + '</span><span class="pp">' + coin + fmtCoins(cost) + '</span></button>';
+      ? '<button class="pb off" data-pact="max" tabindex="-1"><span>МАКСИМУМ</span></button>'
+      : '<button class="pb' + (profile.wallet < cost ? ' poor' : '') + '" data-pact="' + (st === 'locked' ? 'buy' : 'upgrade') + '" tabindex="-1"><span>' + (st === 'locked' ? 'КУПИТЬ' : 'УЛУЧШИТЬ → УР. ' + (lv + 1)) + '</span><span class="pp">' + coin + fmtCoins(cost) + '</span></button>';
     card.innerHTML =
       '<div class="pw-top"><div class="pw-ic">' + POWER_ICONS[d.id] + '</div><div class="pw-info"><div class="nm">' + d.name + '</div><div class="ds">' + d.desc + '</div></div><span class="pw-st">' + label + '</span></div>' +
       '<div class="pw-prog" title="' + tip.join(' | ') + '"><div class="pw-bar">' + chips + '</div><div class="pw-line"><span class="cur">' + nowTxt + '</span><span class="arr">→</span><span class="nx">' + nxTxt + '</span></div></div>' +
@@ -6162,7 +6163,7 @@ function powerAction(i, act) {
         : r.reason === 'poor' ? 'Недостаточно монет: нужно ' + fmtCoins(r.need) + ', у тебя ' + fmtCoins(r.have)
         : r.reason === 'already' ? d.name + ' уже разблокирован — можно улучшать'
         : r.reason === 'locked' ? 'Сначала разблокируй «' + d.name + '»'
-        : r.reason === 'max' ? 'MAX LEVEL — «' + d.name + '» уже на максимальном уровне' : 'Недоступно', true);
+        : r.reason === 'max' ? 'Максимум — «' + d.name + '» уже на максимальном уровне' : 'Недоступно', true);
   }
   renderPowers(); refreshStats(); applySel();
   if (!r.ok) { const c = itemsOf('power')[i]; if (c) { c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad'); } }
