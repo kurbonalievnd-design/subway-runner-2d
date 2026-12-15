@@ -323,6 +323,16 @@ const PLAYER_HALF = 0.18;
 const COIN_REACH = 0.45;         // монета подбирается, когда спрайт ближе этого расстояния (в дорожках) по горизонтали
 const COIN_PICK_H = 0.5;         // зона подбора по высоте: монеты только наземные, в прыжке выше этой отметки (ноги игрока) они не собираются
 const OBSTACLE_HALF = { barrier: 0.42, bar: 0.46, train: 0.42 };
+// Крыши поездов. Прыжок достаёт только до 1.59 ед., а высокие поезда (TRAIN_H = 2.5) выше, поэтому часть поездов — «низкие»:
+// у них есть o.roof = высота крыши, на неё можно запрыгнуть и бежать по ней. У высоких поездов o.roof нет: они непроходимы, как раньше.
+const ROOF_H = 1.25;             // высота крыши низкого поезда (ноги героя стоят на ней)
+const ROOF_TOL = 0.12;           // насколько ниже крыши герой ещё «цепляется» за край и встаёт на неё; ниже — удар о торец
+const ROOF_Z0 = 0.12;            // крыша держит, когда передний край поезда дошёл до ног героя (видимый край поезда в этот момент как раз под ним)
+const ROOF_HALF = 0.52;          // по горизонтали крыша держит, пока центр героя ближе этого к оси дорожки (сам поезд 0.42 шириной в полполосы)
+const ROOF_P = 0.6;              // доля поездов, по крыше которых можно бежать
+const ROOF_LENS = [16, 24];      // длины низких поездов (кратны 8: борт рисуется «вагонами» по 8 ед.), чтобы по крыше можно было пробежать
+const COIN_Y0 = 0.55;            // высота центра обычной (наземной) монеты
+const COIN_AIR_LO = 1.2, COIN_AIR_HI = 0.1;   // воздушная монета собирается, пока центр монеты в корпусе героя: y ∈ [c.y − 1.2, c.y − 0.1] (ноги — y)
 const BEST_KEY = 'subwayRunnerBest';
 const GUARD_TIME = 12;           // сколько секунд сторож бежит сзади
 const GUARD_START_TIME = 3;      // на старте Гарри рядом только 3 секунды
@@ -397,7 +407,11 @@ let stumble = 0, stumbleDir = 0, slowLeft = 0, guardRush = 0;   // спотык�
 let guardDrop = 1, guardSurge = 0, guardNext = 3;   // guardDrop: 0 = в кадре, 1 = целиком за нижним краем
 let guardRetreat = GUARD_START_RETREAT;             // за сколько секунд до конца текущей погони сторож начинает отставать
 let best = 0, newBest = false, finalScore = 0, gameoverAt = 0;
-const player = { lane: 0, x: 0, y: 0, vy: 0, sliding: 0, onGround: true, prevLane: 0, laneAt: -99 };
+// onTrain — поезд, на крыше которого герой стоит сейчас (состояние ON_TRAIN), иначе null; floor — высота опоры под героем (0 — земля, иначе крыша);
+// prevY — высота на прошлом шаге (нужна, чтобы быстрое пикирование не «проскочило» крышу); landT — когда герой приземлился в последний раз (для анимации).
+const player = { lane: 0, x: 0, y: 0, vy: 0, sliding: 0, onGround: true, prevLane: 0, laneAt: -99, onTrain: null, floor: 0, prevY: 0, landT: -99 };
+const landFx = [], coinFx = [];  // облачка пыли при приземлении и вспышки подобранных монет (только рисунок)
+const playerState = () => (player.onTrain ? 'ON_TRAIN' : !player.onGround ? 'AIR' : player.sliding > 0 ? 'SLIDE' : 'RUN');
 const obstacles = [];            // { type:'barrier'|'bar'|'train', lane, z, len }
 const coins = [];                // { lane, z, taken }
 const pickups = [];              // предметы способностей: { id, lane, z, taken }
@@ -586,6 +600,7 @@ let outfit = outfitFor(profile.skin);   // спрайт игрока
 function reset() {
   player.lane = 0; player.x = 0; player.y = 0; player.vy = 0;
   player.sliding = 0; player.onGround = true; pendingSlide = false;
+  player.onTrain = null; player.floor = 0; player.prevY = 0; player.landT = -99; landFx.length = 0; coinFx.length = 0;
   obstacles.length = 0; coins.length = 0; pickups.length = 0;
   speed = START_SPEED; distance = 0; coinCount = 0; spawnTimer = 0; nextRow = null;
   newBest = false; finalScore = 0; gameoverAt = 0;
@@ -743,7 +758,7 @@ function moveLane(dir) {
 function jump() {
   if (!player.onGround) return;
   player.sliding = 0; pendingSlide = false;
-  player.vy = JUMP_VELOCITY; player.onGround = false;
+  player.vy = JUMP_VELOCITY; player.onGround = false; player.onTrain = null;   // прыжок с крыши — тот же прыжок, только от высоты крыши
 }
 function slide() {
   if (player.onGround) { player.sliding = SLIDE_TIME; }
@@ -759,7 +774,9 @@ const OBSTACLE_LEN = { barrier: 0.6, bar: 0.6, train: 8 };
 const TRAIN_RUSH = 1.5;                                        // 1 — поезд стоит
 const TRAIN_CLEAR = FAR * (TRAIN_RUSH - 1) / TRAIN_RUSH;       // сколько за хвостом поезда не должно быть барьеров: он бы ехал сквозь них
 const trainZ = (z) => z * TRAIN_RUSH;
-const drawZ = (o) => (o.type === 'train' ? trainZ(o.z) : o.z);
+// Порядок рисования (от дальних к ближним) — по ближнему краю. Исключение: низкий поезд, под которым сейчас плоскость героя, рисуется по ДАЛЬНЕМУ краю:
+// герой и монеты на крыше должны быть нарисованы поверх неё, а не под ней.
+const drawZ = (o) => (o.type !== 'train' ? o.z : o.roof && o.z <= PLAYER_Z && o.z + o.len > PLAYER_Z ? trainZ(o.z + o.len) : trainZ(o.z));
 // Убирает барьеры/перекладины ряда (на глубине z) с пути уже едущих поездов: переносит на другую дорожку или выбрасывает
 function clearTrainPaths(row, z) {
   const busy = [];
@@ -775,14 +792,47 @@ function clearTrainPaths(row, z) {
 }
 
 function collides(o, p) {
-  if (!(o.z <= PLAYER_Z + 0.4 && o.z + o.len >= PLAYER_Z)) return false;
+  if (!(o.z <= (o.roof ? ROOF_Z0 : PLAYER_Z + 0.4) && o.z + o.len >= PLAYER_Z)) return false;
   // Горизонталь — по ФАКТИЧЕСКОМУ положению игрока (p.x, он плавно едет к дорожке), а не по p.lane,
   // которое переключается мгновенно: иначе при быстром двойном нажатии игрок «телепортируется» сквозь дорожку.
   const px = (p.x !== undefined) ? p.x : p.lane;
   if (Math.abs(px - o.lane) >= OBSTACLE_HALF[o.type] + PLAYER_HALF) return false;
   if (o.type === 'barrier') return p.y < BARRIER_H;
   if (o.type === 'bar') return !(p.sliding > 0);
-  return true; // train
+  return !(o.roof && p.y >= o.roof - ROOF_TOL);   // поезд; у низкого, если герой выше крыши (или почти), он над торцом: не удар, а посадка на крышу (см. resolveFloor)
+}
+
+// Опора под героем: крыша низкого поезда, на которой он стоит (или над которой находится); null — только земля.
+// Крыша держит, пока передний край поезда дошёл до ног (o.z <= ROOF_Z0), хвост ещё не прошёл (o.z + len > 0) и центр героя в пределах ROOF_HALF от оси дорожки.
+function roofUnder(p) {
+  const px = p.x !== undefined ? p.x : p.lane;
+  let best = null;
+  for (const o of obstacles) {
+    if (!o.roof || o.hit) continue;
+    if (!(o.z <= ROOF_Z0 && o.z + o.len > PLAYER_Z)) continue;
+    if (Math.abs(px - o.lane) >= ROOF_HALF) continue;
+    if (!best || o.roof > best.roof) best = o;
+  }
+  return best;
+}
+// Вертикаль героя после движения мира: стоит на земле/крыше, падает, когда опора кончилась, или приземляется на крышу/землю.
+// Крыша — это пол: герой не проваливается (y не опускается ниже), не «телепортируется» на неё (подтягивается максимум на ROOF_TOL), а когда поезд
+// закончился (или герой ушёл вбок за край), опоры нет и он падает с нулевой вертикальной скоростью — как с обычного уступа.
+function resolveFloor() {
+  const f = roofUnder(player), fh = f ? f.roof : 0;
+  player.floor = fh;
+  if (player.onGround) {
+    if (player.y > fh + 1e-6) { player.onGround = false; player.vy = 0; player.onTrain = null; player.prevY = player.y; }   // опора кончилась: падение
+    else player.onTrain = fh > 0 && player.y >= fh - 1e-6 ? f : null;
+    return;
+  }
+  if (player.vy <= 0 && player.y <= fh + 1e-6 && (player.prevY >= fh - 1e-6 || player.y >= fh - ROOF_TOL)) {
+    const hard = -player.vy;                           // скорость удара: от неё зависит пыль
+    player.y = fh; player.vy = 0; player.onGround = true; player.onTrain = fh > 0 ? f : null; player.landT = runTime;
+    if (pendingSlide) { player.sliding = SLIDE_TIME; pendingSlide = false; }
+    landFx.push({ t0: runTime, h: fh, x: player.x, k: Math.min(1, 0.35 + hard / 16), roof: fh > 0 });
+    playLand();                                        // приземление
+  }
 }
 
 // Выбирает ряд из 1–2 препятствий на РАЗНЫХ дорожках (всегда остаётся свободная). Ничего не создаёт.
@@ -799,7 +849,9 @@ function pickRow() {
   for (let i = 0; i < n; i++) {
     const r = Math.random();
     const type = r < 0.3 ? 'train' : (r < 0.65 ? 'barrier' : 'bar');
-    row.push({ type, lane: lanesList[i], len: OBSTACLE_LEN[type] });
+    const o = { type, lane: lanesList[i], len: OBSTACLE_LEN[type] };
+    if (type === 'train' && Math.random() < ROOF_P) { o.roof = ROOF_H; o.len = ROOF_LENS[Math.floor(Math.random() * ROOF_LENS.length)]; }   // низкий длинный поезд: на крышу можно запрыгнуть
+    row.push(o);
   }
   return row;
 }
@@ -808,7 +860,9 @@ function pickRow() {
 function spawnRow(z, row = pickRow()) {
   let depth = 0;
   for (const o of row) {
-    obstacles.push({ type: o.type, lane: o.lane, z, len: o.len });
+    const ob = { type: o.type, lane: o.lane, z, len: o.len };
+    if (o.roof) ob.roof = o.roof;
+    obstacles.push(ob);
     depth = Math.max(depth, o.len);
   }
   return depth;
@@ -816,6 +870,69 @@ function spawnRow(z, row = pickRow()) {
 
 function spawnCoins(z, lane, n) {
   for (let i = 0; i < n; i++) coins.push({ lane, z: z + i * 1.5, taken: false });
+}
+
+/* ---- Воздушные монеты ----
+   Высота монеты c.y — центр над землёй (у наземной 0.55, поля y у неё нет). Воздушная собирается, пока её центр внутри корпуса героя:
+   y ∈ [c.y − COIN_AIR_LO, c.y − COIN_AIR_HI], где y — высота ног. Поэтому воздушные монеты ниже 1.3 не бывает: иначе их собирал бы бегущий герой.
+   Дуги строятся по траектории обычного прыжка на нынешней скорости, так что при нормальном прыжке монеты собираются по очереди. */
+const jumpY = (t) => JUMP_VELOCITY * t - 0.5 * GRAVITY * t * t;      // высота ног через t с после отрыва
+const AIR_OFF = 0.65;            // центр воздушной монеты выше ног идеального прыжка на столько: идеал в середине окна подбора (запас ±0.55)
+const AIR_MIN = 1.45;            // ниже воздушных монет нет
+function coinOK(lane, z, y) {    // монета не внутри препятствия и не под землёй (y — центр, радиус монеты ≈ 0.2 с запасом)
+  for (const o of obstacles) {
+    if (o.hit && o.type !== 'train') continue;
+    if (Math.abs(lane - o.lane) >= OBSTACLE_HALF[o.type] + 0.1) continue;
+    if (z < o.z - 0.4 || z > o.z + o.len + 0.4) continue;
+    const top = o.type === 'barrier' ? BARRIER_H : o.type === 'bar' ? GATE_HI : (o.roof || TRAIN_H);
+    if (y - 0.2 < top) return false;
+  }
+  return true;
+}
+function pushCoin(lane, z, y, roof) {
+  if (!coinOK(lane, z, y)) return false;
+  const c = { lane, z, taken: false, y, t0: runTime };
+  if (roof) c.roof = true;       // едет на поезде: рисуется в «растянутой» глубине поезда (trainZ)
+  coins.push(c);
+  return true;
+}
+// Дуга по траектории прыжка: n монет, t от t0 до t1 секунд полёта, середина прыжка (t = 0.35) приходится на глубину zc
+function airArc(lane, zc, n, t0 = 0.1, t1 = 0.6) {
+  let put = 0;
+  for (let i = 0; i < n; i++) {
+    const t = t0 + (t1 - t0) * (n > 1 ? i / (n - 1) : 0.5);
+    if (pushCoin(lane, zc + speed * (t - JUMP_T / 2), Math.max(AIR_MIN, jumpY(t) + AIR_OFF))) put++;
+  }
+  return put;
+}
+const JUMP_T = 2 * JUMP_VELOCITY / GRAVITY;                           // время в воздухе после обычного прыжка (≈ 0.7 с)
+// Протяжённость каждого типа (ед. глубины) — по ней расширяется промежуток между рядами, чтобы монеты не лезли в следующий ряд
+function airSpan(kind) {
+  return kind === 'jumpline' ? 4.5 : kind === 'stairs' ? 6 : kind === 'arc' ? speed * 0.5 : 0;
+}
+// Воздушная комбинация между рядами: z0 — начало зоны, lane — свободная дорожка
+function spawnAir(kind, z0, lane) {
+  if (kind === 'jumpline') { for (let i = 0; i < 4; i++) pushCoin(lane, z0 + i * 1.5, 1.9); }                          // ровная линия над головой: нужно подпрыгнуть
+  else if (kind === 'stairs') { for (let i = 0; i < 5; i++) pushCoin(lane, z0 + i * 1.5, 1.55 + i * 0.15); }           // ступени вверх: 1.55 … 2.15
+  else if (kind === 'arc') airArc(lane, z0 + speed * 0.25 + 0.5, 7);                                                  // дуга: низко, выше, снова ниже
+}
+// Выбор комбинации монет для промежутка между рядами: null — обычная наземная линия
+function pickAirKind() {
+  const r = Math.random();
+  return r < 0.58 ? null : r < 0.7 ? 'jumpline' : r < 0.88 ? 'arc' : 'stairs';
+}
+// Монеты на крыше низкого поезда (по ним бегут, не прыгая): линия по центру крыши, иногда две короткие или маленькая дуга прыжка на крыше
+function spawnRoofCoins(row, z) {
+  for (const o of row) {
+    if (!o.roof || Math.random() > 0.75) continue;
+    const y = o.roof + COIN_Y0, a = z + 2.2, b = z + o.len - 1.5, r = Math.random();
+    if (r < 0.55) { for (let q = a; q <= b && q < a + 7 * 1.6; q += 1.6) pushCoin(o.lane, q, y, true); }                // сплошная линия до 7 монет
+    else if (r < 0.85) { for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) pushCoin(o.lane, a + k * 7 + i * 1.6, y, true); }   // две тройки
+    else if (speed * 0.5 < o.len - 5) {                                                                                  // дуга над крышей: герой на крыше, прыгает и собирает
+      const zc = z + o.len / 2;
+      for (let i = 0; i < 6; i++) { const t = 0.12 + 0.46 * i / 5; pushCoin(o.lane, zc + speed * (t - JUMP_T / 2), o.roof + Math.max(AIR_MIN - 0.1, jumpY(t) + AIR_OFF), true); }
+    }
+  }
 }
 
 /* ================= Спотыкание (первый удар) ================= */
@@ -872,11 +989,13 @@ function onStumbleHit(hits) {
 // к герою по горизонтали (по глубине едут вместе с миром), и он собирает их даже в прыжке (см. условие подбора в update()).
 // Без магнита наземные монеты в прыжке не собираются, как и раньше.
 const MAGNET_RANGE = 10, MAGNET_TAU = 0.08;
-function magnetBlocked(lane, z) {                          // монета не должна втягиваться внутрь препятствия
+function magnetBlocked(lane, z, y = COIN_Y0) {            // монета не должна втягиваться внутрь препятствия (воздушная — только если её низ ниже верха препятствия)
   for (const o of obstacles) {
     if (o.hit && o.type !== 'train') continue;
     if (z < o.z - 0.5 || z > o.z + o.len + 0.5) continue;
-    if (Math.abs(lane - o.lane) < OBSTACLE_HALF[o.type] + 0.25) return true;
+    if (Math.abs(lane - o.lane) >= OBSTACLE_HALF[o.type] + 0.25) continue;
+    const top = y > COIN_Y0 ? (o.type === 'barrier' ? BARRIER_H : o.type === 'bar' ? GATE_HI : (o.roof || TRAIN_H)) : Infinity;
+    if (y - 0.2 < top) return true;
   }
   return false;
 }
@@ -888,7 +1007,7 @@ function updateMagnet(dt) {
   for (const c of coins) {
     if (c.taken || c.z > MAGNET_RANGE || c.z < -0.5) continue;
     const nl = c.lane + (player.x - c.lane) * k;
-    if (Math.abs(nl - c.lane) > 1e-6 && !magnetBlocked(nl, c.z)) { c.lane = nl; c.mg = runTime; }
+    if (Math.abs(nl - c.lane) > 1e-6 && !magnetBlocked(nl, c.z, c.y === undefined ? COIN_Y0 : c.y)) { c.lane = nl; c.mg = runTime; }
   }
 }
 
@@ -1004,14 +1123,10 @@ function update(dt) {
   // игрок
   // сразу после удара отскок от поезда быстрее (0.02 с), чтобы герой не «скользил» по боку поезда лишние кадры
   player.x += (player.lane - player.x) * (1 - Math.exp(-dt / (stumble > STUMBLE_TIME - 0.15 ? 0.02 : 0.04)));
-  if (!player.onGround) {
+  if (!player.onGround) {                            // в воздухе: движение; посадка (на землю или на крышу) — в resolveFloor после сдвига мира
     player.vy -= GRAVITY * dt;
+    player.prevY = player.y;
     player.y += player.vy * dt;
-    if (player.y <= 0) {
-      player.y = 0; player.vy = 0; player.onGround = true;
-      if (pendingSlide) { player.sliding = SLIDE_TIME; pendingSlide = false; }
-      playLand();                                    // приземление
-    }
   }
   if (player.sliding > 0) player.sliding = Math.max(0, player.sliding - dt);
 
@@ -1019,24 +1134,38 @@ function update(dt) {
   for (const o of obstacles) { o.z -= dz; if (o.knock !== undefined) o.knock += dt; }
   for (const c of coins) c.z -= dz;
   for (const k of pickups) k.z -= dz;
+  for (const f of coinFx) f.z -= dz;
   for (let i = obstacles.length - 1; i >= 0; i--) if (obstacles[i].z + obstacles[i].len < -2 || obstacles[i].knock > 0.5) obstacles.splice(i, 1);
   for (let i = coins.length - 1; i >= 0; i--) if (coins[i].z < -2 || coins[i].taken) coins.splice(i, 1);
   for (let i = pickups.length - 1; i >= 0; i--) if (pickups[i].z < -2 || pickups[i].taken) pickups.splice(i, 1);
+  for (let i = coinFx.length - 1; i >= 0; i--) if (runTime - coinFx[i].t0 > 0.35) coinFx.splice(i, 1);
+  for (let i = landFx.length - 1; i >= 0; i--) if (runTime - landFx[i].t0 > 0.45) landFx.splice(i, 1);
+  resolveFloor();                                    // опора под героем (земля или крыша поезда) уже по новым положениям поездов
 
   spawnTimer -= dz;
   while (spawnTimer <= 0) {
     const z = FAR + spawnTimer;
-    const depth = spawnRow(z, nextRow || pickRow());
+    const row = nextRow || pickRow();
+    const depth = spawnRow(z, row);
+    spawnRoofCoins(row, z);                             // на крыше низкого поезда иногда лежат монеты
     nextRow = pickRow();                                // следующий ряд известен заранее — под него подбираем дорожку монет
-    const gap = depth + Math.max(6, speed * 0.55) + Math.random() * 4;
+    let gap = depth + Math.max(6, speed * 0.55) + Math.random() * 4;
+    if (row.some((o) => o.roof)) gap += 4;              // после крыши герой падает ~4 ед.: запас до следующего препятствия
+    // Что класть в промежуток: обычную наземную линию или воздушную комбинацию (прыжковая линия, дуга, ступени). Над барьером этого ряда — дуга через него.
+    const air = pickAirKind();
+    const bar = row.find((o) => o.type === 'barrier');
+    const overBar = bar && Math.random() < 0.3;
+    if (overBar) airArc(bar.lane, z + 0.3, 7);          // дуга над барьером: перепрыгнул — собрал
+    if (air && !overBar && airSpan(air) > gap - depth - 3) gap = depth + 3 + airSpan(air);   // воздушной комбинации нужно место
     clearTrainPaths(nextRow, z + gap);                  // барьеры не ставим на пути едущего поезда
     const room = gap - depth - 3;                       // свободный участок между рядами
-    if (room >= 0) {
-      const n = Math.min(6, Math.floor(room / 1.5) + 1);
+    if (room >= 0 && !overBar) {
       // Монеты только на дорожке, свободной в следующем ряду: иначе цепочка вела прямо в препятствие
       // (в ~49% случаев последняя монета была за 1.5 ед. до него — меньше 0.1 с на реакцию).
       const free = [-1, 0, 1].filter((l) => !nextRow.some((o) => o.lane === l));
-      spawnCoins(z + depth + 1.5, free[Math.floor(Math.random() * free.length)], n);
+      const lane = free[Math.floor(Math.random() * free.length)];
+      if (air) spawnAir(air, z + depth + 1.5, lane);
+      else spawnCoins(z + depth + 1.5, lane, Math.min(6, Math.floor(room / 1.5) + 1));
     }
     maybeSpawnPickup(z, depth, gap);
     spawnTimer += gap;
@@ -1054,6 +1183,7 @@ function update(dt) {
     zTarget = guardRush > 0 ? GUARD_MAX_Z : (guardSurge > 0 ? GUARD_NEAR : GUARD_Z + 0.12 * Math.sin(runTime * 2));   // после удара — вплотную
     dropTarget = guardRush > 0 ? GUARD_RUSH_DROP : (guardSurge > 0 ? 0 : GUARD_CALM_DROP);   // при рывке поднимается ближе к игроку; после удара — вплотную, но герой остаётся виден над ним
   }
+  if (player.onTrain) dropTarget = 1;                  // на крышу сторож не залезает: уходит вниз за край кадра (иначе стоял бы внутри поезда)
   guardZ += (zTarget - guardZ) * (1 - Math.exp(-dt / (guardSurge > 0 ? 0.12 : 0.35)));
   guardZ = Math.min(guardZ, GUARD_MAX_Z);
   guardDrop += (dropTarget - guardDrop) * (1 - Math.exp(-dt / (guardRush > 0 ? 0.18 : 0.45)));   // после удара выбегает в кадр быстро
@@ -1092,7 +1222,15 @@ function update(dt) {
     // иначе монета «подбиралась» за 0.66 дорожки от героя, а над ушедшей дорожкой — не подбиралась.
     // Монеты наземные: пока игрок в прыжке выше COIN_PICK_H, он пролетает над ними (после приземления сбор снова работает) —
     // кроме случая, когда действует магнит (magnetLeft > 0): тогда он собирает монеты и в воздухе.
-    if (!c.taken && (player.y < COIN_PICK_H || magnetLeft > 0) && Math.abs(player.x - c.lane) < COIN_REACH && c.z <= 0.5 && c.z >= -0.5) { c.taken = true; coinCount++; creditCoin(); playCoin(); }
+    // Высота: у наземной монеты (нет c.y) прежнее правило — ноги ниже COIN_PICK_H; у воздушной центр монеты должен быть в корпусе героя
+    // (ноги y ∈ [c.y − 1.2, c.y − 0.1]): под ней не пробежать, выше/ниже не достать, а в обычном прыжке (до 1.59) дотянуться можно.
+    // Магнит собирает монеты на любой высоте, как и раньше.
+    if (c.taken || Math.abs(player.x - c.lane) >= COIN_REACH || c.z > 0.5 || c.z < -0.5) continue;
+    const reach = c.y === undefined ? player.y < COIN_PICK_H : (player.y >= c.y - COIN_AIR_LO && player.y <= c.y - COIN_AIR_HI);
+    if (reach || magnetLeft > 0) {
+      c.taken = true; coinCount++; creditCoin(); playCoin();
+      coinFx.push({ lane: c.lane, z: c.z, y: c.y === undefined ? COIN_Y0 : c.y, roof: !!c.roof, t0: runTime });   // вспышка на месте монеты (только рисунок)
+    }
   }
   // Предметы способностей: касание (на земле/в невысоком прыжке) один раз включает способность и убирает предмет
   for (const k of pickups) {
@@ -1165,7 +1303,7 @@ let gA = 1;      // «базовая» прозрачность текущего
 const hash = (i) => (((i * 2654435761) >>> 0) % 1000) / 1000;
 
 // Параллелепипед: передняя грань на глубине z, длина len вглубь.
-function drawBox(lane, z, len, hw, h0, h1, c) {
+function drawBox(lane, z, len, hw, h0, h1, c, noFront) {
   const FBL = project(lane - hw, z, h0), FBR = project(lane + hw, z, h0);
   const FTL = project(lane - hw, z, h1), FTR = project(lane + hw, z, h1);
   if (len > 0) {
@@ -1176,7 +1314,7 @@ function drawBox(lane, z, len, hw, h0, h1, c) {
     if (lane < -0.01) poly([FTR, BTR, BBR, FBR], c.side);
     else if (lane > 0.01) poly([FTL, BTL, BBL, FBL], c.side);
   }
-  poly([FBL, FBR, FTR, FTL], c.front);
+  if (!noFront) poly([FBL, FBR, FTR, FTL], c.front);     // noFront: передний торец за камерой (поезд уже под героем) — не рисуем его «стеной» поперёк кадра
   return { FTL, FTR, FBL };
 }
 // прямоугольник в долях передней грани (x0..x1 слева направо, y0..y1 сверху вниз)
@@ -2375,22 +2513,50 @@ const lamp0 = () => DL.lamp;
 function drawTrain(o) {
   if (E.T.length === 0) seasonFrame();
   const id = snowId(o), kind = Math.floor(hash(id * 13 + 5) * 4), P = E.T[kind === 2 ? 2 + Math.floor(hash(id * 7 + 1) * 3) : kind === 3 ? 5 : kind];
-  const lane = o.lane, z = trainZ(o.z), len = trainZ(o.z + o.len) - z, hw = 0.42, TH = TRAIN_H, lamp = DL.lamp, ga = gA;   // видимое положение
+  const low = !!o.roof, lane = o.lane, z = trainZ(o.z), len = trainZ(o.z + o.len) - z, hw = 0.42, TH = low ? o.roof : TRAIN_H, lamp = DL.lamp, ga = gA;   // видимое положение
+  const under = low && z < Z_MIN;                                                                  // низкий поезд, чей торец уже за камерой: крыша тянется вниз за край кадра
+  if (under) nearZ = NEAR_B;
   if (z > Z_MIN + 0.3) {                                                                           // свет фар на путях перед поездом (днём слабее)
     const pp = project(lane, z - 0.15, 0), us = unit * pp.s;
     ctx.fillStyle = '#ffeebb';
     for (let q = 0; q < 2; q++) { ctx.globalAlpha = ga * (0.45 + lamp) * (q ? 0.14 : 0.09); ctx.beginPath(); ctx.ellipse(pp.x, pp.y, us * (q ? 0.45 : 0.9), us * (q ? 0.14 : 0.26), 0, 0, 6.2832); ctx.fill(); }
     ctx.globalAlpha = ga;                                                                          // иначе корпус рисуется прозрачностью пятна света
   }
-  const f = drawBox(lane, z, len, hw, 0, TH, P);
+  const f = drawBox(lane, z, len, hw, 0, TH, P, under);
   const nw = f.FTR.x - f.FTL.x, lod = nw < 26 * ENV_K[envQ] ? 0 : nw < 72 * ENV_K[envQ] ? 1 : 2;
   if (z + len > Z_MIN + 0.2) {
-    if (lane < -0.01 || lane > 0.01) { wallS(lane < 0 ? lane + hw : lane - hw, z, len); WL.vk = TH / 2; WL.ak = len / o.len; trainSide(kind, P, lod, id, o.len, lamp); }
-    wallF(f, 0.84, 2.0); trainFront(kind, P, lod, id, lamp, nw);
+    if (lane < -0.01 || lane > 0.01) {
+      if (!low) { wallS(lane < 0 ? lane + hw : lane - hw, z, len); WL.vk = TH / 2; WL.ak = len / o.len; trainSide(kind, P, lod, id, o.len, lamp); }
+      else {                                                                                       // длинный низкий поезд: борт «вагонами» по 8 ед. (узор борта рассчитан на 8)
+        const ak = len / o.len, sx = lane < 0 ? lane + hw : lane - hw;
+        for (let k = 0; k * 8 < o.len; k++) {
+          const z0 = z + k * 8 * ak; if (z0 + 8 * ak < nearZ) continue;
+          wallS(sx, z0, 8 * ak); WL.vk = TH / 2; WL.ak = ak; trainSide(kind, P, lod, id + k, 8, lamp);
+        }
+      }
+    }
+    if (!under) { wallF(f, 0.84, 2.0); trainFront(kind, P, lod, id, lamp, nw); }
   }
   ctx.globalAlpha = ga;
   seasonCap(lane, z, len, hw, 0, TH, id, true);                                                    // снег (зима), листья/лепестки (осень/весна) на крыше
-  if (lod >= 1 && z + len > Z_MIN + 0.2) trainRoof(lane, z, len, hw, kind, P, lod, id);
+  if (lod >= 1 && z + len > Z_MIN + 0.2) { if (low) roofDeck(lane, z, len, hw, TH, P); else trainRoof(lane, z, len, hw, kind, P, lod, id); }
+  ctx.globalAlpha = ga;
+  if (under) nearZ = Z_MIN;
+}
+// Крыша, по которой бегут: гладкая, без труб и пантографов (иначе герой «проходил» бы сквозь них) — только тёмная дорожка по центру, швы через 2 ед. и кромка
+function roofDeck(lane, z, len, hw, TH, P) {
+  const ga = gA, zs = Math.max(z, nearZ), ze = Math.min(z + len, FAR + 4);
+  if (ze <= zs) return;
+  ctx.globalAlpha = ga * 0.16; poly([project(lane - 0.09, zs, TH + 0.004), project(lane + 0.09, zs, TH + 0.004), project(lane + 0.09, ze, TH + 0.004), project(lane - 0.09, ze, TH + 0.004)], P.dark);
+  ctx.strokeStyle = P.dark; ctx.globalAlpha = ga * 0.34; ctx.beginPath();
+  for (let q = Math.ceil((zs - z) / 2) * 2; z + q < ze; q += 2) {                                  // поперечные швы листов крыши
+    const a = project(lane - hw + 0.03, z + q, TH), b = project(lane + hw - 0.03, z + q, TH); ctx.lineWidth = Math.max(1, 0.018 * unit * a.s);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = ga * 0.5; ctx.strokeStyle = E.metalL; ctx.beginPath();                          // светлая кромка по краям крыши
+  for (const s of [-1, 1]) { const a = project(lane + s * (hw - 0.02), zs, TH), b = project(lane + s * (hw - 0.02), ze, TH); ctx.lineWidth = Math.max(1, 0.02 * unit * a.s); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
+  ctx.stroke();
   ctx.globalAlpha = ga;
 }
 
@@ -2814,7 +2980,7 @@ function drawHighBarrier(o, id) {
 }
 
 function drawObstacle(o) {
-  ctx.globalAlpha = gA = clamp01((FAR - drawZ(o)) / 12);
+  ctx.globalAlpha = gA = clamp01((FAR - (o.type === 'train' ? trainZ(o.z) : o.z)) / 12);   // затухание по ближнему краю (порядок рисования у крыши другой, см. drawZ)
   const knocked = o.knock !== undefined;
   if (knocked) {                                   // сбитый барьер/перекладина: подпрыгивает, кувыркается в сторону и тает
     const k = o.knock, pv = project(o.lane, Math.max(o.z, 0), 0.3), us = unit * pv.s;
@@ -2837,10 +3003,20 @@ function drawObstacle(o) {
 
 function drawCoin(c) {
   const fall = c.gold ? clamp01((c.z - GOLD_LAND_Z) / (GOLD_SPAWN_Z - GOLD_LAND_Z)) : 0;   // монета дождя ещё в воздухе
-  const p = project(c.lane, c.z, 0.55 + GOLD_DROP_H * fall * fall);
+  const air = c.y !== undefined, vz = c.roof ? trainZ(c.z) : c.z;                  // воздушная монета; монета на крыше рисуется в «растянутой» глубине поезда, как сам поезд
+  const p = project(c.lane, vz, (air ? c.y : COIN_Y0) + GOLD_DROP_H * fall * fall);
   const r = 0.16 * unit * p.s;
   const rx = Math.max(r * 0.15, Math.abs(Math.cos(runTime * 5 + c.z)) * r);
-  ctx.globalAlpha = clamp01((FAR - c.z) / 12);
+  ctx.globalAlpha = clamp01((FAR - vz) / 12) * (c.t0 === undefined ? 1 : clamp01((runTime - c.t0) / 0.25));   // новые воздушные монеты проявляются, а не возникают
+  if (air) {                                                                       // тень на земле (или на крыше) под воздушной монетой — видно, как высоко она висит
+    const g0 = project(c.lane, vz, c.roof ? ROOF_H : 0), ga0 = ctx.globalAlpha;
+    ctx.globalAlpha = ga0 * 0.55; ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath(); ctx.ellipse(g0.x, g0.y, r * 0.9, r * 0.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = ga0;
+  }
+  if (!c.gold) {                                                                   // лёгкое свечение монеты
+    const ga0 = ctx.globalAlpha; ctx.globalAlpha = ga0 * (air ? 0.3 : 0.18) * (0.8 + 0.2 * Math.sin(runTime * 6 + c.z));
+    ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.75, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = ga0;
+  }
   if (c.mg !== undefined && runTime - c.mg < 0.12 && state === 'playing') {          // монету сейчас притягивает магнит
     const t = project(player.x, PLAYER_Z, 0.6), a = 0.55 * (1 - (runTime - c.mg) / 0.12);
     ctx.strokeStyle = 'rgba(255,90,77,' + a + ')'; ctx.lineWidth = Math.max(1.5, r * 0.5); ctx.lineCap = 'round';
@@ -2871,6 +3047,34 @@ function drawCoin(c) {
     ctx.moveTo(sx - q, sy); ctx.lineTo(sx, sy - q * 0.25); ctx.lineTo(sx + q, sy); ctx.lineTo(sx, sy + q * 0.25); ctx.closePath(); ctx.fill();
   }
   ctx.globalAlpha = 1;
+}
+// Вспышка подобранной монеты: расширяющееся кольцо и несколько искр, взлетающих вверх (0.35 с). Монета в логике уже убрана — это только рисунок.
+function drawCoinFx(f) {
+  const k = (runTime - f.t0) / 0.35; if (k < 0 || k >= 1) return;
+  const vz = f.roof ? trainZ(f.z) : f.z, p = project(f.lane, vz, f.y), r = 0.16 * unit * p.s;
+  ctx.save(); ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = Math.max(1, r * 0.35 * (1 - k));
+  ctx.beginPath(); ctx.arc(p.x, p.y, r * (1 + 1.2 * k), 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#fff4b8';
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3 + 0.5, d = r * (0.9 + 2.2 * k), s = r * 0.3 * (1 - k);
+    ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * 0.8 - r * 1.4 * k, Math.max(0.6, s), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+// Пыль при приземлении (на землю и особенно на крышу): кольцо у ног и облачка в стороны, 0.45 с. Рисуется перед героем.
+function drawLandFx(p, u) {
+  for (const f of landFx) {
+    const k = (runTime - f.t0) / 0.45; if (k < 0 || k >= 1) continue;
+    const gy = p.y - f.h * u, gx = p.x + (f.x - player.x) * laneW * (p.s || 1);
+    ctx.save(); ctx.globalAlpha = (1 - k) * (f.roof ? 0.55 : 0.4) * f.k;
+    ctx.strokeStyle = f.roof ? '#e8ecf2' : '#cfc6b4'; ctx.lineWidth = Math.max(1, u * 0.035 * (1 - k)); ctx.beginPath(); ctx.ellipse(gx, gy, u * (0.25 + 0.7 * k), u * (0.06 + 0.16 * k), 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = f.roof ? '#dfe4ec' : '#c9bfa8';
+    for (let i = 0; i < 6; i++) {
+      const s = i < 3 ? -1 : 1, d = u * (0.15 + (0.5 + 0.12 * (i % 3)) * k) * s;
+      ctx.beginPath(); ctx.arc(gx + d, gy - u * 0.05 - u * 0.2 * k * (1 - k) * 3, Math.max(0.8, u * (0.035 + 0.03 * (i % 3)) * (1 - k * 0.5)), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
 }
 // Золотое свечение по краям экрана и редкие блёстки, пока идёт дождь (плавно появляется и гаснет; центр остаётся чистым)
 function drawGoldAir() {
@@ -4564,9 +4768,11 @@ function drawPlayer() {
   const t = runTime;
   drawMagnetAura(p, u);
   drawPowerAuras(p, u);
-  const sh = 1 - Math.min(player.y, 1.6) / 3;
+  const fl = player.floor || 0;                  // тень падает на то, что под героем: землю или крышу поезда
+  const sh = 1 - Math.min(Math.max(0, player.y - fl), 1.6) / 3;
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(p.x, p.y, 0.32 * u * sh, 0.08 * u * sh, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(p.x, p.y - fl * u, 0.32 * u * sh, 0.08 * u * sh, 0, 0, Math.PI * 2); ctx.fill();
+  drawLandFx(p, u);
   const fy = p.y - player.y * u;                 // ноги
   // Спотыкание: быстро наклоняется вперёд (спрайт «сплющивается» к земле, т.к. вперёд = от камеры), шатается и
   // выпрямляется к концу; в прыжке и в подкате наклон слабее. Поверх головы — крутящиеся звёзды, как в оригинале.
@@ -4580,8 +4786,11 @@ function drawPlayer() {
     ctx.scale(1 + 0.06 * L, 1 - 0.3 * L);
     ctx.translate(-p.x, -fy);
   }
+  const sq = state === 'playing' ? clamp01(1 - (runTime - player.landT) / 0.16) : 0;   // короткое «пружинистое» приземление: сплющивается и тут же распрямляется
+  if (sq > 0) { ctx.save(); ctx.translate(p.x, fy); ctx.scale(1 + 0.12 * sq, 1 - 0.14 * sq); ctx.translate(-p.x, -fy); }
   if (player.sliding > 0) paintHero(ctx, p.x, fy, u, outfit, { slide: true, sw: 0, t: runTime });
   else paintHero(ctx, p.x, fy, u, outfit, { sw: player.onGround ? Math.sin(t * 16) : 0.6, air: !player.onGround, t: runTime });
+  if (sq > 0) ctx.restore();
   if (stumble > 0) {
     ctx.restore();
     const hy = fy - (player.sliding > 0 ? 0.75 : 1.3 - 0.3 * L) * u, a = Math.min(1, stumble / 0.4);
@@ -4736,7 +4945,8 @@ function draw() {
   // он рисуется ПОСЛЕ игрока (поверх него), а не под ним.
   if (guardDrop < 0.97 || (state === 'gameover' && guardActive)) items.push({ z: guardZ, k: 'g' });
   for (const o of obstacles) items.push({ z: drawZ(o), k: 'o', o });
-  for (const c of coins) items.push({ z: c.z, k: 'c', c });
+  for (const c of coins) items.push({ z: c.roof ? trainZ(c.z) : c.z, k: 'c', c });
+  for (const f of coinFx) items.push({ z: f.roof ? trainZ(f.z) : f.z, k: 'f', f });
   for (const k of pickups) items.push({ z: k.z, k: 'u', pk: k });
   items.sort((a, b) => b.z - a.z);                // от дальних к ближним
   for (const it of items) {
@@ -4744,6 +4954,7 @@ function draw() {
     else if (it.k === 'g') drawGuard();
     else if (it.k === 'o') drawObstacle(it.o);
     else if (it.k === 'u') drawPickup(it.pk);
+    else if (it.k === 'f') drawCoinFx(it.f);
     else drawCoin(it.c);
   }
   drawSeasonAir();
@@ -5431,6 +5642,7 @@ window.__game = {
   snapshot, project, reset, collides, spawnRow, loadBest, saveBest, update, startGame, moveLane, jump, slide,
   player, obstacles, coins, pickups, STEP, FAR, activatePower, powerTime, maybeSpawnPickup,
   hit, GUARD_TIME, HIT_INVULN, sounds,
+  ROOF_H, ROOF_TOL, ROOF_Z0, ROOF_HALF, playerState, landFx, coinFx, roofUnder, resolveFloor, spawnRoofCoins, airArc, spawnAir, pickAirKind, airSpan, jumpY, coinOK, pushCoin, pickRow, drawCoin, drawCoinFx, drawTrain,
   get audioState() { return actx ? actx.state : 'none'; }, get muted() { return muted; }, get best() { return best; },
   get guardActive() { return guardActive; }, get guardTime() { return guardTime; },
   get guardZ() { return guardZ; }, get invuln() { return invuln; }, get stumble() { return stumble; }, get slowLeft() { return slowLeft; }, get guardRush() { return guardRush; }, STUMBLE_TIME, SLOW_MUL, SLOW_HOLD, SLOW_RECOVER,
