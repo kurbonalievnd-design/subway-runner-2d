@@ -166,21 +166,18 @@
   .pw.unlocked .pw-st { background: rgba(125,255,154,.16); color: #7dff9a; }
   .pw.max .pw-st { background: rgba(255,138,31,.2); color: #ffb13d; }
   .pw.max .pw-now div.nx b { color: #ffb13d; }
-  .pw-now { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .pw-now div { padding: 7px 10px; border-radius: 9px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); }
-  .pw-now span { display: block; font-size: 10px; font-weight: 800; letter-spacing: .14em; color: #9aa4c7; }
-  .pw-now b { display: block; margin-top: 2px; font-size: 13px; color: #fff; white-space: nowrap; }
-  .pw-now div.nx b { color: var(--amber); }
-  .pw-lv { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-  .pw-lv.ch { grid-template-columns: repeat(9, 1fr); gap: 4px; }
-  .pw-lv .lv { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px 6px; border-radius: 8px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); font-size: 10px; color: #8f99be; }
-  .pw-lv .lv em { font-style: normal; font-weight: 800; letter-spacing: .06em; }
-  .pw-lv .lv u { text-decoration: none; font-weight: 800; font-size: 12px; color: #cfd6ee; }
-  .pw-lv .lv s { text-decoration: none; display: flex; align-items: center; gap: 3px; min-height: 14px; font-weight: 700; }
-  .pw-lv .lv.done { border-color: var(--c); background: var(--g); } .pw-lv .lv.done u { color: #fff; }
-  .pw-lv .lv.cur { box-shadow: 0 0 0 1px var(--c), 0 0 10px var(--g); }
-  .pw-lv .lv.nx { border-color: rgba(255,211,77,.6); }
-  .pw.locked .pw-lv, .pw.locked .pw-now div:first-child { opacity: .6; }
+  .pw-prog { display: flex; flex-direction: column; gap: 7px; }
+  .pw-bar { display: flex; gap: 4px; }
+  .pw-bar i { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.1); }
+  .pw-bar.ch { gap: 3px; }
+  .pw-bar i.done { background: var(--c); box-shadow: 0 0 8px var(--g); }
+  .pw-bar i.nx { background: rgba(255,211,77,.22); box-shadow: inset 0 0 0 1px rgba(255,211,77,.65); }
+  .pw-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; font-weight: 700; color: #fff; }
+  .pw-line em { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .14em; color: #9aa4c7; }
+  .pw-line .arr { color: #8f99be; }
+  .pw-line .nx { color: var(--amber); }
+  .pw.max .pw-line .nx { color: #ffb13d; }
+  .pw.locked .pw-bar, .pw.locked .pw-line .cur { opacity: .6; }
   .pw-btns { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .pb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 46px; padding: 6px 8px; border-radius: 9px; border: 1px solid rgba(255,255,255,.2); margin: 0;
         background: linear-gradient(180deg, #ff9a35, #ff7a12); color: #fff; font: 800 12px "Segoe UI", sans-serif; letter-spacing: .14em; cursor: pointer; outline: none; transition: filter .15s, transform .1s; }
@@ -269,7 +266,7 @@
     <div class="panel">
       <div class="ph"><h2>POWER SHOP</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← BACK</button></div>
       <div class="grid" id="powerGrid"></div>
-      <div class="help"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор (список прокручивается) · <kbd>Enter</kbd> разблокировать / улучшить · <kbd>Esc</kbd> назад. Покупка открывает способность навсегда: её предмет начинает появляться на дорожках в забеге, а включается способность, когда ты коснёшься предмета. Улучшения за монеты увеличивают время действия (уровни 1–5). У GOLD RUSH вместо уровней заряды: каждый подобранный предмет тратит один.</div>
+      <div class="help"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор (список прокручивается) · <kbd>Enter</kbd> купить / улучшить · <kbd>Esc</kbd> назад. Покупка открывает способность навсегда, улучшения увеличивают время действия.</div>
     </div>
   </section>
 
@@ -6062,27 +6059,26 @@ function renderPowers() {
     if (d.pack) {                                                           // способность с зарядами: вместо уровней — 9 ячеек зарядов
       const ch = s.charges, full = ch >= d.maxCharges, room = ch + d.pack <= d.maxCharges;
       let pips = '';
-      for (let k = 1; k <= d.maxCharges; k++) pips += '<div class="lv' + (k <= ch ? ' done' : '') + '"><u>' + k + '</u></div>';
+      for (let k = 1; k <= d.maxCharges; k++) pips += '<i' + (k <= ch ? ' class="done"' : '') + '></i>';
       const act = st === 'locked' ? 'buy' : full ? 'max' : 'charges', price = st === 'locked' ? d.unlock : d.packPrice;
       const b = full
         ? '<button class="pb off" data-pact="max" tabindex="-1"><span>МАКСИМУМ ' + ch + '/' + d.maxCharges + '</span></button>'
         : '<button class="pb' + (profile.wallet < price || (act === 'charges' && !room) ? ' poor' : '') + '" data-pact="' + act + '" tabindex="-1"><span>' + (act === 'buy' ? 'BUY' : d.pack + ' ЗАРЯДА') + '</span><span class="pp">' + coin + fmtCoins(price) + '</span></button>';
       card.innerHTML =
         '<div class="pw-top"><div class="pw-ic">' + POWER_ICONS[d.id] + '</div><div class="pw-info"><div class="nm">' + d.title + ' · ' + d.name + '</div><div class="ds">' + d.desc + '</div></div><span class="pw-st">' + (st === 'locked' ? 'LOCKED' : ch + '/' + d.maxCharges) + '</span></div>' +
-        '<div class="pw-now"><div><span>ЗАРЯДЫ</span><b>' + (st === 'locked' ? 'Закрыто' : ch + ' из ' + d.maxCharges) + '</b></div><div class="nx"><span>ПРОДОЛЖИТЕЛЬНОСТЬ</span><b>' + d.times[0] + ' с на заряд</b></div></div>' +
-        '<div class="pw-lv ch">' + pips + '</div>' +
+        '<div class="pw-prog"><div class="pw-bar ch">' + pips + '</div><div class="pw-line"><span class="cur"><em>ЗАРЯДЫ</em> ' + (st === 'locked' ? 'закрыто' : ch + ' из ' + d.maxCharges) + '</span><span class="nx">' + d.times[0] + ' с на заряд</span></div></div>' +
         '<div class="pw-btns">' + b + '</div>';
       grid.appendChild(card);
       return;
     }
     const label = st === 'locked' ? 'LOCKED' : st === 'max' ? 'MAX LEVEL' : 'LEVEL ' + lv;
-    const nowTxt = st === 'locked' ? 'Закрыто' : 'Уровень ' + lv + ' · ' + d.times[lv - 1] + ' с';
-    const nxTxt = st === 'locked' ? 'Уровень 1 · ' + d.times[0] + ' с' : st === 'max' ? 'MAX LEVEL' : 'Уровень ' + (lv + 1) + ' · ' + d.times[lv] + ' с';
-    let chips = '';
-    for (let k = 1; k <= MAX_LEVEL; k++) {                                  // таблица всех уровней: время и цена
+    const nowTxt = st === 'locked' ? 'закрыто' : 'ур. ' + lv + ' · ' + d.times[lv - 1] + ' с';
+    const nxTxt = st === 'locked' ? 'ур. 1 · ' + d.times[0] + ' с' : st === 'max' ? 'максимум' : 'ур. ' + (lv + 1) + ' · ' + d.times[lv] + ' с';
+    let chips = '', tip = [];
+    for (let k = 1; k <= MAX_LEVEL; k++) {                                  // полоска уровней; полная таблица время/цена — во всплывающей подсказке
       const owned = s.unlocked && k <= lv, price = k === 1 ? d.unlock : d.up[k - 2];
-      const cls = 'lv' + (owned ? ' done' : '') + (s.unlocked && k === lv ? ' cur' : '') + (st !== 'max' && k === (s.unlocked ? lv + 1 : 1) ? ' nx' : '');
-      chips += '<div class="' + cls + '"><em>УР. ' + k + '</em><u>' + d.times[k - 1] + ' с</u><s>' + (owned ? '✓' : coin + fmtCoins(price)) + '</s></div>';
+      chips += '<i' + (owned ? ' class="done"' : st !== 'max' && k === (s.unlocked ? lv + 1 : 1) ? ' class="nx"' : '') + '></i>';
+      tip.push('Ур. ' + k + ': ' + d.times[k - 1] + ' с, ' + (owned ? 'куплено' : fmtCoins(price) + ' монет'));
     }
     const cost = st === 'locked' ? d.unlock : st === 'max' ? 0 : d.up[lv - 1];
     const btn = st === 'max'
@@ -6090,8 +6086,7 @@ function renderPowers() {
       : '<button class="pb' + (profile.wallet < cost ? ' poor' : '') + '" data-pact="' + (st === 'locked' ? 'buy' : 'upgrade') + '" tabindex="-1"><span>' + (st === 'locked' ? 'BUY' : 'UPGRADE → УР. ' + (lv + 1)) + '</span><span class="pp">' + coin + fmtCoins(cost) + '</span></button>';
     card.innerHTML =
       '<div class="pw-top"><div class="pw-ic">' + POWER_ICONS[d.id] + '</div><div class="pw-info"><div class="nm">' + d.name + '</div><div class="ds">' + d.desc + '</div></div><span class="pw-st">' + label + '</span></div>' +
-      '<div class="pw-now"><div><span>СЕЙЧАС</span><b>' + nowTxt + '</b></div><div class="nx"><span>' + (st === 'locked' ? 'ПОСЛЕ ПОКУПКИ' : 'ДАЛЬШЕ') + '</span><b>' + nxTxt + '</b></div></div>' +
-      '<div class="pw-lv">' + chips + '</div>' +
+      '<div class="pw-prog" title="' + tip.join(' | ') + '"><div class="pw-bar">' + chips + '</div><div class="pw-line"><span class="cur">' + nowTxt + '</span><span class="arr">→</span><span class="nx">' + nxTxt + '</span></div></div>' +
       '<div class="pw-btns">' + btn + '</div>';
     grid.appendChild(card);
   });
