@@ -141,6 +141,9 @@
   /* ===== СКИНЫ ===== */
   .card .skb { margin-top: 4px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,211,77,.4); background: rgba(255,211,77,.1); color: var(--amber); font: 800 10px "Segoe UI", sans-serif; letter-spacing: .14em; cursor: pointer; outline: none; }
   .card .skb:hover { background: rgba(255,211,77,.26); }
+  .card .skb { display: inline-flex; align-items: center; gap: 6px; padding-left: 5px; }
+  .card .skb canvas { flex: none; width: 22px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(255,211,77,.35), rgba(255,211,77,0) 72%); }
+  .card .skb.full { border-color: rgba(125,255,154,.55); background: rgba(125,255,154,.12); color: #7dff9a; }
   #skinGrid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; min-width: 240px; }
   #skinGrid .card { padding: 10px 5px 10px; }
   #skinGrid .card .nm { font-size: 12.5px; text-align: center; line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; letter-spacing: .02em; }
@@ -5859,7 +5862,12 @@ function renderSkins(n) {
     card.append(cv, nm, pr, st);
     if (n === 'shop' && hasSkins(s.id)) {
       const sk = document.createElement('button'); sk.className = 'skb'; sk.tabIndex = -1; sk.setAttribute('data-skins', s.id);
-      sk.textContent = 'СКИНЫ ' + profile.styles[s.id].owned.length + '/' + STYLE_NAMES[s.id].length;
+      const have = profile.styles[s.id].owned.length, all = STYLE_NAMES[s.id].length, top = styleList(s.id)[all - 1];
+      const tv = document.createElement('canvas');                       // превью самого дорогого образа: видно, ради чего заходить
+      paintRunner(hiDPI(tv, 22, 28), 11, 26, 22, styleOutfit(s.id, top.key), 0);
+      sk.title = 'Самый редкий образ: ' + top.name;
+      sk.className = 'skb' + (have >= all ? ' full' : '');
+      sk.append(tv, 'СКИНЫ ' + have + '/' + all);
       card.append(sk);
     }
     grid.appendChild(card);
