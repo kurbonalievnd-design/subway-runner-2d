@@ -146,7 +146,8 @@
   .step:hover { background: rgba(255,255,255,.18); }
   .stage .sk { font-size: 15px; font-weight: 800; letter-spacing: .06em; margin: 2px 0 8px; }
   .stage .pb { width: 100%; box-sizing: border-box; margin-top: 10px; }
-  @media (max-width: 620px) { #scr-skins .panel { min-width: 0; } #scr-skins .ph { gap: 8px; } #scr-skins .ph h2 { min-width: 0; font-size: 18px; letter-spacing: .1em; } }
+  /* узкий телефон: заголовок всех экранов мельче и плотнее; если всё равно тесно, «Назад» переносится на вторую строку, а не уезжает за край */
+  @media (max-width: 620px) { .panel { min-width: 0; } .ph { flex-wrap: wrap; gap: 8px; } .ph h2 { font-size: clamp(15px, 4.8vw, 18px); letter-spacing: .1em; } .ph .back { margin-left: auto; } .row { gap: 10px; } input[type=range] { min-width: 0; } }
 
   /* ===== POWER SHOP ===== */
   #powerGrid { flex: 1 1 auto; margin: 0 -8px 0 -4px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
