@@ -66,6 +66,7 @@
   .back { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #dfe4ff; border-radius: 8px; padding: 8px 14px; font: 700 12px "Segoe UI", sans-serif; letter-spacing: .16em; cursor: pointer; outline: none; transition: background .15s; }
   .back:hover { background: rgba(255,255,255,.16); }
   .help { margin-top: 12px; font-size: 12px; color: #8f99be; }
+  @media (hover: none) and (pointer: coarse) { .kb, .legend { display: none !important; } .help:empty { display: none; } }   /* на сенсорных экранах клавиши не нужны: места больше под содержимое */
 
   #scr-settings .panel, #scr-missions .panel { display: block; overflow: auto; }
   .btn .bdg { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 2px 10px; border-radius: 999px; background: rgba(255,211,77,.16); color: var(--amber); }
@@ -245,7 +246,7 @@
         <div class="stage"><canvas id="stage"></canvas><div class="nm" id="stName"></div><div class="ds" id="stDesc"></div><span class="badge" id="stState"></span><div class="worn" id="stWorn"></div></div>
         <div class="grid" id="chGrid"></div>
       </div>
-      <div class="help"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор · <kbd>Enter</kbd> надеть · закрытых персонажей можно купить в SHOP · <kbd>Esc</kbd> назад</div>
+      <div class="help"><span class="kb"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор · <kbd>Enter</kbd> надеть · </span>закрытых персонажей можно купить в SHOP<span class="kb"> · <kbd>Esc</kbd> назад</span></div>
     </div>
   </section>
 
@@ -254,7 +255,7 @@
       <div class="ph"><h2>SHOP</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div class="tabs" id="shopTabs" role="tablist"></div>
       <div class="grid" id="shopGrid"></div>
-      <div class="help">Монеты, собранные в забегах, копятся в кошельке. <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор (список прокручивается) · <kbd>Enter</kbd> купить · <kbd>S</kbd> скины · <kbd>Esc</kbd> назад</div>
+      <div class="help">Монеты, собранные в забегах, копятся в кошельке.<span class="kb"> <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор (список прокручивается) · <kbd>Enter</kbd> купить · <kbd>S</kbd> скины · <kbd>Esc</kbd> назад</span></div>
     </div>
   </section>
 
@@ -268,7 +269,7 @@
         </div>
         <div class="grid" id="skinGrid"></div>
       </div>
-      <div class="help"><kbd>←</kbd><kbd>→</kbd> образ · <kbd>Q</kbd><kbd>E</kbd> персонаж · <kbd>Enter</kbd> купить / надеть · <kbd>Esc</kbd> назад в SHOP. Скин меняет только внешний вид.</div>
+      <div class="help"><span class="kb"><kbd>←</kbd><kbd>→</kbd> образ · <kbd>Q</kbd><kbd>E</kbd> персонаж · <kbd>Enter</kbd> купить / надеть · <kbd>Esc</kbd> назад в SHOP. </span>Скин меняет только внешний вид.</div>
     </div>
   </section>
 
@@ -276,7 +277,7 @@
     <div class="panel">
       <div class="ph"><h2>POWER SHOP</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← BACK</button></div>
       <div class="grid" id="powerGrid"></div>
-      <div class="help"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор (список прокручивается) · <kbd>Enter</kbd> купить / улучшить · <kbd>Esc</kbd> назад. Покупка открывает способность навсегда, улучшения увеличивают время действия.</div>
+      <div class="help"><span class="kb"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> выбор (список прокручивается) · <kbd>Enter</kbd> купить / улучшить · <kbd>Esc</kbd> назад. </span>Покупка открывает способность навсегда, улучшения увеличивают время действия.</div>
     </div>
   </section>
 
@@ -284,22 +285,22 @@
     <div class="panel">
       <div class="ph"><h2>MISSIONS</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div id="missionList"></div>
-      <div class="help">Три задания на день, награда сразу попадает в кошелёк после забега. Осталось невыполненных: <b id="missLeft">3</b>. Новые задания появятся завтра (в полночь по твоему времени). <kbd>Esc</kbd> назад</div>
+      <div class="help">Три задания на день, награда сразу попадает в кошелёк после забега. Осталось невыполненных: <b id="missLeft">3</b>. Новые задания появятся завтра (в полночь по твоему времени).<span class="kb"> <kbd>Esc</kbd> назад</span></div>
     </div>
   </section>
 
   <section id="scr-settings" class="screen panel-screen hidden">
     <div class="panel">
       <div class="ph"><h2>SETTINGS</h2><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
-      <div class="row" data-item data-act="sound"><div class="lb"><b>ЗВУК</b><small>Вся музыка и эффекты. Быстрая клавиша — M</small></div><span class="val" id="soundVal">ВКЛ</span><div class="sw on" id="swSound"></div></div>
-      <div class="row" data-item data-act="music"><div class="lb"><b>MUSIC</b><small>Фоновая музыка · ← → меняют громкость</small></div><input type="range" id="musicVol" min="0" max="100" step="5" value="50" tabindex="-1"><span class="val" id="musicVolVal">50%</span></div>
-      <div class="row" data-item data-act="volume"><div class="lb"><b>SOUND EFFECTS</b><small>Монеты и приземление · ← → меняют громкость</small></div><input type="range" id="vol" min="0" max="100" step="5" value="100" tabindex="-1"><span class="val" id="volVal">100%</span></div>
-      <div class="row" data-item data-act="quality"><div class="lb"><b>ГРАФИКА</b><small>АВТО подстраивает детали под скорость кадров · ← → или Enter меняют</small></div><span class="val" id="qualVal">АВТО</span></div>
+      <div class="row" data-item data-act="sound"><div class="lb"><b>ЗВУК</b><small>Вся музыка и эффекты.<span class="kb"> Быстрая клавиша — M</span></small></div><span class="val" id="soundVal">ВКЛ</span><div class="sw on" id="swSound"></div></div>
+      <div class="row" data-item data-act="music"><div class="lb"><b>MUSIC</b><small>Фоновая музыка<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="musicVol" min="0" max="100" step="5" value="50" tabindex="-1"><span class="val" id="musicVolVal">50%</span></div>
+      <div class="row" data-item data-act="volume"><div class="lb"><b>SOUND EFFECTS</b><small>Монеты и приземление<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="vol" min="0" max="100" step="5" value="100" tabindex="-1"><span class="val" id="volVal">100%</span></div>
+      <div class="row" data-item data-act="quality"><div class="lb"><b>ГРАФИКА</b><small>АВТО подстраивает детали под скорость кадров<span class="kb"> · ← → или Enter меняют</span></small></div><span class="val" id="qualVal">АВТО</span></div>
       <div class="row" data-item data-act="export"><div class="lb"><b>ЭКСПОРТ СОХРАНЕНИЯ</b><small>Копирует код с прогрессом — его можно вставить на другом устройстве</small></div></div>
       <div class="row" data-item data-act="import"><div class="lb"><b>ИМПОРТ СОХРАНЕНИЯ</b><small>Заменяет текущий прогресс кодом из экспорта</small></div></div>
       <div class="row danger" data-item data-act="reset" id="rowReset"><div class="lb"><b id="resetTitle">СБРОСИТЬ ПРОГРЕСС</b><small id="resetHint">Рекорд, монеты, персонажи, скины и способности</small></div></div>
       <div class="sub">УПРАВЛЕНИЕ В ИГРЕ</div>
-      <div class="ctl"><span><kbd>←</kbd> <kbd>→</kbd></span><span>смена дорожки</span><span><kbd>↑</kbd></span><span>прыжок (через барьеры)</span><span><kbd>↓</kbd></span><span>подкат (под перекладинами)</span><span><kbd>Tab</kbd></span><span>пауза / продолжить</span><span><kbd>M</kbd></span><span>музыка и звуки вкл / выкл</span><span>Свайп</span><span>на телефоне: влево / вправо — дорожка, вверх — прыжок, вниз — подкат</span></div>
+      <div class="ctl"><span class="kb"><kbd>←</kbd> <kbd>→</kbd></span><span class="kb">смена дорожки</span><span class="kb"><kbd>↑</kbd></span><span class="kb">прыжок (через барьеры)</span><span class="kb"><kbd>↓</kbd></span><span class="kb">подкат (под перекладинами)</span><span class="kb"><kbd>Tab</kbd></span><span class="kb">пауза / продолжить</span><span class="kb"><kbd>M</kbd></span><span class="kb">музыка и звуки вкл / выкл</span><span>Свайп</span><span>на телефоне: влево / вправо — дорожка, вверх — прыжок, вниз — подкат</span></div>
       <div class="help">Поезда стоят на месте — их нужно объезжать. Гарри бежит за тобой в начале и после удара; ударишься при нём — игра окончена.</div>
     </div>
   </section>
