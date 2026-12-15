@@ -522,6 +522,56 @@ const STYLE_NAMES = {
   amara:    ['Original', 'Jungle Street', 'Festival Amara', 'Golden Desert', 'Emerald Legend'],
   monarch:  ['Original', 'Royal Street', 'Dark Prince', 'Cyber Monarch', 'Emperor'],
   reina:    ['Original', 'Red Street', 'Night Racer', 'Cyber Reyna', 'Crimson Queen'],
+  x_rex: ['Original', 'Street Rebel', 'Red Phantom', 'Cyber Rex', 'King of Streets'],
+  x_lexi: ['Original', 'Pink Skater', 'Neon Pop', 'Ice Princess', 'Neon Queen'],
+  x_jax: ['Original', 'Street Fighter', 'Urban Beast', 'Shadow Athlete', 'Champion X'],
+  x_pixie: ['Original', 'Rainbow Girl', 'Graffiti Star', 'Cyber Pixie', 'Magic Artist'],
+  x_neo: ['Original', 'Green Hacker', 'Night Rider', 'Cyber Runner', 'Matrix Legend'],
+  x_vixen: ['Original', 'Purple Rebel', 'Dark Angel', 'Neon Vixen', 'Queen of Night'],
+  x_tony: ['Original', 'Denim Rider', 'Street Boss', 'Retro Legend', 'Skate King'],
+  x_blaze: ['Original', 'Fire Runner', 'Blue Thunder', 'Flame Beast', 'Inferno Champion'],
+  x_knox: ['Original', 'Yellow Storm', 'Desert Fighter', 'Cyber Soldier', 'Golden Guardian'],
+  x_luna: ['Original', 'Silver Star', 'Moon Rider', 'Galaxy Princess', 'Lunar Legend'],
+  x_rider: ['Original', 'Street Biker', 'Speed Demon', 'Cyber Rider', 'Extreme Legend'],
+  x_storm: ['Original', 'Snow Rider', 'Arctic Beast', 'Ice Storm', 'Blizzard King'],
+  x_flip: ['Original', 'Parkour Pro', 'Urban Ninja', 'Shadow Jumper', 'Gravity Master'],
+  x_roller: ['Original', 'Disco Skater', 'Neon Wheels', 'Cyber Roller', 'Speed Legend'],
+  x_turbo: ['Original', 'Racing Rookie', 'Street Racer', 'Nitro Beast', 'Turbo Champion'],
+  x_summit: ['Original', 'Mountain Scout', 'Ice Explorer', 'Arctic Ranger', 'Summit Legend'],
+  x_wave: ['Original', 'Beach Rider', 'Ocean Storm', 'Aqua Warrior', 'King of Waves'],
+  x_dash: ['Original', 'Track Star', 'Lightning Runner', 'Speed Phantom', 'Dash Legend'],
+  x_volt: ['Original', 'Electric Runner', 'Neon Fighter', 'Thunder Beast', 'Voltage King'],
+  x_freya: ['Original', 'Sport Queen', 'Black Panther', 'Storm Warrior', 'Valkyrie Legend'],
+  x_zero: ['Original', 'Silver Runner', 'Neon Zero', 'Cyber Warrior', 'Zero Legend'],
+  x_aria: ['Original', 'Pink Future', 'Star Pilot', 'Cyber Princess', 'Galaxy Queen'],
+  x_cyber: ['Original', 'Robot Fighter', 'Tech Assassin', 'Mecha Warrior', 'Cyber Titan'],
+  x_nixa: ['Original', 'Ice Circuit', 'Silver Phantom', 'Neon Angel', 'Nixa Prime'],
+  x_hacker: ['Original', 'Dark Coder', 'Red Glitch', 'Cyber Ghost', 'Master Hacker'],
+  x_orbit: ['Original', 'Space Rookie', 'Lunar Explorer', 'Cosmic Ranger', 'Orbit Legend'],
+  x_titan: ['Original', 'Steel Fighter', 'Mecha Guard', 'Iron Beast', 'Titan Prime'],
+  x_echo: ['Original', 'Green Pulse', 'Neon Ghost', 'Cyber DJ', 'Echo Legend'],
+  x_nova: ['Original', 'Sky Pilot', 'Star Commander', 'Cosmic Fighter', 'Nova Prime'],
+  x_raven: ['Original', 'Dark Agent', 'Red Phantom', 'Night Assassin', 'Raven Legend'],
+  x_kenji: ['Original', 'Street Samurai', 'Red Dragon', 'Shadow Ronin', 'Master Samurai'],
+  x_samba: ['Original', 'Carnival Star', 'Jungle Dancer', 'Golden Festival', 'Samba Legend'],
+  x_finn: ['Original', 'Nordic Rider', 'Forest Hunter', 'Viking Warrior', 'Frost Viking'],
+  x_priya: ['Original', 'Color Festival', 'Royal Dancer', 'Golden Princess', 'Maharani Legend'],
+  x_khalid: ['Original', 'Desert Rider', 'Sand Warrior', 'Golden Nomad', 'Desert King'],
+  x_zuri: ['Original', 'Tribal Runner', 'Color Queen', 'Jungle Spirit', 'Zuri Legend'],
+  x_oliver: ['Original', 'British Gentleman', 'Forest Scout', 'Royal Knight', 'Green Monarch'],
+  x_yuna: ['Original', 'K-Pop Star', 'Neon Idol', 'Cyber Dancer', 'Superstar Yuna'],
+  x_diego: ['Original', 'Street Footballer', 'Goal Machine', 'Golden Striker', 'Football Legend'],
+  x_amina: ['Original', 'Blue Princess', 'Desert Rose', 'Golden Queen', 'Amina Legend'],
+  x_draco: ['Original', 'Red Dragon', 'Dark Knight', 'Dragon Warrior', 'Dragon Emperor'],
+  x_frost: ['Original', 'Snow Phantom', 'Ice Knight', 'Frozen Warrior', 'Frost Emperor'],
+  x_ares: ['Original', 'Bronze Warrior', 'Fire Knight', 'Golden Gladiator', 'God of War'],
+  x_myst: ['Original', 'Purple Ghost', 'Dark Wizard', 'Phantom Lord', 'Mystic Legend'],
+  x_ronin: ['Original', 'Red Samurai', 'Shadow Ronin', 'Dragon Samurai', 'Eternal Ronin'],
+  x_solara: ['Original', 'Sun Dancer', 'Flame Princess', 'Golden Phoenix', 'Solar Empress'],
+  x_shadow: ['Original', 'Night Ninja', 'Black Phantom', 'Dark Assassin', 'Shadow Master'],
+  x_athena: ['Original', 'Silver Warrior', 'Golden Guardian', 'Divine Knight', 'Athena Supreme'],
+  x_cosmo: ['Original', 'Star Explorer', 'Galaxy Knight', 'Cosmic Warrior', 'Universe Legend'],
+  x_imperia: ['Original', 'Royal Guard', 'Golden Empress', 'Dark Monarch', 'Eternal Empress'],
 };
 const hasSkins = (id) => Object.prototype.hasOwnProperty.call(STYLE_NAMES, id);
 // у героев без скинов список состоит из одного базового образа (так надевание и подписи работают одинаково для всех)
@@ -3765,7 +3815,7 @@ const STYLE_LOOKS = (() => {
 
   PARTS = { sz, shY, star, diamond, bolt, flake, flame, crownIcon, heart, flower, sparkle, glow, number, hem, yoke, rows, zip, belt, sash, collarHigh, furCollar, scarf, chain,
     side, cargo, kneePad, greave, shorts, cuffAnkle, band, boot, sneaker, glowShoe, cape, skirt, jetpack, skate, blade, shield, pauldron,
-    capBack, beanie, hood, helmet, bubble, crown, headBand, goggles };
+    capBack, beanie, hood, helmet, bubble, crown, headBand, goggles, tiara, halo, earsCat, veil, flowerCrown, laurel, furHat, knightHelm, wings, tanks, quiver };
 
   /* =================================== 60 образов =================================== */
   return {
@@ -4223,7 +4273,7 @@ const STYLE_LOOKS = (() => {
   const PI = Math.PI;
   const { sz, shY, star, diamond, bolt, flake, flame, crownIcon, heart, flower, sparkle, glow, number, hem, yoke, rows, zip, belt, sash, collarHigh, furCollar, scarf, chain,
     side, cargo, kneePad, greave, shorts, cuffAnkle, band, boot, sneaker, glowShoe, cape, skirt, jetpack, skate, blade, shield, pauldron,
-    capBack, beanie, hood, helmet, bubble, crown, headBand, goggles } = PARTS;
+    capBack, beanie, hood, helmet, bubble, crown, headBand, goggles, tiara, halo, earsCat, veil, flowerCrown, laurel, furHat, knightHelm, wings, tanks, quiver } = PARTS;
 
   /* ---------- причёски ---------- */
   const short = (k, c, hi) => { const hy = k.hy; k.cap(c, 0.1, 0.012); if (hi) k.ln([-0.07, hy + 0.11, -0.02, hy + 0.16], hi, 0.014); };
@@ -4569,6 +4619,544 @@ const STYLE_LOOKS = (() => {
       head(k) { short(k, '#14101a', '#4a3e58'); crown(k, '#f2c14e', '#e0103a', 0.19, 0.125); diamond(k, 0, k.hy + 0.21, 0.026, 0.044, '#7fe3ff'); },
       late(k) { furCollar(k, '#ffffff', '#e4e0ea', 9, 0.05); const y = shY(k) + 0.02; for (const a of [-0.13, -0.045, 0.045, 0.13]) k.E(a, y - 0.03 - a * a * 0.6, 0.01, 0.018, '#14101a'); chain(k, '#f2c14e'); } },
   });
+
+/*@@SKINS_BEGIN@@*/
+  /* =================== СКИНЫ героев 16–65: по 4 образа на каждого (Original — это LOOKS выше) ===================
+     Образ собирается из «рецепта»: цвета верха/низа + списки деталей (спина, одежда, брюки, рукава, голова, шея, свечение) и
+     обувь. Детали — те же фигуры Canvas, что и у базовых образов; причёска и пропорции берутся у самого героя, поэтому он
+     узнаётся в любом наряде. Рисуется только надетый образ: циклов по 200 образам нет, фигуры создаются один раз при запуске. */
+  const hx = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  const mix = (a, b, t) => { const p = hx(a), q = hx(b); return '#' + [0, 1, 2].map((i) => Math.round(p[i] + (q[i] - p[i]) * t).toString(16).padStart(2, '0')).join(''); };
+  const dk = (c, t) => mix(c, '#000000', t == null ? 0.35 : t), lt = (c, t) => mix(c, '#ffffff', t == null ? 0.35 : t), rgbOf = (c) => hx(c).join(',');
+
+  /* ---------- причёски героев (форма) и их цвета по умолчанию: [рисунок, основной цвет, блик] ---------- */
+  const oh = (k) => k.o.hair;
+  const HR = {
+    x_rex: [(k, c, h) => fade(k, c, h), '#2a1c12', '#7a5636'],
+    x_lexi: [(k, c, h) => { bob(k, c, h); k.ln([0.07, k.hy + 0.13, 0.17, k.hy + 0.06], '#ffd84a', 0.018); k.ln([0.09, k.hy + 0.1, 0.18, k.hy + 0.02], '#4fe0d0', 0.018); }, '#ff5fa8', '#ffb3d5'],
+    x_jax: [(k, c, h) => fade(k, c, h), '#17110d', '#2a1f18'],
+    x_pixie: [(k, c, h) => { pigtails(k, c, h, '#ffd84a'); k.ln([-0.06, k.hy + 0.15, -0.03, k.hy + 0.04], '#8ee84a', 0.02); }, '#ff5fa8', '#3fb8ff'],
+    x_neo: [(k, c, h) => fade(k, c, h), '#14110f', '#2b231d'],
+    x_vixen: [(k, c, h) => { k.cap('#2a1733', 0.09, 0.008); pony(k, c, h, '#141016', 0.34, 0.07); }, '#8a3ffc', '#c79bff'],
+    x_tony: [(k, c, h) => shaggy(k, c, h), '#6a4326', '#9a6a40'],
+    x_blaze: [(k, c, h) => { k.spikes(c, 8, 0.2, PI - 0.2, 0.09, 6, 0.004); short(k, dk(c, 0.1), h); }, '#e0631a', '#ff9a50'],
+    x_knox: [(k, c, h) => short(k, c, h), '#3a2a1c', '#5a4330'],
+    x_luna: [(k, c, h) => { flow(k, c, h, 0.34, 0.165, 0.035); sparkle(k, 0.14, k.hy + 0.14, 0.04, '#ffffff', 1); }, '#cfd8ea', '#ffffff'],
+    x_rider: [(k, c, h) => short(k, c || oh(k), h), null, '#4a3a30'],
+    x_storm: [(k, c, h) => short(k, c || oh(k), h), null, '#6a5a50'],
+    x_flip: [(k, c, h) => knot(k, c, h, '#2ec4b6'), '#2b1c14', '#6a4a36'],
+    x_roller: [(k, c, h) => { pony(k, c, h, '#ffe14a', 0.24, -0.02); k.curls(c, h, k.sway * 0.04, k.hy - 0.13, 0.055, 0.075, 0.048, 7, -PI, PI); }, '#5a2e1c', '#a35c3a'],
+    x_turbo: [(k, c, h) => short(k, c || oh(k), h), null, '#6a5a50'],
+    x_summit: [(k, c, h) => short(k, c, h), '#8a5a30', '#b07e4a'],
+    x_wave: [(k, c, h) => shaggy(k, c, h), '#e3b866', '#fbe2a4'],
+    x_dash: [(k, c, h) => { fade(k, c, h); k.ln([-0.09, k.hy + 0.03, -0.02, k.hy + 0.06], '#ff7a00', 0.008); }, '#14100d', '#3a2c22'],
+    x_volt: [(k, c, h) => short(k, c, h), '#14151c', '#3a3d4a'],
+    x_freya: [(k, c, h) => oneBraid(k, c, h, '#14141a', 8), '#e8c56a', '#c9a04a'],
+    x_zero: [(k, c, h) => short(k, c, h), '#e6ebf4', '#ffffff'],
+    x_aria: [(k, c, h) => buns(k, c, h, '#3ef0ff'), '#ff6ac8', '#ffc0ea'],
+    x_cyber: [(k, c, h) => { k.cap('#3a3f4e', 0.08, 0.006); k.spikes(c, 6, 0.5, 1.9, 0.08, 3, 0.002); k.E(-0.045, k.hy + 0.085, 0.095, 0.085, c); k.ln([0.05, k.hy + 0.12, 0.1, k.hy + 0.06, 0.1, k.hy - 0.04], h, 0.014); }, '#ff2a55', '#27e8ff'],
+    x_nixa: [(k, c, h) => bob(k, c, h), '#dfe6f2', '#ffffff'],
+    x_hacker: [(k, c, h) => short(k, c || oh(k), h), null, '#3a3f4a'],
+    x_orbit: [(k, c, h) => short(k, c, h), '#2b1c14', '#5a3c2c'],
+    x_titan: [(k, c, h) => short(k, c || oh(k), h), null, '#8a92a4'],
+    x_echo: [(k, c, h) => short(k, c, h), '#0f3a2a', '#39ff88'],
+    x_nova: [(k, c, h) => flow(k, c, h, 0.22, 0.15, 0.03), '#7a5232', '#a07048'],
+    x_raven: [(k, c, h) => short(k, c || oh(k), h), null, '#3a3a48'],
+    x_kenji: [(k, c, h) => { knot(k, c, h, '#c22a2a'); k.ln([-0.09, k.hy + 0.1, -0.03, k.hy + 0.155], h, 0.012); }, '#14121a', '#3b3646'],
+    x_samba: [(k, c, h) => afro(k, c, h, 0.9), '#2b1712', '#5a362a'],
+    x_finn: [(k, c, h) => shaggy(k, c, h), '#d9531a', '#ff8a45'],
+    x_priya: [(k, c, h) => oneBraid(k, c, h, '#e8246e', 7), '#16100f', '#2c211f'],
+    x_khalid: [(k, c, h) => short(k, c, h), '#17120e', '#3a2e26'],
+    x_zuri: [(k, c, h) => manyBraids(k, c, h || ['#19b7d8', '#ff4f9a', '#ffd21f', '#8ee84a', '#ff5a2a', '#a45cff'], ['#ffd21f', '#ffffff', '#19b7d8'], 7), '#1c120e', null],
+    x_oliver: [(k, c, h) => { short(k, c); k.E(-0.035, k.hy + 0.095, 0.11, 0.075, h); k.ln([0.055, k.hy + 0.16, 0.085, k.hy + 0.04], dk(c, 0.3), 0.012); }, '#5a3a20', '#6a4628'],
+    x_yuna: [(k, c, h) => { flow(k, c, h, 0.26, 0.16, 0.015); k.C(0, k.hy + 0.11, 0.05, c); }, '#1c1418', '#4a343e'],
+    x_diego: [(k, c, h) => shaggy(k, c, h), '#1a1210', '#4a342a'],
+    x_amina: [(k, c, h) => { const hy = k.hy, sw = k.sway2 * 0.025; if (!k.sl) k.P([-0.12, hy, 0.12, hy, 0.2 + sw, hy - 0.34, 0.06 + sw, hy - 0.28, -0.02 + sw, hy - 0.38, -0.16 + sw, hy - 0.3], dk(c, 0.15)); k.cap(c, 0.1, 0.032); k.E(-0.015, hy + 0.15, 0.13, 0.075, dk(c, 0.15)); k.C(0.09, hy + 0.17, 0.062, c); k.ln([0, hy + 0.2, 0, hy + 0.0], h, 0.012); }, '#2f52cc', '#6f8cf0'],
+    x_draco: [(k, c, h) => flow(k, c, h, 0.24, 0.16, 0.045), '#140e12', '#4a1822'],
+    x_frost: [(k, c, h) => { flow(k, c, h, 0.2, 0.155, 0.05); k.spikes(h, 5, 0.75, PI - 0.75, 0.085, 2, 0.004); }, '#dfeefa', '#ffffff'],
+    x_ares: [(k, c, h) => short(k, c || oh(k), h), null, '#7a5a40'],
+    x_myst: [(k, c, h) => short(k, c || oh(k), h), null, '#6a5a8a'],
+    x_ronin: [(k, c, h) => knot(k, c, h, '#c9ced8'), '#17131a', '#453a4a'],
+    x_solara: [(k, c, h) => flow(k, c, h, 0.3, 0.16, 0.06), '#ff7a1a', '#ffd23a'],
+    x_shadow: [(k, c, h) => short(k, c || oh(k), h), null, '#2a2c38'],
+    x_athena: [(k, c, h) => flow(k, c, h, 0.24, 0.15, 0.04), '#7a4a22', '#b87a3e'],
+    x_cosmo: [(k, c, h) => short(k, c || oh(k), h), null, '#4a4a70'],
+    x_imperia: [(k, c, h) => flow(k, c, h, 0.3, 0.16, 0.05), '#14101a', '#4a3e58'],
+  };
+
+  /* ---------- новые уборы ---------- */
+  const H = {
+    horns: (c, tip) => (k) => { const hy = k.hy; for (const d of [-1, 1]) { k.P([d * 0.07, hy + 0.14, d * 0.19, hy + 0.17, d * 0.25, hy + 0.34, d * 0.17, hy + 0.27, d * 0.05, hy + 0.19], c); k.P([d * 0.2, hy + 0.25, d * 0.25, hy + 0.34, d * 0.17, hy + 0.27], tip); } },
+    wizard: (c, band, st) => (k) => { const hy = k.hy; k.E(0, hy + 0.1, 0.23, 0.05, c); k.P([-0.15, hy + 0.1, 0.15, hy + 0.1, 0.07 + k.sway * 0.01, hy + 0.4, -0.04, hy + 0.5], c); k.R(-0.15, hy + 0.15, 0.3, 0.035, 0.01, band); star(k, 0.05, hy + 0.3, 0.026, st); },
+    topHat: (c, band) => (k) => { const hy = k.hy; k.E(0, hy + 0.1, 0.22, 0.045, c); k.R(-0.12, hy + 0.1, 0.24, 0.24, 0.02, c); k.R(-0.12, hy + 0.14, 0.24, 0.04, 0, band); k.E(0, hy + 0.34, 0.12, 0.02, lt(c, 0.12)); },
+    sunHat: (c, band) => (k) => { const hy = k.hy; k.cap(c, 0.0, 0.035); k.E(0, hy + 0.07, 0.3, 0.055, c); k.R(-k.hrx - 0.03, hy + 0.075, k.hrx * 2 + 0.06, 0.04, 0.012, band); },
+    beret: (c, nub) => (k) => { const hy = k.hy; k.cap(c, 0.0, 0.028); k.E(-0.04, hy + 0.15, 0.19, 0.06, c); k.C(-0.04, hy + 0.2, 0.014, nub); },
+    kabuto: (c, hi, cr) => (k) => { const hy = k.hy; k.cap(c, 0.08, 0.04); k.R(-k.hrx - 0.05, hy - 0.1, k.hrx * 2 + 0.1, 0.07, 0.02, hi); for (const d of [-1, 1]) k.P([d * 0.05, hy + 0.2, d * 0.22, hy + 0.36, d * 0.12, hy + 0.19], cr); k.R(-0.012, hy + 0.17, 0.024, 0.1, 0.006, hi); },
+    turban: (c, c2, gem) => (k) => { const hy = k.hy; k.cap(c, -0.01, 0.036); for (let i = 0; i < 3; i++) k.arc(0, hy + 0.01 + i * 0.045, k.hrx + 0.028 - i * 0.008, 0.05, 0.1, PI - 0.1, i % 2 ? c2 : lt(c, 0.2), 0.028); k.C(0, hy + 0.09, 0.025, gem); },
+    shards: (c, hi) => (k) => { const hy = k.hy; for (const [x, h] of [[-0.12, 0.13], [-0.06, 0.2], [0, 0.25], [0.06, 0.2], [0.12, 0.13]]) { k.P([x - 0.03, hy + 0.1, x + 0.03, hy + 0.1, x + 0.004, hy + 0.1 + h], c); k.P([x - 0.003, hy + 0.1, x + 0.03, hy + 0.1, x + 0.004, hy + 0.1 + h], hi); } k.R(-0.14, hy + 0.08, 0.28, 0.03, 0.012, c); },
+    fireHair: (c1, c2) => (k) => { const hy = k.hy; for (let i = -3; i <= 3; i++) flame(k, i * 0.05, hy + 0.12 - Math.abs(i) * 0.015, 0.03, 0.15 - Math.abs(i) * 0.018, c1, c2, i); },
+    visorHelm: (c, rim, rgb) => (k) => { const hy = k.hy, p = 0.7 + 0.3 * Math.sin(k.t * 4); k.cap(c, 0.07, 0.04); k.R(-0.014, hy + 0.19, 0.028, 0.22, 0.008, rim); k.R(-k.hrx - 0.036, hy - 0.06, k.hrx * 2 + 0.072, 0.04, 0.016, rim); for (const d of [-1, 1]) { k.R(d * (k.hrx + 0.03) - 0.026, hy + 0.0, 0.052, 0.1, 0.02, rim); k.R(d * (k.hrx + 0.03) - 0.012, hy + 0.025, 0.024, 0.05, 0.01, 'rgba(' + rgb + ',' + p + ')'); } },
+    bow: (c, c2) => (k) => { const hy = k.hy; for (const d of [-1, 1]) k.P([0, hy + 0.2, d * 0.14, hy + 0.27, d * 0.15, hy + 0.14], c); k.C(0, hy + 0.2, 0.03, c2); },
+    feathers: (cols) => (k) => { const hy = k.hy; for (let i = -3; i <= 3; i++) { const c = cols[Math.abs(i) % cols.length], a = k.sway * 0.008 * i; k.P([i * 0.028 - 0.022, hy + 0.13, i * 0.064 - 0.02 + a, hy + 0.33 - Math.abs(i) * 0.028, i * 0.064 + 0.028 + a, hy + 0.31 - Math.abs(i) * 0.028, i * 0.028 + 0.022, hy + 0.13], c); } },
+    ears: (c, inner) => (k) => earsCat(k, c, inner),
+    cowl: (c, edge) => (k) => hood(k, c, dk(c, 0.45), edge),
+    snow: (c, hi) => (k) => { const hy = k.hy; k.cap(c, -0.01, 0.03); for (let i = -2; i <= 2; i++) k.C(i * 0.07, hy + 0.15 - Math.abs(i) * 0.02, 0.03, i % 2 ? hi : c); },
+    halo2: (c, rgb) => (k) => halo(k, c, rgb),
+  };
+
+  /* ---------- одежда ---------- */
+  const emb = (kind, c, s0, b) => (k) => {
+    const s = (s0 || 1) * sz(k), x = k.tx(0), y = k.ty(b == null ? 0.55 : b);
+    if (kind === 'star') star(k, x, y, 0.1 * s, c); else if (kind === 'bolt') bolt(k, x, y, 1.7 * s, c); else if (kind === 'crown') crownIcon(k, x, y, 0.1 * s, 0.055 * s, c);
+    else if (kind === 'heart') heart(k, x, y, 0.08 * s, c); else if (kind === 'diamond') diamond(k, x, y, 0.07 * s, 0.1 * s, c); else if (kind === 'flake') flake(k, x, y, 0.1 * s, c, 0.016);
+    else if (kind === 'flame') flame(k, x, y - 0.07 * s, 0.07 * s, 0.15 * s, c, 'rgba(255,235,150,0.9)', 0); else if (kind === 'ring') k.arc(x, y, 0.09 * s, 0.09 * s, 0, PI * 2, c, 0.024);
+    else if (kind === 'x') { k.ln([x - 0.08 * s, y - 0.08 * s, x + 0.08 * s, y + 0.08 * s], c, 0.026); k.ln([x - 0.08 * s, y + 0.08 * s, x + 0.08 * s, y - 0.08 * s], c, 0.026); }
+    else if (kind === 'wing') { for (const d of [-1, 1]) k.P([x, y - 0.03 * s, x + d * 0.14 * s, y + 0.05 * s, x + d * 0.1 * s, y - 0.01 * s, x + d * 0.12 * s, y - 0.06 * s], c); k.C(x, y, 0.025 * s, c); }
+    else if (kind === 'eye') { k.E(x, y, 0.1 * s, 0.05 * s, c); k.C(x, y, 0.03 * s, dk(c, 0.7)); }
+    else if (kind === 'flower') flower(k, x, y, 0.045 * s, c, '#ffd84a'); else if (kind === 'sunburst') { for (let i = 0; i < 8; i++) { const a = i * PI / 4; k.ln([x + Math.cos(a) * 0.06 * s, y + Math.sin(a) * 0.06 * s, x + Math.cos(a) * 0.14 * s, y + Math.sin(a) * 0.14 * s], c, 0.02); } k.C(x, y, 0.05 * s, c); }
+    else if (kind === 'moon') { k.C(x, y, 0.08 * s, c); k.C(x + 0.04 * s, y + 0.02 * s, 0.07 * s, k.o.torso); }
+  };
+  const G = {
+    jacket: (c2, ac, col) => (k) => { yoke(k, c2, 0.8); hem(k, c2, 0.12); zip(k, ac, 0.014); collarHigh(k, col || dk(c2, 0.3), ac); },
+    blocks: (c2, ac) => (k) => { k.TR(-1, 0.1, -0.42, 0.86, 0.03, c2); k.TR(0.42, 0.1, 1, 0.86, 0.03, c2); rows(k, [0.5], ac, 0.025); },
+    bomber: (c2, ac) => (k) => { hem(k, c2, 0.13); yoke(k, c2, 0.88); rows(k, [0.14], ac, 0.02); zip(k, lt(c2, 0.25), 0.012); },
+    hoodie: (c2, ac) => (k) => { k.hoodBundle(c2, dk(c2, 0.35)); hem(k, dk(c2, 0.18), 0.1); k.ln([k.tx(-0.1), k.ty(0.92), k.tx(-0.14), k.ty(0.5)], ac, 0.012); k.ln([k.tx(0.1), k.ty(0.92), k.tx(0.14), k.ty(0.5)], ac, 0.012); },
+    varsity: (c2, ac, n) => (k) => { yoke(k, c2, 0.72); hem(k, c2, 0.1); rows(k, [0.76], ac, 0.02); if (n != null) number(k, n, k.tx(0), k.ty(0.4), sz(k) * 1.5, ac); },
+    plate: (c, hi, ac) => (k) => { k.TR(-0.8, 0.14, 0.8, 0.96, 0.07, c); k.TR(-0.06, 0.18, 0.06, 0.94, 0.02, hi); rows(k, [0.38, 0.62], 'rgba(0,0,0,0.28)', 0.02); for (const a of [-0.62, 0.62]) for (const b of [0.28, 0.84]) k.C(k.tx(a), k.ty(b), 0.014 * sz(k), hi); belt(k, ac || dk(c, 0.4), hi); },
+    mail: (hi) => (k) => { for (let b = 0.1; b < 0.95; b += 0.1) k.TR(-1, b, 1, b + 0.028, 0, hi); },
+    scale: (c, hi) => (k) => { for (let r = 0; r < 5; r++) for (let q = -3 + (r % 2) * 0.5; q <= 3; q++) diamond(k, k.tx(q * 0.3), k.ty(0.14 + r * 0.17), 0.028 * sz(k), 0.034 * sz(k), (r + q) % 2 ? hi : c); },
+    robe: (sh, trim) => (k) => { hem(k, trim, 0.12); sash(k, sh, 0.05); k.TR(-0.5, 0.9, 0.5, 1, 0.02, trim); },
+    tail: (c2, ac) => (k) => { k.TR(-0.03, 0, 0.03, 0.5, 0, dk(c2, 0.5)); rows(k, [0.5], dk(c2, 0.3), 0.03); for (const b of [0.62, 0.8]) { k.C(k.tx(-0.14), k.ty(b), 0.013 * sz(k), ac); k.C(k.tx(0.14), k.ty(b), 0.013 * sz(k), ac); } },
+    circuit: (base, rgb) => (k) => { const p = 0.65 + 0.35 * Math.sin(k.t * 4), c = 'rgba(' + rgb + ',' + p + ')', s = sz(k); k.TR(-0.9, 0.1, 0.9, 0.95, 0.05, base); k.ln([k.tx(0), k.ty(0.95), k.tx(0), k.ty(0.1)], c, 0.014); k.ln([k.tx(0), k.ty(0.7), k.tx(-0.5), k.ty(0.7), k.tx(-0.5), k.ty(0.4)], c, 0.012); k.ln([k.tx(0), k.ty(0.45), k.tx(0.55), k.ty(0.45), k.tx(0.55), k.ty(0.75)], c, 0.012); k.C(k.tx(-0.5), k.ty(0.4), 0.018 * s, c); k.C(k.tx(0.55), k.ty(0.75), 0.018 * s, c); k.C(k.tx(0), k.ty(0.1), 0.02 * s, c); },
+    neon: (rgb) => (k) => { const p = 0.6 + 0.4 * Math.sin(k.t * 5), c = 'rgba(' + rgb + ',' + p + ')'; k.ln([k.tx(-0.92), k.ty(0.96), k.tx(0.92), k.ty(0.96), k.tx(0.92), k.ty(0.04), k.tx(-0.92), k.ty(0.04), k.tx(-0.92), k.ty(0.96)], c, 0.016); rows(k, [0.5], c, 0.02); },
+    sport: (c2, st, n) => (k) => { k.TR(-1, 0, -0.8, 1, 0.02, st); k.TR(0.8, 0, 1, 1, 0.02, st); yoke(k, c2, 0.86); if (n != null) number(k, n, k.tx(0), k.ty(0.5), sz(k) * 1.7, st); },
+    puffer: (c, hi) => (k) => quilt(k, c, hi),
+    stars: (bg, c) => (k) => { if (bg) k.TR(-0.9, 0.1, 0.9, 0.95, 0.05, bg); for (const [a, b, r] of [[-0.6, 0.78, 0.024], [0.55, 0.85, 0.017], [-0.3, 0.45, 0.017], [0.62, 0.42, 0.024], [0.0, 0.18, 0.015], [-0.02, 0.62, 0.02]]) star(k, k.tx(a), k.ty(b), r * sz(k) * 1.2, c); },
+    wave: (c1, c2) => (k) => { for (let i = 0; i < 4; i++) { const b = 0.2 + i * 0.2, p = []; for (let j = 0; j <= 8; j++) p.push(k.tx(-1 + j / 4), k.ty(b + 0.045 * Math.sin(j * 1.6 + i))); k.ln(p, i % 2 ? c1 : c2, 0.022); } },
+    flames: (c1, c2) => (k) => { const s = sz(k); for (let i = -2; i <= 2; i++) flame(k, k.tx(i * 0.38), k.ty(0.02), 0.05 * s, (0.2 + (2 - Math.abs(i)) * 0.06) * s, c1, c2, i); },
+    plaid: (c1, c2) => (k) => plaid(k, c1, c2),
+    studs: (c) => (k) => studs(k, c),
+    stripes: (list, c, h) => (k) => rows(k, list, c, h),
+    coat: (c, trim, len, w) => (k) => skirt(k, c, trim, len == null ? 0.5 : len, w || 1.25),
+    belt: (c, buckle) => (k) => belt(k, c, buckle),
+    rings: (c) => (k) => { for (const b of [0.3, 0.55, 0.8]) k.arc(k.tx(0), k.ty(b), 0.16 * sz(k), 0.04 * sz(k), 0, PI * 2, c, 0.016); },
+    straps: (c, buckle) => (k) => { k.ln([k.tx(-0.55), k.ty(0.98), k.tx(0.1), k.ty(0.05)], c, 0.04); k.ln([k.tx(0.55), k.ty(0.98), k.tx(-0.1), k.ty(0.05)], c, 0.04); k.C(k.tx(0), k.ty(0.5), 0.026 * sz(k), buckle); },
+    sunburst: (c1, c2) => (k) => { const x = k.tx(0), y = k.ty(0.55), s = sz(k); for (let i = 0; i < 10; i++) { const a = i * PI / 5; k.P([x, y, x + Math.cos(a - 0.1) * 0.16 * s, y + Math.sin(a - 0.1) * 0.16 * s, x + Math.cos(a + 0.1) * 0.16 * s, y + Math.sin(a + 0.1) * 0.16 * s], i % 2 ? c1 : c2); } k.C(x, y, 0.05 * s, c2); },
+  };
+  const BK = {
+    cape: (c, o) => (k) => cape(k, c, o || {}),
+    wings: (c1, c2, c3, f) => (k) => wings(k, c1, c2, c3, f),
+    wingsS: (c, c2) => (k) => wingsSmall(k, c, c2),
+    jet: (b, m, a, bb) => (k) => jetpack(k, b, m, a, bb),
+    skate: (d, g, w) => (k) => skate(k, d, g, w),
+    board: (c, c2, w) => (k) => board(k, c, c2, w || 0.14),
+    blade2: (st, g, gd) => (k) => blade(k, 1, st, g, gd),
+    blade: (d, st, g, gd) => (k) => blade(k, d, st, g, gd),
+    blades: (st, g, gd) => (k) => { blade(k, 1, st, g, gd); blade(k, -1, st, g, gd); },
+    shield: (b, r, m) => (k) => shield(k, b, r, m),
+    quiver: () => (k) => quiver(k),
+    tanks: (c, cap, hose) => (k) => tanks(k, c, cap, hose),
+    pack: (w, h, b, f, p, big) => (k) => k.pack(w, h, b, f, p, big),
+    tailF: (c, c2) => (k) => { const s = k.sl ? 0.5 : 1, a = k.sway * 0.06; k.P([-0.04, k.ty(0.1), 0.04, k.ty(0.1), 0.2 * s + a, k.ty(-0.2) , 0.35 * s + a * 1.6, k.ty(-0.12), 0.18 * s + a, k.ty(-0.36 * s)], c); k.P([0.2 * s + a, k.ty(-0.2), 0.35 * s + a * 1.6, k.ty(-0.12), 0.3 * s + a * 1.4, k.ty(-0.2)], c2); },
+    fins: (c, c2) => (k) => { const s = sz(k); for (let i = 0; i < 3; i++) k.P([-0.025 * s, k.ty(0.9 - i * 0.2), 0.025 * s, k.ty(0.9 - i * 0.2), 0, k.ty(0.9 - i * 0.2) + (0.16 - i * 0.03) * s], i % 2 ? c2 : c); },
+    banner: (c, c2) => (k) => { const s = sz(k), a = k.sway * 0.02; k.R(-0.012, k.ty(1.0) + 0.06 * s, 0.024, 0.46 * s, 0.01, c2); k.P([-0.012, k.ty(1.0) + 0.04 * s, 0.14 * s + a, k.ty(1.0) + 0.02 * s, 0.12 * s + a, k.ty(1.0) - 0.06 * s, -0.012, k.ty(1.0) - 0.02 * s], c); },
+  };
+  const PN = {
+    cargo: (c, f) => (k, x0, s, y) => cargo(k, x0, s, y, c, f),
+    side: (c, w) => (k, x0, s, y) => side(k, x0, s, y, c, w || 0.024),
+    knee: (c, hi) => (k, x0, s, y) => kneePad(k, x0, y, c, hi),
+    greave: (c, hi, e) => (k, x0, s, y) => greave(k, x0, y, c, hi, e),
+    cuff: (c) => (k, x0, s, y) => cuffAnkle(k, x0, y, c),
+    band: (c, h) => (k, x0, s, y) => band(k, x0, y, h == null ? 0.3 : h, c),
+    sock: (c, c2) => (k, x0, s, y) => sock(k, x0, y, c, c2),
+    star: (c) => (k, x0, s, y) => star(k, x0 + k.lw / 2, y + 0.36, 0.03, c),
+    glow: (rgb) => (k, x0, s, y) => { const p = 0.6 + 0.4 * Math.sin(k.t * 5 + s); k.R(s < 0 ? x0 + 0.012 : x0 + k.lw - 0.036, y + 0.5, 0.024, 0.4, 0.008, 'rgba(' + rgb + ',' + p + ')'); },
+    patch: (c, c2) => (k, x0, s, y) => { k.R(x0 + 0.02, y + 0.62, k.lw - 0.04, 0.08, 0.012, c); k.R(x0 + 0.02, y + 0.62, k.lw - 0.04, 0.014, 0, c2); },
+    flame: (c1, c2) => (k, x0, s, y) => flame(k, x0 + k.lw / 2, y + 0.5, 0.04, 0.2, c1, c2, s),
+  };
+  const AR = {
+    paul: (c, hi, sp) => (k, x0, top) => pauldron(k, x0, top, c, hi, sp),
+    band: (c, n) => (k, x0, top) => { for (let i = 0; i < (n || 1); i++) k.R(x0 - 0.002, top - 0.12 - i * 0.045, k.aw + 0.004, 0.028, 0.01, c); },
+    stripe: (c, t) => (k, x0, top) => sleeveStripe(c, t)(k, x0, top),
+    pad: (c, hi) => (k, x0, top) => elbowPad(c, hi)(k, x0, top),
+    bangles: (cols) => (k, x0, top) => bangles(cols)(k, x0, top),
+  };
+  const AU = {
+    glow: (rgb, a) => (k) => glow(k, 0, k.sl ? 0.32 : 0.7, 0.52, rgb, a == null ? 0.16 : a),
+    sparks: (rgb, a, n, c) => (k) => { glow(k, 0, k.sl ? 0.32 : 0.7, 0.52, rgb, a == null ? 0.16 : a); for (let i = 0; i < (n || 5); i++) { const q = k.t * 0.9 + i * 2 * PI / (n || 5); sparkle(k, Math.cos(q) * 0.42, (k.sl ? 0.34 : 0.68) + Math.sin(q) * 0.42, 0.035, c || 'rgb(' + rgb + ')', i); } },
+    embers: (rgb, c) => (k) => { glow(k, 0, k.sl ? 0.3 : 0.55, 0.5, rgb, 0.15); for (let i = 0; i < 6; i++) { const q = (k.t * 0.8 + i / 6) % 1; k.C(Math.sin(i * 2.1) * 0.3, (k.sl ? 0.1 : 0.1) + q * 0.9, 0.016 * (1 - q) + 0.004, c); } },
+    snow: (c) => (k) => { glow(k, 0, k.sl ? 0.3 : 0.62, 0.5, '160,220,255', 0.12); for (let i = 0; i < 6; i++) { const q = (k.t * 0.5 + i / 6) % 1; flake(k, Math.sin(i * 2.7 + k.t) * 0.34, 1.1 - q * 1.0, 0.026, c, 0.007); } },
+    ring: (rgb, a) => (k) => { const y = k.sl ? 0.32 : 0.68, p = 0.5 + 0.5 * Math.sin(k.t * 3); k.arc(0, y, 0.46 + p * 0.04, 0.46 + p * 0.04, 0, PI * 2, 'rgba(' + rgb + ',' + (a || 0.3) + ')', 0.024); glow(k, 0, y, 0.4, rgb, 0.1); },
+  };
+
+  /* ---------- сборка образа из рецепта ---------- */
+  const mkLook = (id, r) => {
+    const B = LOOKS[id], hr = HR[id], hc = r.hc || [hr[1], hr[2]];
+    const L = { tw: B.tw, lw: B.lw, gap: B.gap, hem: B.hem, hrx: B.hrx, aw: B.aw, slv: r.slv != null ? r.slv : B.slv, top: r.top, legs: r.legs, glove: r.glove || B.glove,
+      cuff: r.cuff !== undefined ? r.cuff : B.cuff, shoe: r.shoe || B.shoe, noSeam: r.noSeam !== undefined ? r.noSeam : B.noSeam };
+    if (r.sleeve) L.sleeve = () => r.sleeve;
+    if (r.pants) L.pants = (k, x0, s, y) => { for (const f of r.pants) f(k, x0, s, y); };
+    if (r.arm) L.arm = (k, x0, top) => { for (const f of r.arm) f(k, x0, top); };
+    L.body = (k) => { if (r.back) for (const f of r.back) f(k); if (r.body) for (const f of r.body) f(k); };
+    L.head = (k) => { if (!r.nh) hr[0](k, hc[0], hc[1]); if (r.head) for (const f of r.head) f(k); };
+    if (r.late) L.late = (k) => { for (const f of r.late) f(k); };
+    if (r.aura) L.aura = r.aura;
+    if (r.alpha) L.alpha = r.alpha;
+    return L;
+  };
+  const SKIN_RECIPES = {};            // id → 4 рецепта в порядке STYLE_NAMES (после Original)
+  const rec = (n, top, legs, o) => Object.assign({ n, top, legs }, o);
+
+  /* ---------- общие мелочи для рецептов ---------- */
+  const rainbow = (cols) => (k) => { cols.forEach((c, i) => k.TR(-1, 0.06 + i * (0.9 / cols.length), 1, 0.06 + (i + 0.85) * (0.9 / cols.length), 0, c)); };
+  const rain = (c, n) => (k) => { for (let i = -3; i <= 3; i++) for (let j = 0; j < 4; j++) { if (((i * 7 + j * 3) & 3) !== 0) k.R(k.tx(i * 0.26) - 0.006, k.ty(0.92 - j * 0.21 - Math.abs(i * 0.13 % 0.2)), 0.012, 0.035 * sz(k) * (n || 1), 0.004, c); } };
+  const claws = (c) => (k) => { for (let i = 0; i < 3; i++) k.ln([k.tx(-0.5 + i * 0.22), k.ty(0.92), k.tx(-0.28 + i * 0.22), k.ty(0.24)], c, 0.022); };
+  const splash = (list) => (k) => { for (const [a, b, c, r] of list) k.C(k.tx(a), k.ty(b), (r || 0.07) * sz(k), c); };
+
+  /* =================================== STREET CREW =================================== */
+  SKIN_RECIPES.x_rex = [
+    rec('Street Rebel', '#1d1d23', '#2f3a52', { body: [G.jacket('#2b2b34', '#c9ced8'), G.studs('#c9ced8')], arm: [AR.band('#c9ced8', 2)], pants: [PN.cuff('#4a5a7c'), PN.patch('#3b4a68', '#7a8bb0')],
+      head: [(k) => bandana(k, '#b3121c', '#f2f2f2')], late: [(k) => chain(k, '#c9ced8')], shoe: boot('#1c1c22', '#0d0d10', '#d81f2a', '#4a4a55'), glove: '#1d1d23' }),
+    rec('Red Phantom', '#a3121c', '#2a0c10', { body: [G.hoodie('#a3121c', '#ffd0d0'), G.stripes([0.4], '#15161c', 0.05)], nh: true, head: [(k) => hood(k, '#7a0e16', '#1b0508', '#e0343f'), (k) => maskTies(k, '#15161c', '#e0343f')],
+      shoe: sneaker('#15161c', '#e0343f', '#e0343f', '#e0343f'), glove: '#15161c', aura: AU.glow('224,52,63', 0.18), pants: [PN.side('#15161c')] }),
+    rec('Cyber Rex', '#1b1f29', '#23283a', { body: [G.circuit('#252a38', '39,232,255')], arm: [AR.paul('#2f3547', '#27e8ff')], pants: [PN.glow('39,232,255'), PN.greave('#2f3547', '#27e8ff')],
+      nh: true, head: [H.visorHelm('#2f3547', '#27e8ff', '39,232,255')], shoe: glowShoe('#14161c', '#27e8ff', '39,232,255'), glove: '#2f3547', aura: AU.sparks('39,232,255', 0.14, 4) }),
+    rec('King of Streets', '#14100a', '#0f0f13', { back: [BK.cape('#5c0a14', { len: 0.62, top: 1.1, bot: 1.55, trim: '#f2c14e' })], body: [emb('crown', '#f2c14e', 1.2)], arm: [AR.paul('#f2c14e', '#fff0b8')], pants: [PN.side('#f2c14e')],
+      head: [(k) => crown(k, '#f2c14e', '#e0103a', 0.17, 0.12)], late: [(k) => furCollar(k, '#ffffff', '#e4e0ea', 9, 0.05), (k) => chain(k, '#f2c14e')], shoe: boot('#17120a', '#0a0806', '#f2c14e', '#f2c14e'), glove: '#14100a', cuff: '#f2c14e', aura: AU.sparks('255,205,70', 0.2, 5) }),
+  ];
+  SKIN_RECIPES.x_lexi = [
+    rec('Pink Skater', '#ff7ab8', '#2d2f3d', { body: [G.hoodie('#ff7ab8', '#ffffff'), G.stripes([0.3], '#ffffff', 0.03)], back: [BK.skate('#ffd84a', '#2b2b35', '#ffffff')], arm: [AR.pad('#4fe0d0', '#ffffff')], pants: [PN.knee('#ffd84a', '#ffffff')],
+      head: [(k) => helmet(k, '#ff7ab8', '#ffffff', '#c2478a')], shoe: sneaker('#ffffff', '#ff5fa8', '#4fe0d0', '#ffd84a') }),
+    rec('Neon Pop', '#1a1030', '#241848', { body: [G.neon('255,95,168'), emb('heart', '#4fe0d0', 1.2)], pants: [PN.glow('79,224,208')], head: [(k) => k.phones('#241848', '#ff5fa8', 1.1)],
+      shoe: glowShoe('#241848', '#ff5fa8', '255,95,168'), aura: AU.sparks('255,95,168', 0.14, 5), hc: ['#4fe0d0', '#b3fff3'], glove: '#241848' }),
+    rec('Ice Princess', '#d8f1ff', '#8fc8f0', { body: [G.coat('#e8f8ff', '#8fd3ff', 0.45, 1.3), emb('flake', '#8fd3ff', 1.3)], head: [H.shards('#bfeaff', '#ffffff')], late: [(k) => furCollar(k, '#ffffff', '#d5ecf9', 9, 0.05)],
+      shoe: boot('#e8f8ff', '#8fd3ff', '#ffffff', '#bfeaff'), aura: AU.snow('#ffffff'), hc: ['#e6f6ff', '#ffffff'], cuff: '#ffffff' }),
+    rec('Neon Queen', '#15081f', '#230a35', { back: [BK.cape('#2a0d3d', { len: 0.5, top: 1.0, bot: 1.4, trim: '#ff5fa8' })], body: [emb('crown', '#ff5fa8', 1.2), G.neon('79,224,208')], head: [(k) => crown(k, '#ff5fa8', '#4fe0d0', 0.15, 0.11)],
+      late: [(k) => chain(k, '#4fe0d0')], shoe: glowShoe('#15081f', '#ff5fa8', '255,95,168'), aura: AU.sparks('255,95,168', 0.2, 6) }),
+  ];
+  SKIN_RECIPES.x_jax = [
+    rec('Street Fighter', '#c71f2a', '#1c1c24', { slv: 0.1, body: [G.stripes([0.1], '#ffd84a', 0.05), emb('x', '#ffd84a', 1)], arm: [AR.band('#ffffff', 3)], pants: [PN.side('#ffd84a')], head: [(k) => headBand(k, '#c71f2a', '#c71f2a', 0.04)],
+      shoe: boot('#1c1c24', '#ffffff', '#ffd84a', '#ffd84a'), glove: '#ffffff' }),
+    rec('Urban Beast', '#2b2b33', '#23232b', { body: [G.hoodie('#3a3a45', '#ff7a1a'), claws('#ff7a1a')], back: [BK.tailF('#2b2b33', '#ff7a1a')], nh: true, head: [(k) => hood(k, '#2b2b33', '#0d0d10', '#ff7a1a'), H.ears('#2b2b33', '#ff7a1a')],
+      shoe: chunky('#2b2b33', '#ff7a1a', '#ff7a1a', '#ff7a1a'), aura: AU.embers('255,122,26', '#ffb066') }),
+    rec('Shadow Athlete', '#121218', '#14141c', { body: [G.sport('#1b1b24', '#2f3a5a', 23)], nh: true, head: [H.cowl('#15151d', '#6a5cff')], pants: [PN.glow('106,92,255')], shoe: glowShoe('#14141c', '#6a5cff', '106,92,255'), aura: AU.glow('120,100,255', 0.13), glove: '#1b1b24' }),
+    rec('Champion X', '#f2c14e', '#14141a', { slv: 0.12, back: [BK.cape('#14141a', { len: 0.35, top: 1.05, bot: 1.35, trim: '#f2c14e' })], body: [emb('x', '#14141a', 1.3)], arm: [AR.band('#f2c14e', 2)], head: [(k) => laurel(k, '#f2c14e', '#fff0b8')],
+      shoe: boot('#14141a', '#f2c14e', '#f2c14e', '#f2c14e'), glove: '#14141a', aura: AU.sparks('255,205,70', 0.16, 5) }),
+  ];
+  SKIN_RECIPES.x_pixie = [
+    rec('Rainbow Girl', '#ffffff', '#3fb8ff', { body: [rainbow(['#ff4f4f', '#ff9a1f', '#ffd84a', '#4fe06a', '#3fb8ff', '#a45cff'])], head: [H.bow('#ffd84a', '#ff5fa8')], shoe: sneaker('#ffffff', '#ff5fa8', '#ffd84a', '#3fb8ff'), aura: AU.sparks('255,216,74', 0.1, 4) }),
+    rec('Graffiti Star', '#2b2b35', '#4a4a5a', { body: [splash([[-0.5, 0.7, '#ff5fa8'], [0.45, 0.5, '#3fb8ff'], [-0.2, 0.25, '#8ee84a']]), emb('star', '#ffd84a', 1.4)], back: [BK.tanks('#ff5fa8', '#ffd84a', '#3fb8ff')],
+      head: [(k) => capFront(k, '#ff5fa8', '#ffd84a')], pants: [PN.patch('#6a6a7a', '#ffd84a')], shoe: sneaker('#ffd84a', '#2b2b35', '#ff5fa8', '#3fb8ff') }),
+    rec('Cyber Pixie', '#2a2f4a', '#232844', { body: [G.circuit('#32385a', '63,255,224')], back: [BK.wingsS('#3fffe0', '#9bfff0')], head: [(k) => antenna(k, '#cfd6ff', '#3fffe0'), (k) => k.phones('#232844', '#3fffe0', 0.9)], hc: ['#3fffe0', '#ff5fa8'],
+      shoe: glowShoe('#232844', '#3fffe0', '63,255,224'), aura: AU.sparks('63,255,224', 0.12, 4) }),
+    rec('Magic Artist', '#7a4fd8', '#ffd84a', { body: [G.stars('#6a3fc8', '#ffd84a')], back: [BK.wingsS('#ffffff', '#c9b8ff')], arm: [AR.bangles(['#ff5fa8', '#3fb8ff', '#ffd84a'])], head: [H.beret('#ff5fa8', '#ffd84a')], late: [(k) => scarf(k, '#ffd84a', '#ff5fa8', 0.18)],
+      shoe: sneaker('#ff5fa8', '#ffffff', '#ffd84a', '#3fb8ff'), aura: AU.sparks('180,140,255', 0.14, 5) }),
+  ];
+  SKIN_RECIPES.x_neo = [
+    rec('Green Hacker', '#14241c', '#1a1d24', { body: [G.hoodie('#1f3a2c', '#35ffa0'), rain('#35ffa0')], nh: true, head: [(k) => hood(k, '#14241c', '#07110c', '#35ffa0'), (k) => k.phones('#20232b', '#35ffa0', 1.05)], shoe: sneaker('#14161c', '#35ffa0', '#35ffa0', '#35ffa0') }),
+    rec('Night Rider', '#1a1c2a', '#14151e', { body: [G.jacket('#262a3d', '#35ffa0'), G.blocks('#262a3d', '#35ffa0')], head: [(k) => helmet(k, '#1a1c2a', '#35ffa0', '#2b2f40')], pants: [PN.knee('#262a3d', '#35ffa0')],
+      shoe: boot('#14151e', '#0a0b10', '#35ffa0', '#2b2f40'), glove: '#14151e', aura: AU.ring('53,255,160', 0.25) }),
+    rec('Cyber Runner', '#e8ecf4', '#d0d6e2', { body: [G.circuit('#f0f3f8', '53,255,160')], pants: [PN.glow('53,255,160')], nh: true, head: [H.visorHelm('#e8ecf4', '#9aa3b5', '53,255,160')], shoe: glowShoe('#e8ecf4', '#35ffa0', '53,255,160'), glove: '#e8ecf4', cuff: '#35ffa0' }),
+    rec('Matrix Legend', '#050805', '#060a06', { back: [BK.cape('#06120a', { len: 0.7, top: 1.0, bot: 1.5, trim: '#35ffa0', jag: true })], body: [rain('#35ffa0', 1.4)], head: [(k) => k.phones('#0b0f0d', '#35ffa0', 1.2)], shoe: sneaker('#050805', '#35ffa0', '#35ffa0', '#35ffa0'),
+      aura: AU.sparks('53,255,160', 0.18, 6), glove: '#050805' }),
+  ];
+  SKIN_RECIPES.x_vixen = [
+    rec('Purple Rebel', '#2a1733', '#14101a', { body: [G.jacket('#4a2a66', '#c79bff'), G.studs('#e8d0ff')], arm: [AR.band('#c79bff', 2)], head: [(k) => headBand(k, '#14101a', null, 0.05)], shoe: boot('#1a1020', '#0d0710', '#a45cff', '#5a3a7a'), pants: [PN.band('#a45cff', 0.35)] }),
+    rec('Dark Angel', '#120a18', '#1b1022', { back: [BK.wings('#2a1a38', '#3a2450', '#a45cff')], head: [H.halo2('#a45cff', '164,92,255')], shoe: boot('#120a18', '#0a0510', '#a45cff', '#2a1a38'), aura: AU.glow('164,92,255', 0.14), glove: '#120a18' }),
+    rec('Neon Vixen', '#2a0f3a', '#1b0f28', { body: [G.neon('255,79,208'), G.stripes([0.3, 0.7], 'rgba(255,79,208,0.7)', 0.025)], back: [BK.tailF('#ff4fd0', '#ffffff')], head: [H.ears('#2a0f3a', '#ff4fd0')], hc: ['#ff4fd0', '#ffd0f4'],
+      shoe: glowShoe('#1b0f28', '#ff4fd0', '255,79,208'), pants: [PN.glow('255,79,208')] }),
+    rec('Queen of Night', '#0d0818', '#0d0818', { back: [BK.cape('#1a0f2e', { len: 0.75, top: 1.1, bot: 1.6, trim: '#c79bff', jag: true })], body: [G.stars(null, '#e8d0ff'), emb('moon', '#e8d0ff', 1.3)], head: [(k) => tiara(k, '#c9b6ff', '#ff4fd0')],
+      shoe: boot('#0d0818', '#06030c', '#c79bff', '#3a2450'), aura: AU.sparks('164,92,255', 0.2, 6), glove: '#0d0818' }),
+  ];
+  SKIN_RECIPES.x_tony = [
+    rec('Denim Rider', '#365f8f', '#4a6a9a', { body: [G.jacket('#2c4d78', '#d99a14'), G.studs('#d99a14')], head: [(k) => capFront(k, '#2c4d78', '#d99a14')], late: [(k) => scarf(k, '#d99a14', '#b23a2e', 0.2)], pants: [PN.patch('#3b5a86', '#d99a14')], shoe: boot('#6a4a2c', '#2a1f14', '#d99a14', '#8a6a44') }),
+    rec('Street Boss', '#2b2b33', '#1c1c22', { body: [G.tail('#33333d', '#d9b04a'), G.coat('#2b2b33', '#d9b04a', 0.4, 1.2)], head: [H.topHat('#1c1c22', '#d9b04a')], late: [(k) => chain(k, '#d9b04a')], shoe: boot('#14141a', '#0a0a0e', '#d9b04a', '#14141a'), glove: '#14141a', cuff: '#d9b04a' }),
+    rec('Retro Legend', '#f2ead8', '#2f6bb8', { body: [G.varsity('#d6422f', '#2f6bb8', 70), G.stripes([0.34], '#e8a21f', 0.04)], head: [(k) => headBand(k, '#d6422f', '#d6422f', 0.05)], pants: [PN.side('#d6422f')], shoe: sneaker('#f2ead8', '#d6422f', '#2f6bb8', '#2f6bb8'), cuff: '#d6422f' }),
+    rec('Skate King', '#1a1a20', '#2a2a34', { back: [BK.skate('#d99a14', '#14141a', '#f2ead8')], body: [emb('crown', '#d99a14', 1.3)], arm: [AR.pad('#d99a14', '#fff0b8')], pants: [PN.knee('#d99a14', '#fff0b8')], head: [(k) => crown(k, '#d99a14', '#d6232b', 0.15, 0.12)],
+      shoe: sneaker('#14141a', '#d99a14', '#d99a14', '#d99a14'), aura: AU.sparks('217,154,20', 0.14, 4) }),
+  ];
+  SKIN_RECIPES.x_blaze = [
+    rec('Fire Runner', '#e0631a', '#1f2430', { body: [G.flames('#ffb02a', '#ffe98a'), G.stripes([0.5], '#ffffff', 0.03)], head: [(k) => headBand(k, '#ffffff', '#e0631a')], shoe: sneaker('#ffffff', '#e0631a', '#ffb02a', '#ffb02a'), aura: AU.embers('224,99,26', '#ffb066') }),
+    rec('Blue Thunder', '#1e4fd6', '#10193a', { body: [G.sport('#2a63f0', '#ffffff'), emb('bolt', '#ffe14a', 1.5)], head: [(k) => headBand(k, '#ffe14a', '#ffe14a', 0.02)], hc: ['#2f6bff', '#8db6ff'], shoe: glowShoe('#10193a', '#4fa3ff', '79,163,255'), aura: AU.sparks('79,163,255', 0.14, 4), pants: [PN.side('#ffffff')] }),
+    rec('Flame Beast', '#3a0f08', '#2a0a06', { body: [G.scale('#4a140a', '#ff6a1a')], back: [BK.tailF('#c9520f', '#ffb02a')], head: [H.horns('#2a0a06', '#ff6a1a')], pants: [PN.flame('#ff6a1a', '#ffd23a')], shoe: chunky('#2a0a06', '#ff6a1a', '#ffb02a', '#ff6a1a'), aura: AU.embers('255,106,26', '#ffd23a') }),
+    rec('Inferno Champion', '#7a1208', '#2a0a06', { back: [BK.cape('#b3200c', { len: 0.6, top: 1.0, bot: 1.5, trim: '#ffd23a', jag: true })], body: [emb('flame', '#ffd23a', 1.5)], arm: [AR.paul('#e8a21f', '#fff0b8', '#ff6a1a')], head: [H.fireHair('#ff6a1a', '#ffd23a')],
+      shoe: boot('#2a0a06', '#ffd23a', '#ffd23a', '#ff6a1a'), aura: AU.embers('255,106,26', '#ffd23a') }),
+  ];
+  SKIN_RECIPES.x_knox = [
+    rec('Yellow Storm', '#ffd21f', '#2a2b30', { body: [G.stripes([0.25, 0.6], '#2a2b30', 0.05), G.straps('#2a2b30', '#ffd21f')], back: [BK.pack(0.26, 0.34, '#2a2b30', '#ffd21f', '#3a3b42', true)], head: [(k) => helmet(k, '#ffd21f', '#2a2b30', '#8a6f10')], glove: '#2a2b30', shoe: boot('#2a2b30', '#ffd21f', '#ffd21f', '#57493a') }),
+    rec('Desert Fighter', '#c9a066', '#9a7a4a', { body: [G.straps('#6b4a2c', '#d2a64a'), G.stripes([0.2, 0.74], '#8a6a3c', 0.04)], nh: true, head: [H.turban('#e8d6a8', '#c9a066', '#2a2b30')], late: [(k) => scarf(k, '#e8d6a8', '#9a7a4a', 0.22)],
+      pants: [PN.cargo('#8a6a3c', '#b08a56')], shoe: boot('#7a5a34', '#3a2a18', '#c9a066', '#9a7a4a') }),
+    rec('Cyber Soldier', '#2c3140', '#232733', { body: [G.plate('#3a4152', '#27e8ff')], back: [BK.pack(0.24, 0.3, '#232733', '#27e8ff', '#3a4152')], head: [(k) => helmet(k, '#3a4152', '#27e8ff', '#232733')], pants: [PN.greave('#3a4152', '#27e8ff')],
+      shoe: boot('#232733', '#10131a', '#27e8ff', '#3a4152'), glove: '#232733' }),
+    rec('Golden Guardian', '#f2c14e', '#2a2b30', { body: [G.plate('#d9a72e', '#fff0b8', '#7a5a10')], back: [BK.shield('#f2c14e', '#b3841f', (k, x, y, s) => star(k, x, y, 0.06 * s, '#fff0b8'))], arm: [AR.paul('#f2c14e', '#fff0b8')], nh: true,
+      head: [(k) => knightHelm(k, '#d9a72e', '#fff0b8', '#7a5a10')], shoe: boot('#7a5a10', '#2a1f08', '#f2c14e', '#fff0b8'), aura: AU.sparks('255,205,70', 0.16, 4) }),
+  ];
+  SKIN_RECIPES.x_luna = [
+    rec('Silver Star', '#dfe6f4', '#7a86a8', { body: [G.stars('#c5cfe6', '#ffffff'), emb('star', '#8a7cff', 1.2)], head: [(k) => tiara(k, '#c9d2ea', '#8a7cff')], shoe: boot('#e9ecf6', '#8a7cff', '#ffffff', '#c9d2ea'), aura: AU.sparks('200,210,255', 0.12, 4) }),
+    rec('Moon Rider', '#2a2d5a', '#1c1f40', { body: [emb('moon', '#e9ecf6', 1.5)], back: [BK.board('#8a7cff', '#e9ecf6')], head: [(k) => headBand(k, '#8a7cff', '#8a7cff')], shoe: glowShoe('#1c1f40', '#4de1ff', '77,225,255'), aura: AU.glow('138,124,255', 0.14) }),
+    rec('Galaxy Princess', '#3a2a8a', '#241a66', { body: [G.stars('#3a2a8a', '#ffe98a'), G.coat('#3a2a8a', '#b48cff', 0.5, 1.35)], head: [(k) => tiara(k, '#d9c8ff', '#4de1ff')], shoe: glowShoe('#241a66', '#b48cff', '180,140,255'), aura: AU.sparks('180,140,255', 0.16, 6) }),
+    rec('Lunar Legend', '#0f1230', '#0a0c22', { back: [BK.wings('#e9ecf6', '#b8c4ff', '#ffffff', 4)], body: [emb('moon', '#ffffff', 1.6)], head: [H.halo2('#e9ecf6', '233,236,246')], shoe: boot('#0f1230', '#e9ecf6', '#b8c4ff', '#e9ecf6'), aura: AU.ring('200,210,255', 0.3), glove: '#0f1230' }),
+  ];
+
+
+  /* =================================== EXTREME TEAM =================================== */
+  SKIN_RECIPES.x_rider = [
+    rec('Street Biker', '#4a3328', '#1c1d24', { body: [G.jacket('#5a4030', '#d9b04a'), G.studs('#d9b04a')], head: [(k) => bandana(k, '#e8ecf4', '#14141a')], back: [BK.pack(0.26, 0.32, '#4a3328', '#d9b04a', '#33261f')], arm: [AR.pad('#14141a', '#d9b04a')], pants: [PN.knee('#14141a', '#d9b04a')], late: [(k) => chain(k, '#d9b04a')], shoe: boot('#1c1d24', '#0d0d10', '#d9b04a', '#5a4030'), glove: '#14141a' }),
+    rec('Speed Demon', '#b3121c', '#14141a', { body: [G.flames('#ff7a1a', '#ffd23a'), G.sport('#14141a', '#b3121c')], head: [H.horns('#14141a', '#ff7a1a')], pants: [PN.flame('#ff7a1a', '#ffd23a')], shoe: chunky('#14141a', '#b3121c', '#ff7a1a', '#ff7a1a'), aura: AU.embers('255,100,30', '#ffb066') }),
+    rec('Cyber Rider', '#1d2330', '#161a24', { body: [G.circuit('#252d40', '255,122,26')], back: [BK.jet('#252d40', '#3a4560', '255,122,26', '255,214,90')], nh: true, head: [H.visorHelm('#252d40', '#ff7a1a', '255,122,26')], pants: [PN.glow('255,122,26')], shoe: glowShoe('#161a24', '#ff7a1a', '255,122,26'), glove: '#252d40' }),
+    rec('Extreme Legend', '#14141a', '#14141a', { back: [BK.cape('#b3121c', { len: 0.5, top: 1.05, bot: 1.45, trim: '#ffd23a' })], body: [emb('flame', '#ff7a1a', 1.6), G.stripes([0.12], '#ffd23a', 0.03)], arm: [AR.paul('#ffd23a', '#fff0b8')], head: [(k) => helmet(k, '#14141a', '#ffd23a', '#ff7a1a')], shoe: boot('#14141a', '#ffd23a', '#ff7a1a', '#ffd23a'), aura: AU.sparks('255,160,40', 0.18, 5), glove: '#14141a' }),
+  ];
+  SKIN_RECIPES.x_storm = [
+    rec('Snow Rider', '#e8f2ff', '#3a5a8a', { body: [G.puffer('#e8f2ff', '#b6d4f2')], back: [BK.board('#4a8cff', '#ffffff')], head: [(k) => goggles(k, '#2a2f3a', '#dfeaff', '#4aa8ff')], nh: false, shoe: boot('#2a3f66', '#e8f2ff', '#4a8cff', '#e8f2ff'), glove: '#2a3f66' }),
+    rec('Arctic Beast', '#6a7a90', '#4a5a70', { body: [G.puffer('#7c8da4', '#b0c0d6'), claws('#e8f2ff')], head: [(k) => furHat(k, '#8a9ab0', '#ffffff', '#cdd8e6')], late: [(k) => furCollar(k, '#ffffff', '#cdd8e6', 9, 0.05)], shoe: chunky('#4a5a70', '#e8f2ff', '#9ec5ff', '#ffffff'), aura: AU.snow('#ffffff') }),
+    rec('Ice Storm', '#cfeaff', '#2a4a7a', { body: [emb('flake', '#ffffff', 1.5), G.stripes([0.3, 0.62], '#6fb8ff', 0.03)], back: [BK.cape('#8fd3ff', { len: 0.4, top: 1.0, bot: 1.4, trim: '#ffffff' })], head: [H.shards('#bfeaff', '#ffffff')], shoe: glowShoe('#2a4a7a', '#9ee0ff', '158,224,255'), aura: AU.snow('#ffffff') }),
+    rec('Blizzard King', '#27406e', '#14223e', { back: [BK.cape('#e8f2ff', { len: 0.7, top: 1.1, bot: 1.6, trim: '#9ee0ff' })], body: [emb('crown', '#9ee0ff', 1.3)], arm: [AR.paul('#cfeaff', '#ffffff')], head: [(k) => crown(k, '#cfeaff', '#4aa8ff', 0.18, 0.12)], late: [(k) => furCollar(k, '#ffffff', '#cdd8e6', 9, 0.05)], shoe: boot('#14223e', '#9ee0ff', '#ffffff', '#cfeaff'), aura: AU.snow('#ffffff') }),
+  ];
+  SKIN_RECIPES.x_flip = [
+    rec('Parkour Pro', '#3a3d46', '#2a2d36', { slv: 0.1, body: [G.stripes([0.3], '#2ec4b6', 0.04), G.straps('#2a2d36', '#2ec4b6')], head: [(k) => headBand(k, '#2ec4b6', '#2ec4b6', 0.04)], arm: [AR.band('#2ec4b6', 2)], pants: [PN.cuff('#2ec4b6')], shoe: sneaker('#e8ecf4', '#2a2d36', '#2ec4b6', '#2ec4b6') }),
+    rec('Urban Ninja', '#17171d', '#121217', { body: [G.straps('#2a2a34', '#ff3b3b'), G.belt('#ff3b3b', '#ffffff')], nh: true, head: [(k) => hood(k, '#17171d', '#08080b', '#2a2a34'), (k) => maskTies(k, '#2a2a34', '#ff3b3b')], back: [BK.blades('#c9ced8', '#2a2a34', '#ff3b3b')], shoe: sneaker('#17171d', '#2a2a34', '#ff3b3b', '#ff3b3b'), glove: '#17171d' }),
+    rec('Shadow Jumper', '#2a1f4a', '#1a1330', { body: [G.neon('150,110,255')], back: [BK.wingsS('#6a4cff', '#a58cff')], head: [H.cowl('#2a1f4a', '#a58cff')], pants: [PN.glow('150,110,255')], shoe: glowShoe('#1a1330', '#a58cff', '165,140,255'), aura: AU.ring('150,110,255', 0.28) }),
+    rec('Gravity Master', '#1a2238', '#141a2c', { body: [G.circuit('#222c48', '77,225,255'), emb('ring', '#4de1ff', 1.4)], back: [BK.jet('#222c48', '#3a4a70', '77,225,255', '190,240,255')], head: [(k) => visor(k, '#3a4a70', '77,225,255')], arm: [AR.paul('#3a4a70', '#4de1ff')], shoe: glowShoe('#141a2c', '#4de1ff', '77,225,255'), aura: AU.ring('77,225,255', 0.32) }),
+  ];
+  SKIN_RECIPES.x_roller = [
+    rec('Disco Skater', '#ffffff', '#ff4fa8', { body: [G.sunburst('#ff4fa8', '#ffd84a')], head: [(k) => headBand(k, '#ffd84a', '#ff4fa8', 0.05)], arm: [AR.bangles(['#ff4fa8', '#ffd84a', '#4de1ff'])], shoe: skates('#ff4fa8', '#ffffff', '#ffd84a'), aura: AU.sparks('255,216,74', 0.1, 4) }),
+    rec('Neon Wheels', '#14102a', '#1c1640', { body: [G.neon('77,255,200'), emb('ring', '#ff4fd0', 1.3)], head: [(k) => k.phones('#14102a', '#4dffc8', 1.1)], pants: [PN.glow('255,79,208')], shoe: skates('#14102a', '#4dffc8', '#ff4fd0'), aura: AU.glow('77,255,200', 0.12) }),
+    rec('Cyber Roller', '#2a2f3e', '#1c2030', { body: [G.plate('#38405a', '#4de1ff'), G.circuit('#38405a', '77,225,255')], back: [BK.jet('#38405a', '#4a5578', '77,225,255', '190,240,255')], arm: [AR.pad('#4de1ff', '#ffffff'), AR.paul('#4a5578', '#4de1ff')], pants: [PN.knee('#4de1ff', '#ffffff'), PN.glow('77,225,255')], nh: true, head: [H.visorHelm('#38405a', '#4de1ff', '77,225,255')], shoe: skates('#1c2030', '#4de1ff', '#ffffff'), glove: '#38405a' }),
+    rec('Speed Legend', '#ffd84a', '#14102a', { back: [BK.wingsS('#ffffff', '#ffd84a')], body: [emb('bolt', '#14102a', 1.7), G.stripes([0.1], '#14102a', 0.03)], head: [(k) => laurel(k, '#ffd84a', '#fff0b8')], shoe: skates('#ffd84a', '#14102a', '#ff4fa8'), aura: AU.sparks('255,216,74', 0.2, 6) }),
+  ];
+  SKIN_RECIPES.x_turbo = [
+    rec('Racing Rookie', '#e8ecf4', '#2a2d36', { body: [G.stripes([0.7, 0.3], '#d6232b', 0.06), (k) => number(k, 7, k.tx(0), k.ty(0.5), sz(k) * 1.7, '#d6232b')], head: [(k) => helmet(k, '#e8ecf4', '#d6232b', '#2a2d36')], shoe: sneaker('#14141a', '#d6232b', '#e8ecf4', '#e8ecf4'), glove: '#14141a' }),
+    rec('Street Racer', '#1c3a8a', '#14141a', { body: [G.sport('#2a52c0', '#ffd23a', 33), G.blocks('#14141a', '#ffd23a')], head: [(k) => capBack(k, '#2a52c0', '#ffd23a')], arm: [AR.stripe('#ffd23a')], pants: [PN.side('#ffd23a')], shoe: chunky('#14141a', '#ffd23a', '#2a52c0', '#ffd23a') }),
+    rec('Nitro Beast', '#2a1a40', '#1a1030', { body: [G.flames('#4de1ff', '#ffffff'), claws('#4de1ff')], back: [BK.jet('#3a2660', '#5a4090', '77,225,255', '190,240,255')], head: [H.horns('#1a1030', '#4de1ff')], shoe: glowShoe('#1a1030', '#4de1ff', '77,225,255'), aura: AU.embers('77,225,255', '#c9f4ff') }),
+    rec('Turbo Champion', '#14141a', '#14141a', { back: [BK.cape('#d6232b', { len: 0.4, top: 1.02, bot: 1.4, trim: '#ffd23a' })], body: [G.varsity('#14141a', '#ffd23a', 1), emb('x', '#ffd23a', 1.2)], head: [(k) => laurel(k, '#ffd23a', '#fff0b8'), (k) => capBack(k, '#14141a', '#ffd23a')], shoe: boot('#14141a', '#ffd23a', '#d6232b', '#ffd23a'), aura: AU.sparks('255,210,50', 0.18, 5), glove: '#14141a' }),
+  ];
+  SKIN_RECIPES.x_summit = [
+    rec('Mountain Scout', '#3f7a4a', '#5a4a30', { body: [G.straps('#5a4a30', '#d9b04a'), G.plaid('#2f5f3a', 'rgba(255,255,255,0.18)')], back: [BK.pack(0.3, 0.38, '#5a4a30', '#3f7a4a', '#3a2f1f', true)], head: [(k) => capFront(k, '#3f7a4a', '#d9b04a')], pants: [PN.cargo('#4a3f2a', '#d9b04a')], shoe: boot('#5a4a30', '#2a2318', '#d9b04a', '#8a7448') }),
+    rec('Ice Explorer', '#2a6ab0', '#1c3a66', { body: [G.puffer('#3a86d0', '#8fc4f0')], back: [BK.pack(0.3, 0.4, '#1c3a66', '#8fc4f0', '#2a4a80', true)], head: [(k) => goggles(k, '#1c3a66', '#e8f4ff', '#4aa8ff'), (k) => beanie(k, '#e8f4ff', '#8fc4f0', '#ffffff')], shoe: boot('#1c3a66', '#e8f4ff', '#8fc4f0', '#e8f4ff'), glove: '#1c3a66' }),
+    rec('Arctic Ranger', '#e8eef4', '#4a5a6a', { body: [G.jacket('#d2dbe6', '#2a6ab0'), emb('flake', '#2a6ab0', 1.2)], head: [(k) => furHat(k, '#e8eef4', '#ffffff', '#cdd8e6')], late: [(k) => scarf(k, '#d6232b', '#ffffff', 0.2)], pants: [PN.knee('#2a3a4a', '#9ec5ff')], shoe: boot('#2a3a4a', '#e8eef4', '#9ec5ff', '#ffffff'), glove: '#2a3a4a' }),
+    rec('Summit Legend', '#f2f6fb', '#27406e', { back: [BK.cape('#d6232b', { len: 0.55, top: 1.05, bot: 1.5, trim: '#ffffff' })], body: [emb('star', '#ffd23a', 1.5), G.stripes([0.1], '#ffd23a', 0.03)], arm: [AR.paul('#ffd23a', '#fff0b8')], head: [(k) => helmet(k, '#f2f6fb', '#d6232b', '#27406e')], shoe: boot('#27406e', '#ffd23a', '#ffffff', '#ffd23a'), aura: AU.snow('#ffffff') }),
+  ];
+  SKIN_RECIPES.x_wave = [
+    rec('Beach Rider', '#ff7a5a', '#2ab0c9', { slv: 0.08, body: [G.wave('#ffffff', '#ffd84a'), emb('flower', '#ffffff', 1)], head: [H.sunHat('#ffd84a', '#ff7a5a')], back: [BK.board('#2ab0c9', '#ffffff')], pants: [PN.band('#ffd84a', 0.38)], shoe: sneaker('#ffffff', '#ff7a5a', '#2ab0c9', '#ffd84a') }),
+    rec('Ocean Storm', '#14406e', '#0f2a4a', { body: [G.wave('#4de1ff', '#2a86c9'), emb('bolt', '#ffe14a', 1.5)], head: [(k) => bandana(k, '#14406e', '#4de1ff')], aura: AU.snow('#9ee0ff'), shoe: boot('#0f2a4a', '#4de1ff', '#4de1ff', '#2a86c9'), glove: '#0f2a4a' }),
+    rec('Aqua Warrior', '#1a8a8a', '#0f4a5a', { body: [G.scale('#1a8a8a', '#4de1c0'), G.plate('#2ab0a0', '#9ef4e0')], back: [BK.fins('#1a8a8a', '#4de1c0')], arm: [AR.paul('#2ab0a0', '#9ef4e0')], head: [(k) => bubble(k, '#9ef4e0', '#2ab0a0')], shoe: glowShoe('#0f4a5a', '#4de1c0', '77,225,192') }),
+    rec('King of Waves', '#0f2a5a', '#0a1a3a', { back: [BK.cape('#1a8ad0', { len: 0.6, top: 1.05, bot: 1.55, trim: '#ffd84a', jag: true })], body: [G.wave('#4de1ff', '#ffffff'), emb('crown', '#ffd84a', 1.3)], head: [(k) => crown(k, '#ffd84a', '#4de1ff', 0.17, 0.12)], arm: [AR.paul('#ffd84a', '#fff0b8')], shoe: boot('#0a1a3a', '#ffd84a', '#4de1ff', '#ffd84a'), aura: AU.sparks('77,225,255', 0.18, 5) }),
+  ];
+  SKIN_RECIPES.x_dash = [
+    rec('Track Star', '#ff7a00', '#14141a', { slv: 0.1, body: [G.sport('#ff7a00', '#ffffff', 9)], head: [(k) => headBand(k, '#ffffff', '#ff7a00', 0.05)], pants: [PN.side('#ff7a00')], shoe: sneaker('#ffffff', '#ff7a00', '#14141a', '#ff7a00') }),
+    rec('Lightning Runner', '#ffe14a', '#2a2a34', { body: [emb('bolt', '#2a2a34', 2), G.stripes([0.1], '#2a2a34', 0.03)], head: [(k) => headBand(k, '#2a2a34', '#ffe14a', 0.05)], pants: [PN.glow('255,225,74')], shoe: glowShoe('#2a2a34', '#ffe14a', '255,225,74'), aura: AU.sparks('255,225,74', 0.14, 4) }),
+    rec('Speed Phantom', '#2a2f4a', '#1c2036', { alpha: 0.9, body: [G.neon('77,225,255')], head: [(k) => visor(k, '#2a2f4a', '77,225,255')], pants: [PN.glow('77,225,255')], shoe: glowShoe('#1c2036', '#4de1ff', '77,225,255'), aura: AU.ring('77,225,255', 0.28) }),
+    rec('Dash Legend', '#f2f2f6', '#14141a', { back: [BK.wingsS('#ffd23a', '#fff0b8')], body: [emb('bolt', '#ff7a00', 2), emb('ring', '#ffd23a', 1.4)], head: [(k) => laurel(k, '#ffd23a', '#fff0b8')], shoe: boot('#14141a', '#ffd23a', '#ff7a00', '#ffd23a'), aura: AU.sparks('255,200,60', 0.2, 6) }),
+  ];
+  SKIN_RECIPES.x_volt = [
+    rec('Electric Runner', '#2a3a8a', '#14141c', { body: [emb('bolt', '#ffe14a', 1.8), G.stripes([0.12], '#ffe14a', 0.03)], head: [(k) => headBand(k, '#ffe14a', '#2a3a8a', 0.05)], pants: [PN.side('#ffe14a')], shoe: sneaker('#ffe14a', '#14141c', '#2a3a8a', '#14141c'), aura: AU.sparks('255,225,74', 0.12, 4) }),
+    rec('Neon Fighter', '#14141c', '#1a1a26', { body: [G.neon('77,255,160'), G.straps('#2a2a38', '#4dffa0')], arm: [AR.pad('#4dffa0', '#ffffff')], head: [(k) => headBand(k, '#4dffa0', '#4dffa0', 0.05)], glove: '#14141c', shoe: glowShoe('#1a1a26', '#4dffa0', '77,255,160') }),
+    rec('Thunder Beast', '#2a2540', '#1c1830', { body: [claws('#ffe14a'), G.scale('#2a2540', '#5a4a90')], back: [BK.tailF('#2a2540', '#ffe14a')], head: [H.horns('#1c1830', '#ffe14a')], shoe: chunky('#1c1830', '#ffe14a', '#8a7aff', '#ffe14a'), aura: AU.sparks('255,225,74', 0.16, 6) }),
+    rec('Voltage King', '#14141c', '#14141c', { back: [BK.cape('#2a3a8a', { len: 0.6, top: 1.05, bot: 1.5, trim: '#ffe14a', jag: true })], body: [emb('bolt', '#ffe14a', 2.2), emb('crown', '#ffe14a', 1)], head: [(k) => crown(k, '#ffe14a', '#4de1ff', 0.17, 0.12)], arm: [AR.paul('#ffe14a', '#ffffff')], shoe: boot('#14141c', '#ffe14a', '#4de1ff', '#ffe14a'), aura: AU.sparks('255,225,74', 0.22, 7) }),
+  ];
+  SKIN_RECIPES.x_freya = [
+    rec('Sport Queen', '#e8ecf4', '#2a2f4a', { body: [G.sport('#ffffff', '#c9a04a', 7), G.stripes([0.12], '#c9a04a', 0.03)], head: [(k) => headBand(k, '#c9a04a', null, 0.05)], arm: [AR.band('#c9a04a', 2)], pants: [PN.side('#c9a04a')], shoe: sneaker('#ffffff', '#c9a04a', '#2a2f4a', '#c9a04a') }),
+    rec('Black Panther', '#14141a', '#0f0f14', { body: [claws('#c9a04a'), G.straps('#2a2a34', '#c9a04a')], head: [H.ears('#14141a', '#c9a04a')], back: [BK.tailF('#14141a', '#c9a04a')], arm: [AR.paul('#2a2a34', '#c9a04a')], shoe: boot('#0f0f14', '#c9a04a', '#c9a04a', '#2a2a34'), glove: '#14141a' }),
+    rec('Storm Warrior', '#3a4a6a', '#27324a', { body: [G.mail('rgba(255,255,255,0.16)'), G.plate('#4a5c80', '#9ec5ff'), emb('bolt', '#ffe14a', 1.4)], arm: [AR.paul('#4a5c80', '#9ec5ff')], pants: [PN.greave('#4a5c80', '#9ec5ff')], back: [BK.shield('#27324a', '#9ec5ff', (k, x, y, s) => bolt(k, x, y, 1.4 * s, '#ffe14a'))], head: [(k) => knightHelm(k, '#4a5c80', '#9ec5ff', '#27324a')], nh: true, shoe: boot('#27324a', '#9ec5ff', '#ffffff', '#4a5c80') }),
+    rec('Valkyrie Legend', '#ece6d0', '#7a5a2a', { back: [BK.wings('#ffffff', '#e8dfc0', '#c9a04a', 5)], body: [G.plate('#e8dfc0', '#ffffff', '#c9a04a'), emb('wing', '#c9a04a', 1.3)], arm: [AR.paul('#c9a04a', '#fff0b8', '#e8dfc0')], head: [(k) => laurel(k, '#c9a04a', '#fff0b8')], shoe: boot('#7a5a2a', '#c9a04a', '#ffffff', '#c9a04a'), aura: AU.sparks('255,220,120', 0.2, 5) }),
+  ];
+
+
+  /* =================================== FUTURE CREW =================================== */
+  SKIN_RECIPES.x_zero = [
+    rec('Silver Runner', '#c9d0dc', '#8a93a6', { body: [G.plate('#dfe4ee', '#ffffff', '#8a93a6'), emb('ring', '#4de1ff', 1.2)], head: [(k) => visor(k, '#8a93a6', '77,225,255')], arm: [AR.paul('#c9d0dc', '#ffffff')], shoe: glowShoe('#8a93a6', '#4de1ff', '77,225,255'), glove: '#dfe4ee' }),
+    rec('Neon Zero', '#0e1020', '#14172c', { body: [G.neon('77,255,230'), emb('ring', '#ffffff', 1.3)], head: [(k) => k.phones('#14172c', '#4dffe6', 1.1)], pants: [PN.glow('77,255,230')], shoe: glowShoe('#14172c', '#4dffe6', '77,255,230'), aura: AU.glow('77,255,230', 0.14) }),
+    rec('Cyber Warrior', '#2a2f40', '#1c2030', { body: [G.plate('#3a4258', '#4de1ff'), G.circuit('#3a4258', '77,225,255')], back: [BK.blades('#c9d0dc', '#2a2f40', '#4de1ff')], head: [(k) => helmet(k, '#3a4258', '#4de1ff', '#1c2030')], arm: [AR.paul('#3a4258', '#4de1ff')], pants: [PN.greave('#3a4258', '#4de1ff')], shoe: boot('#1c2030', '#4de1ff', '#4de1ff', '#3a4258') }),
+    rec('Zero Legend', '#f2f5fa', '#aab4c8', { back: [BK.cape('#ffffff', { len: 0.6, top: 1.05, bot: 1.55, trim: '#4de1ff' })], body: [emb('ring', '#4de1ff', 1.8), emb('diamond', '#4de1ff', 1)], head: [(k) => crown(k, '#dfe4ee', '#4de1ff', 0.15, 0.11)], arm: [AR.paul('#dfe4ee', '#4de1ff')], shoe: boot('#aab4c8', '#4de1ff', '#ffffff', '#dfe4ee'), aura: AU.ring('77,225,255', 0.3), glove: '#dfe4ee' }),
+  ];
+  SKIN_RECIPES.x_aria = [
+    rec('Pink Future', '#ff8ad4', '#3a2a6a', { body: [G.circuit('#ff8ad4', '62,240,255'), G.stripes([0.1], '#ffffff', 0.025)], head: [(k) => k.phones('#ff6ac8', '#3ef0ff', 1.1)], pants: [PN.glow('62,240,255')], shoe: glowShoe('#3a2a6a', '#ff6ac8', '255,106,200') }),
+    rec('Star Pilot', '#2a3a8a', '#1c2866', { body: [G.jacket('#3a4aa8', '#ffd84a'), emb('star', '#ffd84a', 1.3)], head: [(k) => helmet(k, '#e8ecf4', '#ff6ac8', '#3a4aa8')], arm: [AR.pad('#ffd84a', '#ffffff')], pants: [PN.knee('#ffd84a', '#ffffff')], shoe: boot('#1c2866', '#ffd84a', '#ff6ac8', '#3a4aa8'), glove: '#e8ecf4' }),
+    rec('Cyber Princess', '#6a3fc8', '#3a2480', { body: [G.coat('#8a5ae8', '#3ef0ff', 0.4, 1.3), G.circuit('#8a5ae8', '62,240,255')], head: [(k) => tiara(k, '#3ef0ff', '#ff6ac8')], back: [BK.wingsS('#3ef0ff', '#c9fbff')], shoe: glowShoe('#3a2480', '#3ef0ff', '62,240,255'), aura: AU.sparks('62,240,255', 0.14, 5) }),
+    rec('Galaxy Queen', '#1a1450', '#120e3a', { back: [BK.cape('#3a2a90', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ff6ac8' })], body: [G.stars(null, '#ffe98a'), G.coat('#1a1450', '#ff6ac8', 0.5, 1.4)], head: [(k) => crown(k, '#ff6ac8', '#3ef0ff', 0.16, 0.12)], shoe: glowShoe('#120e3a', '#ff6ac8', '255,106,200'), aura: AU.sparks('255,106,200', 0.2, 7) }),
+  ];
+  SKIN_RECIPES.x_cyber = [
+    rec('Robot Fighter', '#9aa3b5', '#5a6378', { body: [G.plate('#aab3c4', '#e8ecf4', '#5a6378'), G.rings('#5a6378')], arm: [AR.paul('#8a93a6', '#e8ecf4'), AR.band('#5a6378', 2)], pants: [PN.greave('#8a93a6', '#e8ecf4')], shoe: boot('#5a6378', '#2a2f3e', '#ff2a55', '#8a93a6'), glove: '#8a93a6' }),
+    rec('Tech Assassin', '#14141c', '#121218', { body: [G.neon('255,42,85'), G.straps('#2a2a34', '#ff2a55')], head: [(k) => visor(k, '#2a2a34', '255,42,85'), (k) => maskTies(k, '#14141c', '#ff2a55')], back: [BK.blades('#c9ced8', '#14141c', '#ff2a55')], shoe: sneaker('#14141c', '#ff2a55', '#ff2a55', '#ff2a55'), glove: '#14141c' }),
+    rec('Mecha Warrior', '#6a7590', '#3a4258', { body: [G.plate('#7a86a4', '#ff2a55'), G.mail('rgba(255,255,255,0.14)')], back: [BK.jet('#3a4258', '#5a6378', '255,42,85', '255,200,90')], arm: [AR.paul('#5a6378', '#ff2a55', '#8a93a6')], pants: [PN.greave('#7a86a4', '#ff2a55')], nh: true, head: [H.visorHelm('#6a7590', '#ff2a55', '255,42,85')], shoe: chunky('#2a2f40', '#ff2a55', '#8a93a6', '#ff2a55') }),
+    rec('Cyber Titan', '#1c2030', '#14172a', { back: [BK.cape('#2a2f40', { len: 0.6, top: 1.1, bot: 1.55, trim: '#ff2a55', jag: true }), BK.jet('#2a2f40', '#5a6378', '39,232,255', '190,250,255')], body: [G.plate('#2a3048', '#27e8ff'), emb('ring', '#ff2a55', 1.5)], arm: [AR.paul('#3a4258', '#27e8ff', '#ff2a55')], head: [(k) => crown(k, '#3a4258', '#ff2a55', 0.16, 0.12)], shoe: boot('#14172a', '#27e8ff', '#ff2a55', '#3a4258'), aura: AU.sparks('39,232,255', 0.2, 6) }),
+  ];
+  SKIN_RECIPES.x_nixa = [
+    rec('Ice Circuit', '#cfeaff', '#4a7ab0', { body: [G.circuit('#e2f2ff', '77,200,255')], head: [(k) => visor(k, '#8fc4f0', '77,200,255')], pants: [PN.glow('77,200,255')], shoe: glowShoe('#4a7ab0', '#9ee0ff', '158,224,255'), aura: AU.snow('#ffffff') }),
+    rec('Silver Phantom', '#8a93a6', '#3a4256', { alpha: 0.92, body: [G.plate('#aab3c4', '#ffffff', '#3a4256'), emb('diamond', '#ffffff', 1.2)], head: [H.cowl('#6a7388', '#dfe6f2')], shoe: boot('#3a4256', '#dfe6f2', '#ffffff', '#8a93a6'), aura: AU.ring('223,230,242', 0.25) }),
+    rec('Neon Angel', '#e8f4ff', '#6a8ad0', { back: [BK.wings('#ffffff', '#bfe0ff', '#4de1ff', 4)], body: [G.neon('77,225,255'), emb('wing', '#4de1ff', 1.2)], head: [H.halo2('#ffffff', '77,225,255')], shoe: glowShoe('#6a8ad0', '#4de1ff', '77,225,255'), aura: AU.sparks('77,225,255', 0.14, 5) }),
+    rec('Nixa Prime', '#f2f6fb', '#27406e', { back: [BK.cape('#4de1ff', { len: 0.65, top: 1.08, bot: 1.58, trim: '#ffffff' })], body: [G.plate('#dfe9f5', '#ffffff', '#4de1ff'), emb('crown', '#4de1ff', 1.2)], arm: [AR.paul('#dfe9f5', '#4de1ff')], head: [(k) => tiara(k, '#ffffff', '#4de1ff')], shoe: boot('#27406e', '#4de1ff', '#ffffff', '#dfe9f5'), aura: AU.sparks('77,225,255', 0.2, 6) }),
+  ];
+  SKIN_RECIPES.x_hacker = [
+    rec('Dark Coder', '#14161c', '#1c1e26', { body: [G.hoodie('#1c2028', '#35ffa0'), rain('#35ffa0')], nh: true, head: [(k) => hood(k, '#14161c', '#06070a', '#35ffa0'), (k) => k.phones('#1c2028', '#35ffa0', 1.05)], shoe: sneaker('#14161c', '#35ffa0', '#35ffa0', '#35ffa0'), glove: '#14161c' }),
+    rec('Red Glitch', '#2a0f14', '#1c0a0e', { body: [G.stripes([0.2, 0.52, 0.8], '#ff2a3a', 0.04), splash([[-0.5, 0.3, '#27e8ff', 0.05], [0.5, 0.7, '#ff2a3a', 0.05]])], head: [(k) => specs(k, '#ff2a3a', 'rgba(255,42,58,0.5)'), (k) => bandana(k, '#2a0f14', '#ff2a3a')], shoe: sneaker('#1c0a0e', '#ff2a3a', '#27e8ff', '#ff2a3a') }),
+    rec('Cyber Ghost', '#d8e0ee', '#8a93a6', { alpha: 0.9, body: [G.circuit('#e8eef8', '77,255,200')], nh: true, head: [H.cowl('#d8e0ee', '#4dffc8'), (k) => maskTies(k, '#8a93a6', '#4dffc8')], shoe: glowShoe('#8a93a6', '#4dffc8', '77,255,200'), aura: AU.glow('77,255,200', 0.16) }),
+    rec('Master Hacker', '#050805', '#0a0f0a', { back: [BK.cape('#0a140c', { len: 0.7, top: 1.05, bot: 1.55, trim: '#35ffa0', jag: true })], body: [rain('#35ffa0', 1.5), emb('eye', '#35ffa0', 1.5)], head: [(k) => crown(k, '#0a140c', '#35ffa0', 0.14, 0.11), (k) => specs(k, '#35ffa0', 'rgba(53,255,160,0.5)')], shoe: boot('#050805', '#35ffa0', '#35ffa0', '#0a140c'), aura: AU.sparks('53,255,160', 0.2, 6), glove: '#050805' }),
+  ];
+  SKIN_RECIPES.x_orbit = [
+    rec('Space Rookie', '#e8ecf4', '#aab3c4', { body: [G.straps('#aab3c4', '#ff7a1a'), G.stripes([0.12], '#ff7a1a', 0.03)], head: [(k) => bubble(k, '#aab3c4', '#ff7a1a')], back: [BK.pack(0.3, 0.38, '#aab3c4', '#ff7a1a', '#8a93a6', true)], shoe: boot('#aab3c4', '#6a7388', '#ff7a1a', '#e8ecf4'), glove: '#e8ecf4' }),
+    rec('Lunar Explorer', '#c9ced8', '#7a8398', { body: [G.plate('#d8dde8', '#ffffff', '#7a8398'), emb('moon', '#7a8398', 1.1)], head: [(k) => bubble(k, '#e8ecf4', '#4a5268')], back: [BK.tanks('#e8ecf4', '#7a8398', '#4a5268')], arm: [AR.pad('#7a8398', '#ffffff')], shoe: chunky('#7a8398', '#e8ecf4', '#4a5268', '#ffffff'), glove: '#e8ecf4' }),
+    rec('Cosmic Ranger', '#2a3a7a', '#1c2858', { body: [G.stars('#3a4a9a', '#ffe98a'), G.jacket('#3a4a9a', '#4de1ff')], head: [(k) => helmet(k, '#e8ecf4', '#4de1ff', '#2a3a7a')], back: [BK.jet('#e8ecf4', '#8a93a6', '77,225,255', '190,240,255')], arm: [AR.paul('#e8ecf4', '#4de1ff')], shoe: glowShoe('#1c2858', '#4de1ff', '77,225,255'), aura: AU.sparks('77,225,255', 0.12, 4) }),
+    rec('Orbit Legend', '#14123a', '#0e0c2a', { back: [BK.cape('#4a3aa0', { len: 0.6, top: 1.08, bot: 1.58, trim: '#ffd84a' })], body: [emb('ring', '#ffd84a', 1.6), emb('star', '#ffd84a', 0.8, 0.3)], head: [(k) => bubble(k, '#ffd84a', '#4a3aa0'), (k) => laurel(k, '#ffd84a', '#fff0b8')], shoe: boot('#0e0c2a', '#ffd84a', '#4de1ff', '#ffd84a'), aura: AU.ring('255,216,74', 0.3), glove: '#14123a' }),
+  ];
+  SKIN_RECIPES.x_titan = [
+    rec('Steel Fighter', '#6a7388', '#3a4256', { body: [G.plate('#7a8398', '#c9ced8', '#3a4256'), G.rings('#3a4256')], arm: [AR.paul('#8a93a6', '#e8ecf4'), AR.band('#3a4256', 2)], pants: [PN.greave('#6a7388', '#c9ced8')], shoe: boot('#3a4256', '#14161c', '#c9ced8', '#6a7388'), glove: '#6a7388' }),
+    rec('Mecha Guard', '#2a4a8a', '#1c3366', { body: [G.plate('#3a5aa8', '#9ec5ff'), G.mail('rgba(255,255,255,0.12)')], back: [BK.shield('#3a5aa8', '#c9ced8', (k, x, y, s) => star(k, x, y, 0.06 * s, '#ffd84a'))], arm: [AR.paul('#c9ced8', '#ffffff', '#3a5aa8')], head: [(k) => helmet(k, '#3a5aa8', '#ffd84a', '#c9ced8')], pants: [PN.greave('#3a5aa8', '#9ec5ff')], shoe: chunky('#1c3366', '#c9ced8', '#ffd84a', '#9ec5ff') }),
+    rec('Iron Beast', '#3a3a42', '#26262e', { body: [G.scale('#3a3a42', '#8a8a96'), claws('#ff7a1a')], back: [BK.tailF('#3a3a42', '#ff7a1a')], head: [H.horns('#26262e', '#ff7a1a')], arm: [AR.paul('#4a4a54', '#ff7a1a', '#8a8a96')], shoe: chunky('#26262e', '#ff7a1a', '#8a8a96', '#ff7a1a'), aura: AU.embers('255,122,26', '#ffb066') }),
+    rec('Titan Prime', '#c9a04a', '#3a4256', { back: [BK.cape('#8a1a1a', { len: 0.6, top: 1.1, bot: 1.55, trim: '#ffd84a' }), BK.jet('#c9a04a', '#7a5a1a', '255,200,90', '255,255,200')], body: [G.plate('#d9b44a', '#fff0b8', '#7a5a1a'), emb('x', '#8a1a1a', 1.5)], arm: [AR.paul('#d9b44a', '#fff0b8', '#8a1a1a')], head: [(k) => knightHelm(k, '#d9b44a', '#fff0b8', '#7a5a1a')], nh: true, shoe: boot('#3a4256', '#ffd84a', '#8a1a1a', '#d9b44a'), aura: AU.sparks('255,205,70', 0.2, 6) }),
+  ];
+  SKIN_RECIPES.x_echo = [
+    rec('Green Pulse', '#0f3a2a', '#14241c', { body: [G.neon('57,255,136'), G.stripes([0.5], 'rgba(57,255,136,0.7)', 0.04)], head: [(k) => k.phones('#0f3a2a', '#39ff88', 1.2)], pants: [PN.glow('57,255,136')], shoe: glowShoe('#14241c', '#39ff88', '57,255,136'), aura: AU.ring('57,255,136', 0.25) }),
+    rec('Neon Ghost', '#d8f4e6', '#6aa890', { alpha: 0.92, body: [G.circuit('#e8fff2', '57,255,136')], nh: true, head: [H.cowl('#d8f4e6', '#39ff88')], shoe: glowShoe('#6aa890', '#39ff88', '57,255,136'), aura: AU.glow('57,255,136', 0.18) }),
+    rec('Cyber DJ', '#1a1030', '#241848', { body: [G.neon('255,79,208'), emb('ring', '#39ff88', 1.6)], head: [(k) => k.phones('#241848', '#ff4fd0', 1.6), (k) => specs(k, '#39ff88', 'rgba(57,255,136,0.5)')], arm: [AR.bangles(['#ff4fd0', '#39ff88'])], pants: [PN.glow('255,79,208')], shoe: glowShoe('#241848', '#ff4fd0', '255,79,208'), aura: AU.sparks('255,79,208', 0.14, 5) }),
+    rec('Echo Legend', '#06140e', '#0a1c14', { back: [BK.wingsS('#39ff88', '#b9ffd8'), BK.cape('#0a2418', { len: 0.5, top: 1.05, bot: 1.45, trim: '#39ff88' })], body: [emb('ring', '#39ff88', 1.8), emb('ring', '#ffffff', 1)], head: [(k) => k.phones('#0a1c14', '#39ff88', 1.8), H.halo2('#39ff88', '57,255,136')], shoe: boot('#06140e', '#39ff88', '#ffffff', '#0a2418'), aura: AU.ring('57,255,136', 0.35), glove: '#06140e' }),
+  ];
+  SKIN_RECIPES.x_nova = [
+    rec('Sky Pilot', '#6a4a2a', '#2a3a5a', { body: [G.jacket('#7a5a36', '#e8d6a8'), G.straps('#4a3a22', '#d9b04a')], head: [(k) => goggles(k, '#4a3a22', '#d9b04a', '#9ee0ff', 0.1), (k) => furHat(k, '#4a3a22', '#e8d6a8', '#a8946a')], late: [(k) => scarf(k, '#e8ecf4', '#d6232b', 0.22)], shoe: boot('#4a3a22', '#2a2014', '#d9b04a', '#7a5a36'), glove: '#4a3a22' }),
+    rec('Star Commander', '#1c2a5a', '#141e44', { body: [G.jacket('#2a3a7a', '#ffd84a'), emb('star', '#ffd84a', 1.3), G.blocks('#2a3a7a', '#ffd84a')], head: [(k) => capFront(k, '#2a3a7a', '#ffd84a')], arm: [AR.paul('#ffd84a', '#fff0b8')], shoe: boot('#141e44', '#ffd84a', '#ffd84a', '#2a3a7a'), cuff: '#ffd84a' }),
+    rec('Cosmic Fighter', '#3a2a7a', '#241a54', { body: [G.plate('#4a3a98', '#c9b8ff'), G.stars(null, '#ffe98a')], head: [(k) => helmet(k, '#4a3a98', '#ffe98a', '#241a54')], back: [BK.jet('#4a3a98', '#8a7ad0', '180,140,255', '255,230,255')], arm: [AR.paul('#4a3a98', '#c9b8ff')], shoe: glowShoe('#241a54', '#b48cff', '180,140,255'), aura: AU.sparks('180,140,255', 0.16, 5) }),
+    rec('Nova Prime', '#f2f6fb', '#27306a', { back: [BK.cape('#ffd84a', { len: 0.65, top: 1.08, bot: 1.58, trim: '#ffffff' }), BK.wingsS('#ffffff', '#ffe98a')], body: [emb('star', '#ffd84a', 2), G.plate('#e8ecf4', '#ffffff', '#ffd84a')], head: [(k) => crown(k, '#ffd84a', '#ff4f9a', 0.16, 0.12)], arm: [AR.paul('#ffd84a', '#ffffff')], shoe: boot('#27306a', '#ffd84a', '#ffffff', '#ffd84a'), aura: AU.sparks('255,216,74', 0.22, 8) }),
+  ];
+  SKIN_RECIPES.x_raven = [
+    rec('Dark Agent', '#14141a', '#14141a', { body: [G.tail('#1c1c24', '#c9ced8'), G.coat('#14141a', '#3a3a48', 0.3, 1.15)], head: [(k) => specs(k, '#c9ced8', 'rgba(0,0,0,0.7)')], late: [(k) => scarf(k, '#3a3a48', '#c9ced8', 0)], shoe: boot('#0a0a0e', '#000000', '#c9ced8', '#14141a'), glove: '#0a0a0e' }),
+    rec('Red Phantom', '#2a0a10', '#14141a', { body: [G.hoodie('#5a0f1a', '#ff3b4a'), G.stripes([0.42], '#ff3b4a', 0.03)], nh: true, head: [(k) => hood(k, '#5a0f1a', '#14050a', '#ff3b4a'), (k) => maskTies(k, '#14141a', '#ff3b4a')], shoe: sneaker('#14141a', '#ff3b4a', '#ff3b4a', '#ff3b4a'), aura: AU.glow('255,59,74', 0.14), glove: '#14141a' }),
+    rec('Night Assassin', '#0c0c14', '#0c0c14', { alpha: 0.94, body: [G.straps('#2a2a38', '#7a5cff'), G.belt('#7a5cff', '#c9b8ff')], back: [BK.blades('#c9ced8', '#14141c', '#7a5cff')], nh: true, head: [(k) => hood(k, '#0c0c14', '#000000', '#2a2a38'), (k) => maskTies(k, '#2a2a38', '#7a5cff')], shoe: sneaker('#0c0c14', '#2a2a38', '#7a5cff', '#7a5cff'), glove: '#0c0c14' }),
+    rec('Raven Legend', '#0a0a10', '#0a0a10', { back: [BK.wings('#1c1c28', '#2a2a3c', '#7a5cff', 5), BK.cape('#14141c', { len: 0.5, top: 1.05, bot: 1.45, trim: '#7a5cff', jag: true })], body: [emb('wing', '#c9b8ff', 1.4), G.stripes([0.12], '#7a5cff', 0.03)], head: [(k) => plume(k, '#14141c', '#7a5cff'), (k) => specs(k, '#7a5cff', 'rgba(122,92,255,0.5)')], shoe: boot('#0a0a10', '#7a5cff', '#c9b8ff', '#14141c'), aura: AU.glow('122,92,255', 0.18), glove: '#0a0a10' }),
+  ];
+
+
+  /* =================================== WORLD CREW =================================== */
+  SKIN_RECIPES.x_kenji = [
+    rec('Street Samurai', '#2a2f4a', '#1c2036', { body: [G.robe('#c22a2a', '#e8e0d0'), G.plate('#2a2f4a', '#c9ced8', '#c22a2a')], back: [BK.blade2('#c9ced8', '#2a2a34', '#c22a2a')], arm: [AR.paul('#2a2f4a', '#c9ced8')], shoe: boot('#1c2036', '#0a0c18', '#c22a2a', '#c9ced8') }),
+    rec('Red Dragon', '#b3121c', '#2a0c10', { body: [G.scale('#b3121c', '#ff7a5a'), emb('flame', '#ffd23a', 1.4)], back: [BK.tailF('#b3121c', '#ffd23a')], head: [H.horns('#2a0c10', '#ffd23a')], pants: [PN.flame('#ff7a1a', '#ffd23a')], shoe: chunky('#2a0c10', '#ffd23a', '#b3121c', '#ffd23a'), aura: AU.embers('255,80,40', '#ffb066') }),
+    rec('Shadow Ronin', '#14141a', '#0f0f14', { body: [G.robe('#2a2a34', '#6a6a7a'), G.straps('#3a3a46', '#c22a2a')], back: [BK.blade2('#9aa3b5', '#14141a', '#c22a2a')], head: [H.sunHat('#2a2a34', '#c22a2a')], late: [(k) => scarf(k, '#c22a2a', '#14141a', 0.2)], shoe: sneaker('#0f0f14', '#2a2a34', '#c22a2a', '#c22a2a'), glove: '#14141a', alpha: 0.96 }),
+    rec('Master Samurai', '#3a1a2a', '#2a1020', { back: [BK.cape('#c22a2a', { len: 0.45, top: 1.02, bot: 1.4, trim: '#f2c14e' })], body: [G.plate('#8a1a2a', '#f2c14e', '#2a1020'), emb('sunburst', '#f2c14e', 1)], arm: [AR.paul('#8a1a2a', '#f2c14e', '#2a1020')], head: [H.kabuto('#8a1a2a', '#f2c14e', '#f2c14e')], nh: true, shoe: boot('#2a1020', '#f2c14e', '#c22a2a', '#8a1a2a'), aura: AU.sparks('255,205,70', 0.18, 5), glove: '#2a1020' }),
+  ];
+  SKIN_RECIPES.x_samba = [
+    rec('Carnival Star', '#ff4f9a', '#ffd21f', { body: [G.stars('#ff4f9a', '#ffd21f'), rainbow(['#19b7d8', '#1fb86a', '#ffd21f'])], back: [BK.wingsS('#ffd21f', '#ff4f9a')], head: [H.feathers(['#ff4f9a', '#19b7d8', '#ffd21f', '#1fb86a'])], pants: [PN.band('#19b7d8', 0.3)], shoe: sneaker('#ffd21f', '#ff4f9a', '#19b7d8', '#1fb86a') }),
+    rec('Jungle Dancer', '#1f8a4a', '#6a4a1a', { body: [G.plaid('#1f8a4a', 'rgba(255,210,31,0.4)'), emb('flower', '#ffd21f', 1.3)], back: [BK.fins('#1fb86a', '#ffd21f')], head: [(k) => flowerCrown(k, ['#ff4f9a', '#ffd21f', '#ffffff'])], pants: [PN.sock('#ffd21f', '#1f8a4a')], shoe: boot('#6a4a1a', '#2a1e0a', '#ffd21f', '#1f8a4a') }),
+    rec('Golden Festival', '#f2c14e', '#7a1a4a', { body: [G.sunburst('#f2c14e', '#ff4f9a'), emb('crown', '#7a1a4a', 1)], back: [BK.wingsS('#f2c14e', '#fff0b8')], head: [H.feathers(['#f2c14e', '#ff4f9a', '#fff0b8', '#19b7d8'])], arm: [AR.bangles(['#f2c14e', '#ff4f9a', '#f2c14e'])], shoe: boot('#7a1a4a', '#f2c14e', '#ffffff', '#f2c14e'), aura: AU.sparks('255,205,70', 0.16, 5) }),
+    rec('Samba Legend', '#1a0a2a', '#2a1040', { back: [BK.wings('#ff4f9a', '#ffd21f', '#19b7d8', 6)], body: [G.stars(null, '#ffd21f'), emb('heart', '#ff4f9a', 1.5)], head: [H.feathers(['#ffd21f', '#ff4f9a', '#19b7d8', '#1fb86a', '#ffffff']), (k) => crown(k, '#ffd21f', '#ff4f9a', 0.11, 0.1)], shoe: boot('#2a1040', '#ffd21f', '#ff4f9a', '#19b7d8'), aura: AU.sparks('255,160,80', 0.22, 8) }),
+  ];
+  SKIN_RECIPES.x_finn = [
+    rec('Nordic Rider', '#3a5a8a', '#4a3a2a', { body: [G.jacket('#4a6a9a', '#e8d6a8'), G.stripes([0.62], '#e8d6a8', 0.03)], head: [(k) => beanie(k, '#d9531a', '#e8d6a8', '#ffffff')], late: [(k) => scarf(k, '#e8d6a8', '#3a5a8a', 0.2)], pants: [PN.cargo('#3a2f20', '#d9531a')], shoe: boot('#4a3a2a', '#1a140c', '#d9531a', '#8a7448') }),
+    rec('Forest Hunter', '#3f6a3a', '#4a3a2a', { body: [G.straps('#5a4326', '#d9b04a'), G.plaid('#2f5a2a', 'rgba(255,255,255,0.14)')], back: [BK.quiver()], head: [(k) => hood(k, '#2f5a2a', '#0c1e0a', '#5a8a4a')], shoe: boot('#4a3a2a', '#1a140c', '#d9b04a', '#5a4326'), glove: '#4a3a2a' }),
+    rec('Viking Warrior', '#6a4a2a', '#3a2a1a', { body: [G.plate('#7a5a36', '#c9ced8', '#3a2a1a'), G.straps('#3a2a1a', '#c9ced8')], back: [BK.shield('#a8472a', '#c9ced8', (k, x, y, s) => star(k, x, y, 0.06 * s, '#f2c14e'))], arm: [AR.paul('#8a6a40', '#c9ced8')], head: [(k) => furHat(k, '#c9ced8', '#8a6a40', '#5a4326'), H.horns('#e8dfc0', '#c9a04a')], shoe: boot('#3a2a1a', '#1a1208', '#c9ced8', '#8a6a40') }),
+    rec('Frost Viking', '#2a4a7a', '#1c3050', { back: [BK.cape('#e8f4ff', { len: 0.5, top: 1.05, bot: 1.5, trim: '#9ee0ff' })], body: [G.plate('#3a5a8a', '#cfeaff', '#1c3050'), emb('flake', '#cfeaff', 1.4)], arm: [AR.paul('#cfeaff', '#ffffff', '#3a5a8a')], head: [(k) => knightHelm(k, '#cfeaff', '#ffffff', '#3a5a8a'), H.horns('#ffffff', '#9ee0ff')], nh: true, late: [(k) => furCollar(k, '#ffffff', '#cdd8e6', 9, 0.05)], shoe: boot('#1c3050', '#9ee0ff', '#ffffff', '#cfeaff'), aura: AU.snow('#ffffff') }),
+  ];
+  SKIN_RECIPES.x_priya = [
+    rec('Color Festival', '#ffffff', '#e8246e', { body: [splash([[-0.5, 0.7, '#ff4f9a'], [0.5, 0.5, '#19b7d8'], [0, 0.25, '#ffd21f'], [-0.4, 0.3, '#8ee84a']]), G.stripes([0.1], '#e8246e', 0.03)], head: [(k) => flowerCrown(k, ['#ff4f9a', '#ffd21f', '#ffffff'])], arm: [AR.bangles(['#ff4f9a', '#19b7d8', '#ffd21f'])], shoe: sneaker('#ffffff', '#ff4f9a', '#19b7d8', '#ffd21f'), aura: AU.sparks('255,79,154', 0.1, 4) }),
+    rec('Royal Dancer', '#7a1a8a', '#e8246e', { body: [G.coat('#8a2aa0', '#ffd21f', 0.5, 1.3), G.stripes([0.12], '#ffd21f', 0.04)], head: [(k) => veil(k, '#e8246e', '#ffd21f', '#ffd21f')], arm: [AR.bangles(['#ffd21f', '#ffd21f', '#e8246e'])], shoe: boot('#7a1a8a', '#ffd21f', '#e8246e', '#ffd21f') }),
+    rec('Golden Princess', '#f2c14e', '#a3122a', { body: [G.coat('#e0a82e', '#fff0b8', 0.55, 1.3), emb('diamond', '#a3122a', 1.3)], head: [(k) => tiara(k, '#ffd84a', '#a3122a'), (k) => veil(k, '#a3122a', '#ffd84a', '#ffd84a')], arm: [AR.bangles(['#ffd84a', '#ffd84a', '#ffd84a'])], shoe: boot('#a3122a', '#ffd84a', '#fff0b8', '#ffd84a'), aura: AU.sparks('255,216,74', 0.16, 5) }),
+    rec('Maharani Legend', '#4a0a3a', '#2a0626', { back: [BK.cape('#a3122a', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffd84a' })], body: [G.coat('#6a1a52', '#ffd84a', 0.55, 1.4), emb('sunburst', '#ffd84a', 1)], head: [(k) => crown(k, '#ffd84a', '#e8246e', 0.18, 0.12), (k) => veil(k, '#a3122a', '#ffd84a', '#ffd84a')], arm: [AR.paul('#ffd84a', '#fff0b8')], shoe: boot('#2a0626', '#ffd84a', '#e8246e', '#ffd84a'), aura: AU.sparks('255,205,70', 0.22, 7) }),
+  ];
+  SKIN_RECIPES.x_khalid = [
+    rec('Desert Rider', '#2f5a6a', '#5a4630', { body: [G.straps('#6b4a2c', '#d2a64a'), G.jacket('#2f5a6a', '#d2a64a')], head: [(k) => goggles(k, '#6b4a2c', '#d2a64a', '#7fe3ff', 0.09)], late: [(k) => scarf(k, '#b23a2e', '#e8d6a8', 0.2)], pants: [PN.cargo('#6b4a2c', '#d2a64a')], shoe: boot('#6b4a2c', '#2a1e12', '#d2a64a', '#9a7a4a') }),
+    rec('Sand Warrior', '#8a6a3c', '#4a3a24', { body: [G.plate('#9a7a4a', '#e8d6a8', '#4a3a24'), G.mail('rgba(255,235,180,0.18)')], back: [BK.blade2('#e8d6a8', '#4a3a24', '#d2a64a')], head: [H.turban('#2a3a5a', '#e8d6a8', '#d2a64a')], arm: [AR.paul('#9a7a4a', '#e8d6a8')], shoe: boot('#4a3a24', '#2a1e12', '#d2a64a', '#9a7a4a') }),
+    rec('Golden Nomad', '#f2e6c8', '#a3823a', { body: [G.robe('#d2a64a', '#fff0b8'), G.coat('#f2e6c8', '#d2a64a', 0.5, 1.35)], head: [H.turban('#f2e6c8', '#d2a64a', '#2a3a5a')], arm: [AR.bangles(['#d2a64a', '#d2a64a'])], shoe: boot('#a3823a', '#d2a64a', '#fff0b8', '#d2a64a'), aura: AU.sparks('255,216,74', 0.14, 4) }),
+    rec('Desert King', '#14284a', '#0e1c36', { back: [BK.cape('#c9a04a', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffffff' })], body: [G.robe('#0e1c36', '#ffd84a'), emb('moon', '#ffd84a', 1.4)], head: [(k) => crown(k, '#ffd84a', '#2a86c9', 0.17, 0.12), H.turban('#14284a', '#ffd84a', '#ffd84a')], arm: [AR.paul('#ffd84a', '#fff0b8')], shoe: boot('#0e1c36', '#ffd84a', '#2a86c9', '#ffd84a'), aura: AU.sparks('255,205,70', 0.2, 6) }),
+  ];
+  SKIN_RECIPES.x_zuri = [
+    rec('Tribal Runner', '#d6532a', '#4a2a14', { body: [G.stripes([0.25, 0.55, 0.8], '#ffd21f', 0.035), emb('diamond', '#4a2a14', 1.2)], head: [(k) => headBand(k, '#ffd21f', null, 0.05)], arm: [AR.bangles(['#ffd21f', '#d6532a', '#19b7d8'])], pants: [PN.band('#ffd21f', 0.3), PN.patch('#6a3a1a', '#ffd21f')], shoe: sneaker('#4a2a14', '#ffd21f', '#d6532a', '#19b7d8') }),
+    rec('Color Queen', '#19b7d8', '#ff4f9a', { body: [rainbow(['#ff4f9a', '#ffd21f', '#19b7d8', '#1fb86a']), emb('crown', '#ffffff', 1)], head: [(k) => headBand(k, '#ff4f9a', '#ffd21f', 0.06)], arm: [AR.bangles(['#ffd21f', '#ff4f9a', '#19b7d8'])], shoe: sneaker('#ff4f9a', '#ffd21f', '#19b7d8', '#1fb86a'), aura: AU.sparks('255,210,31', 0.12, 4) }),
+    rec('Jungle Spirit', '#1f6a3a', '#3a2a14', { body: [G.scale('#2a8a4a', '#8ee84a'), emb('eye', '#ffd21f', 1.2)], back: [BK.fins('#1fb86a', '#ffd21f')], head: [(k) => flowerCrown(k, ['#ff4f9a', '#ffd21f', '#8ee84a']), (k) => antenna(k, '#8ee84a', '#ffd21f')], shoe: boot('#3a2a14', '#1a1208', '#8ee84a', '#2a8a4a'), aura: AU.sparks('142,232,74', 0.16, 5) }),
+    rec('Zuri Legend', '#2a0f3a', '#1c0a2a', { back: [BK.cape('#ff4f9a', { len: 0.6, top: 1.08, bot: 1.58, trim: '#ffd21f' }), BK.wingsS('#19b7d8', '#ffd21f')], body: [emb('sunburst', '#ffd21f', 1.3), G.stars(null, '#ffd21f')], head: [(k) => crown(k, '#ffd21f', '#19b7d8', 0.16, 0.12)], shoe: boot('#1c0a2a', '#ffd21f', '#ff4f9a', '#19b7d8'), aura: AU.sparks('255,210,31', 0.22, 8) }),
+  ];
+  SKIN_RECIPES.x_oliver = [
+    rec('British Gentleman', '#3a3f4a', '#2a2e38', { body: [G.tail('#3a3f4a', '#c9ced8'), G.coat('#3a3f4a', '#8a93a6', 0.3, 1.15), emb('diamond', '#b23a2e', 0.8, 0.8)], head: [H.topHat('#2a2e38', '#b23a2e')], late: [(k) => scarf(k, '#b23a2e', '#e8e0d0', 0)], shoe: boot('#1c1e26', '#0a0a0e', '#c9ced8', '#3a3f4a'), glove: '#e8e0d0' }),
+    rec('Forest Scout', '#4a7a3a', '#5a4326', { body: [G.plaid('#4a7a3a', 'rgba(255,255,255,0.14)'), G.straps('#5a4326', '#d9b04a')], head: [(k) => capFront(k, '#4a7a3a', '#d9b04a')], late: [(k) => scarf(k, '#d9b04a', '#4a7a3a', 0.16)], back: [BK.pack(0.28, 0.36, '#5a4326', '#4a7a3a', '#3a2f1f', true)], pants: [PN.cargo('#5a4326', '#d9b04a')], shoe: boot('#5a4326', '#2a1e12', '#d9b04a', '#8a7448') }),
+    rec('Royal Knight', '#4a5a7a', '#2a3248', { body: [G.plate('#6a7a9a', '#e8ecf4', '#2a3248'), emb('crown', '#ffd84a', 1.2)], back: [BK.shield('#27406e', '#e8ecf4', (k, x, y, s) => crownIcon(k, x, y, 0.07 * s, 0.045 * s, '#ffd84a'))], arm: [AR.paul('#9aa8c4', '#ffffff')], nh: true, head: [(k) => knightHelm(k, '#9aa8c4', '#ffffff', '#2a3248'), (k) => plume(k, '#b23a2e', '#ffd84a')], pants: [PN.greave('#6a7a9a', '#e8ecf4')], shoe: boot('#2a3248', '#e8ecf4', '#ffd84a', '#6a7a9a') }),
+    rec('Green Monarch', '#14502a', '#0e3a1e', { back: [BK.cape('#1a7a3a', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffd84a' })], body: [G.coat('#14502a', '#ffd84a', 0.5, 1.3), emb('crown', '#ffd84a', 1.4)], head: [(k) => crown(k, '#ffd84a', '#1fb86a', 0.17, 0.12)], late: [(k) => furCollar(k, '#ffffff', '#e4e0ea', 9, 0.05)], arm: [AR.paul('#ffd84a', '#fff0b8')], shoe: boot('#0e3a1e', '#ffd84a', '#1fb86a', '#ffd84a'), aura: AU.sparks('255,216,74', 0.2, 6) }),
+  ];
+  SKIN_RECIPES.x_yuna = [
+    rec('K-Pop Star', '#ffd0f0', '#3a2a5a', { body: [G.sport('#ff8ad4', '#ffffff', 5), emb('star', '#ffffff', 1.4)], head: [(k) => k.phones('#ff8ad4', '#ffffff', 1.1)], arm: [AR.bangles(['#ffffff', '#ff4fa8'])], shoe: chunky('#ffffff', '#ff8ad4', '#7a5cff', '#ff8ad4'), aura: AU.sparks('255,138,212', 0.12, 4) }),
+    rec('Neon Idol', '#14102a', '#1c1640', { body: [G.neon('255,79,208'), G.stripes([0.5], 'rgba(77,255,230,0.7)', 0.03)], head: [(k) => headBand(k, '#4dffe6', '#ff4fd0', 0.06)], pants: [PN.glow('77,255,230')], shoe: glowShoe('#1c1640', '#ff4fd0', '255,79,208'), aura: AU.sparks('255,79,208', 0.16, 5) }),
+    rec('Cyber Dancer', '#2a2f4a', '#1c2036', { body: [G.circuit('#3a4262', '255,79,208'), G.coat('#3a4262', '#4de1ff', 0.4, 1.25)], head: [(k) => visor(k, '#3a4262', '255,79,208'), (k) => antenna(k, '#c9d0f0', '#ff4fd0')], pants: [PN.glow('255,79,208')], shoe: glowShoe('#1c2036', '#4de1ff', '77,225,255'), aura: AU.ring('255,79,208', 0.25) }),
+    rec('Superstar Yuna', '#1a1030', '#241848', { back: [BK.wingsS('#ffffff', '#ff8ad4')], body: [G.coat('#3a2a7a', '#ff8ad4', 0.5, 1.35), G.stars(null, '#ffe98a')], head: [(k) => crown(k, '#ff8ad4', '#ffffff', 0.15, 0.11), (k) => k.phones('#241848', '#ffd84a', 1.4)], arm: [AR.bangles(['#ffd84a', '#ff8ad4', '#ffd84a'])], shoe: boot('#241848', '#ffd84a', '#ff8ad4', '#ffffff'), aura: AU.sparks('255,138,212', 0.24, 8) }),
+  ];
+  SKIN_RECIPES.x_diego = [
+    rec('Street Footballer', '#ffd21f', '#2a52c0', { slv: 0.1, body: [G.sport('#ffd21f', '#2a52c0', 10)], head: [(k) => headBand(k, '#2a52c0', '#2a52c0', 0.05)], pants: [PN.sock('#ffd21f', '#2a52c0'), PN.side('#ffffff')], shoe: sneaker('#ffffff', '#14141a', '#2a52c0', '#2a52c0') }),
+    rec('Goal Machine', '#d6232b', '#ffffff', { body: [G.sport('#d6232b', '#ffffff', 9), G.stripes([0.12], '#ffd21f', 0.03)], arm: [AR.band('#ffd21f', 1)], pants: [PN.sock('#d6232b', '#ffffff')], head: [(k) => headBand(k, '#ffd21f', '#d6232b', 0.05)], shoe: chunky('#14141a', '#ffd21f', '#d6232b', '#ffd21f'), aura: AU.sparks('255,210,31', 0.1, 4) }),
+    rec('Golden Striker', '#f2c14e', '#14141a', { body: [G.sport('#f2c14e', '#14141a', 10), emb('star', '#14141a', 1)], arm: [AR.band('#14141a', 2)], pants: [PN.sock('#14141a', '#f2c14e')], head: [(k) => headBand(k, '#14141a', '#f2c14e', 0.05)], shoe: boot('#14141a', '#f2c14e', '#f2c14e', '#f2c14e'), aura: AU.sparks('255,216,74', 0.16, 5) }),
+    rec('Football Legend', '#0f6a3a', '#ffffff', { back: [BK.cape('#ffd21f', { len: 0.4, top: 1.02, bot: 1.4, trim: '#0f6a3a' })], body: [G.varsity('#ffd21f', '#0f6a3a', 10), emb('star', '#ffffff', 0.9, 0.78)], head: [(k) => laurel(k, '#ffd21f', '#fff0b8')], pants: [PN.sock('#ffd21f', '#0f6a3a')], shoe: boot('#0f6a3a', '#ffd21f', '#ffffff', '#ffd21f'), aura: AU.sparks('255,216,74', 0.22, 7) }),
+  ];
+  SKIN_RECIPES.x_amina = [
+    rec('Blue Princess', '#2f52cc', '#1c3a8a', { body: [G.coat('#3a62e0', '#cfe0ff', 0.45, 1.3), emb('diamond', '#ffffff', 1)], head: [(k) => tiara(k, '#cfe0ff', '#2f52cc')], arm: [AR.bangles(['#cfe0ff', '#ffffff'])], shoe: boot('#1c3a8a', '#cfe0ff', '#ffffff', '#2f52cc') }),
+    rec('Desert Rose', '#d65a7a', '#8a2a4a', { body: [G.coat('#e07090', '#ffe0c8', 0.5, 1.3), emb('flower', '#ffe0c8', 1.2)], head: [(k) => veil(k, '#e07090', '#ffd84a', '#ffd84a')], arm: [AR.bangles(['#ffd84a', '#ffd84a'])], shoe: boot('#8a2a4a', '#ffd84a', '#ffe0c8', '#e07090'), aura: AU.sparks('255,160,190', 0.12, 4) }),
+    rec('Golden Queen', '#f2c14e', '#2f52cc', { body: [G.coat('#e8b43a', '#fff0b8', 0.55, 1.35), emb('crown', '#2f52cc', 1.2)], head: [(k) => crown(k, '#ffd84a', '#2f52cc', 0.15, 0.11), (k) => veil(k, '#2f52cc', '#ffd84a', '#ffd84a')], arm: [AR.paul('#ffd84a', '#fff0b8')], shoe: boot('#2f52cc', '#ffd84a', '#ffffff', '#ffd84a'), aura: AU.sparks('255,216,74', 0.18, 5) }),
+    rec('Amina Legend', '#0f1c4a', '#0a1236', { back: [BK.cape('#2f52cc', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffd84a' }), BK.wingsS('#ffffff', '#cfe0ff')], body: [G.coat('#14246a', '#ffd84a', 0.55, 1.4), G.stars(null, '#ffe98a'), emb('moon', '#ffd84a', 1.2)], head: [(k) => crown(k, '#ffd84a', '#4de1ff', 0.17, 0.12), (k) => veil(k, '#cfe0ff', '#ffd84a', '#ffd84a')], shoe: boot('#0a1236', '#ffd84a', '#4de1ff', '#ffd84a'), aura: AU.sparks('255,216,74', 0.24, 8) }),
+  ];
+
+
+  /* =================================== LEGENDS =================================== */
+  SKIN_RECIPES.x_draco = [
+    rec('Red Dragon', '#8a1218', '#2a0c10', { body: [G.scale('#a3121c', '#ff6a3a'), G.stripes([0.1], '#ffd23a', 0.03)], back: [BK.tailF('#a3121c', '#ffd23a')], head: [H.horns('#2a0c10', '#ff6a3a')], pants: [PN.flame('#ff6a1a', '#ffd23a')], shoe: chunky('#2a0c10', '#ff6a3a', '#ffd23a', '#ff6a3a'), aura: AU.embers('255,90,40', '#ffb066') }),
+    rec('Dark Knight', '#1c1c26', '#14141c', { body: [G.plate('#2a2a38', '#8a8a9c', '#14141c'), emb('flame', '#ff6a1a', 1.2)], arm: [AR.paul('#2a2a38', '#ff6a1a', '#8a8a9c')], pants: [PN.greave('#2a2a38', '#ff6a1a')], nh: true, head: [(k) => knightHelm(k, '#2a2a38', '#8a8a9c', '#14141c')], back: [BK.cape('#3a0c10', { len: 0.5, top: 1.05, bot: 1.45, trim: '#ff6a1a' })], shoe: boot('#14141c', '#ff6a1a', '#8a8a9c', '#2a2a38') }),
+    rec('Dragon Warrior', '#6a1a2a', '#3a1018', { body: [G.scale('#7a1a2a', '#ffb02a'), G.plate('#7a1a2a', '#ffd23a', '#3a1018')], back: [BK.wings('#6a1a2a', '#a3121c', '#ffb02a', 4), BK.blade2('#c9ced8', '#3a1018', '#ffd23a')], arm: [AR.paul('#7a1a2a', '#ffd23a', '#ffb02a')], head: [H.horns('#ffd23a', '#ff6a1a')], shoe: boot('#3a1018', '#ffd23a', '#ff6a1a', '#7a1a2a'), aura: AU.embers('255,120,40', '#ffd23a') }),
+    rec('Dragon Emperor', '#14080c', '#14080c', { back: [BK.wings('#2a0c10', '#6a1018', '#ffd23a', 6), BK.cape('#7a0e16', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffd23a', jag: true })], body: [G.scale('#2a0c10', '#ffd23a'), emb('flame', '#ffd23a', 1.8)], arm: [AR.paul('#ffd23a', '#fff0b8', '#a3121c')], head: [(k) => crown(k, '#ffd23a', '#e0103a', 0.18, 0.12), H.horns('#ffd23a', '#e0103a')], shoe: boot('#14080c', '#ffd23a', '#e0103a', '#ffd23a'), aura: AU.embers('255,100,40', '#ffd23a'), glove: '#14080c' }),
+  ];
+  SKIN_RECIPES.x_frost = [
+    rec('Snow Phantom', '#dfeefa', '#8ab4d8', { alpha: 0.92, body: [emb('flake', '#8ab4d8', 1.6)], nh: true, head: [H.cowl('#dfeefa', '#8ab4d8')], shoe: boot('#8ab4d8', '#ffffff', '#ffffff', '#dfeefa'), aura: AU.snow('#ffffff') }),
+    rec('Ice Knight', '#6a9ad0', '#3a5a8a', { body: [G.plate('#8ab4e8', '#e8f4ff', '#3a5a8a'), emb('flake', '#ffffff', 1.3)], arm: [AR.paul('#8ab4e8', '#e8f4ff')], pants: [PN.greave('#8ab4e8', '#e8f4ff')], nh: true, head: [(k) => knightHelm(k, '#8ab4e8', '#e8f4ff', '#3a5a8a')], shoe: boot('#3a5a8a', '#e8f4ff', '#9ee0ff', '#8ab4e8') }),
+    rec('Frozen Warrior', '#2a4a7a', '#1c3050', { body: [G.mail('rgba(200,235,255,0.2)'), G.plate('#3a5a90', '#9ee0ff', '#1c3050')], back: [BK.blade2('#cfeaff', '#1c3050', '#9ee0ff'), BK.shield('#3a5a90', '#cfeaff', (k, x, y, s) => flake(k, x, y, 0.06 * s, '#ffffff', 0.012))], arm: [AR.paul('#cfeaff', '#ffffff', '#3a5a90')], head: [H.shards('#9ee0ff', '#ffffff')], shoe: boot('#1c3050', '#cfeaff', '#9ee0ff', '#3a5a90'), aura: AU.snow('#cfeaff') }),
+    rec('Frost Emperor', '#0e2040', '#0a1630', { back: [BK.cape('#cfeaff', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffffff', jag: true }), BK.wings('#ffffff', '#9ee0ff', '#cfeaff', 5)], body: [G.plate('#1c3a6a', '#9ee0ff', '#0a1630'), emb('flake', '#ffffff', 1.8)], arm: [AR.paul('#cfeaff', '#ffffff', '#9ee0ff')], head: [(k) => crown(k, '#cfeaff', '#4de1ff', 0.19, 0.12)], late: [(k) => furCollar(k, '#ffffff', '#cdd8e6', 9, 0.05)], shoe: boot('#0a1630', '#cfeaff', '#4de1ff', '#ffffff'), aura: AU.snow('#ffffff') }),
+  ];
+  SKIN_RECIPES.x_ares = [
+    rec('Bronze Warrior', '#8a5a2a', '#3a2a1a', { body: [G.plate('#a8703a', '#e8b878', '#3a2a1a')], arm: [AR.paul('#a8703a', '#e8b878')], pants: [PN.greave('#a8703a', '#e8b878')], head: [(k) => headBand(k, '#a8703a', null, 0.05)], shoe: boot('#3a2a1a', '#a8703a', '#e8b878', '#a8703a') }),
+    rec('Fire Knight', '#7a1a10', '#2a1410', { body: [G.plate('#9a2a1a', '#ff8a3a', '#2a1410'), G.flames('#ff6a1a', '#ffd23a')], arm: [AR.paul('#9a2a1a', '#ff8a3a', '#ffd23a')], nh: true, head: [(k) => knightHelm(k, '#9a2a1a', '#ff8a3a', '#2a1410')], back: [BK.cape('#4a0e08', { len: 0.5, top: 1.05, bot: 1.45, trim: '#ff6a1a' })], shoe: boot('#2a1410', '#ff6a1a', '#ffd23a', '#9a2a1a'), aura: AU.embers('255,100,30', '#ffb066') }),
+    rec('Golden Gladiator', '#e0b040', '#5a3a14', { body: [G.plate('#e8bc48', '#fff0b8', '#7a5a14'), G.straps('#5a3a14', '#fff0b8')], arm: [AR.paul('#e8bc48', '#fff0b8', '#b23a2e')], head: [(k) => helmet(k, '#e8bc48', '#b23a2e', '#7a5a14'), (k) => plume(k, '#b23a2e', '#7a1a14')], back: [BK.shield('#e8bc48', '#7a5a14', (k, x, y, s) => star(k, x, y, 0.06 * s, '#b23a2e'))], shoe: boot('#5a3a14', '#e8bc48', '#fff0b8', '#e8bc48'), aura: AU.sparks('255,216,74', 0.14, 4) }),
+    rec('God of War', '#14080c', '#240c10', { back: [BK.cape('#a3121c', { len: 0.75, top: 1.1, bot: 1.62, trim: '#ffd23a', jag: true }), BK.blades('#e8ecf4', '#14080c', '#ffd23a')], body: [G.plate('#2a0e12', '#ffd23a', '#7a1a14'), emb('flame', '#ff6a1a', 1.8)], arm: [AR.paul('#ffd23a', '#fff0b8', '#a3121c')], head: [(k) => laurel(k, '#ffd23a', '#fff0b8'), (k) => plume(k, '#e0103a', '#ffd23a')], shoe: boot('#240c10', '#ffd23a', '#e0103a', '#ffd23a'), aura: AU.embers('255,90,30', '#ffd23a'), glove: '#14080c' }),
+  ];
+  SKIN_RECIPES.x_myst = [
+    rec('Purple Ghost', '#4a2a8a', '#2a1a5a', { alpha: 0.92, body: [emb('eye', '#e8d6ff', 1.3)], nh: true, head: [H.cowl('#4a2a8a', '#c79bff')], shoe: glowShoe('#2a1a5a', '#c79bff', '199,155,255'), aura: AU.glow('160,100,255', 0.16) }),
+    rec('Dark Wizard', '#14102a', '#0e0a1e', { body: [G.robe('#241a50', '#a45cff'), G.stars(null, '#c79bff')], head: [H.wizard('#241a50', '#a45cff', '#ffd84a')], arm: [AR.band('#a45cff', 2)], shoe: boot('#0e0a1e', '#a45cff', '#c79bff', '#241a50'), aura: AU.sparks('164,92,255', 0.12, 4) }),
+    rec('Phantom Lord', '#1a1030', '#120a24', { alpha: 0.94, back: [BK.cape('#2a1a50', { len: 0.7, top: 1.08, bot: 1.6, trim: '#7a5cff', jag: true })], body: [emb('moon', '#c79bff', 1.4), G.rings('#7a5cff')], nh: true, head: [(k) => hood(k, '#2a1a50', '#08040e', '#7a5cff'), (k) => maskTies(k, '#14102a', '#c79bff')], shoe: boot('#120a24', '#7a5cff', '#c79bff', '#2a1a50'), aura: AU.ring('122,92,255', 0.28) }),
+    rec('Mystic Legend', '#0c0818', '#0c0818', { back: [BK.cape('#4a2a8a', { len: 0.75, top: 1.1, bot: 1.62, trim: '#ffd84a' })], body: [G.robe('#1c1040', '#ffd84a'), G.stars(null, '#ffd84a'), emb('eye', '#ffd84a', 1.5)], head: [H.wizard('#3a2480', '#ffd84a', '#ffffff'), H.halo2('#c79bff', '199,155,255')], arm: [AR.paul('#ffd84a', '#fff0b8')], shoe: boot('#0c0818', '#ffd84a', '#c79bff', '#3a2480'), aura: AU.sparks('199,155,255', 0.24, 8) }),
+  ];
+  SKIN_RECIPES.x_ronin = [
+    rec('Red Samurai', '#b3121c', '#2a1a1a', { body: [G.plate('#b3121c', '#e8e0d0', '#2a1a1a'), G.robe('#b3121c', '#e8e0d0')], back: [BK.blade2('#c9ced8', '#2a1a1a', '#ffd23a')], arm: [AR.paul('#b3121c', '#e8e0d0')], shoe: boot('#2a1a1a', '#0a0606', '#e8e0d0', '#b3121c') }),
+    rec('Shadow Ronin', '#17131a', '#0f0c12', { body: [G.robe('#2a2430', '#6a6070'), G.straps('#3a3340', '#b3121c')], back: [BK.blade2('#9aa3b5', '#14101a', '#b3121c')], head: [H.sunHat('#2a2430', '#b3121c')], late: [(k) => scarf(k, '#b3121c', '#14101a', 0.2)], shoe: sneaker('#0f0c12', '#2a2430', '#b3121c', '#b3121c'), glove: '#17131a' }),
+    rec('Dragon Samurai', '#1a3a4a', '#0e2230', { body: [G.scale('#1a3a4a', '#4de1c0'), G.plate('#244a5e', '#4de1c0', '#0e2230')], back: [BK.tailF('#1a3a4a', '#4de1c0'), BK.blade2('#e8ecf4', '#0e2230', '#4de1c0')], head: [H.kabuto('#244a5e', '#4de1c0', '#4de1c0')], nh: true, arm: [AR.paul('#244a5e', '#4de1c0')], shoe: boot('#0e2230', '#4de1c0', '#ffffff', '#244a5e'), aura: AU.sparks('77,225,192', 0.14, 4) }),
+    rec('Eternal Ronin', '#0a0810', '#0a0810', { back: [BK.cape('#c9ced8', { len: 0.6, top: 1.08, bot: 1.58, trim: '#b3121c' }), BK.blades('#e8ecf4', '#14101a', '#b3121c')], body: [G.robe('#14101a', '#e8e0d0'), emb('moon', '#e8e0d0', 1.6)], head: [H.kabuto('#2a2430', '#c9ced8', '#b3121c')], nh: true, arm: [AR.paul('#2a2430', '#c9ced8', '#b3121c')], shoe: boot('#0a0810', '#c9ced8', '#b3121c', '#2a2430'), aura: AU.ring('200,205,216', 0.26), glove: '#0a0810' }),
+  ];
+  SKIN_RECIPES.x_solara = [
+    rec('Sun Dancer', '#ffb02a', '#d6532a', { body: [G.sunburst('#ffd23a', '#ff7a1a'), G.coat('#ffb02a', '#fff0b8', 0.4, 1.3)], head: [(k) => headBand(k, '#ffd23a', null, 0.06)], arm: [AR.bangles(['#ffd23a', '#ff7a1a', '#ffd23a'])], shoe: boot('#d6532a', '#ffd23a', '#fff0b8', '#ffd23a'), aura: AU.sparks('255,190,60', 0.12, 4) }),
+    rec('Flame Princess', '#d6232b', '#7a1018', { body: [G.flames('#ffd23a', '#fff0b8'), G.coat('#e0323a', '#ffb02a', 0.45, 1.3)], head: [H.fireHair('#ff7a1a', '#ffd23a'), (k) => tiara(k, '#ffd23a', '#e0103a')], shoe: boot('#7a1018', '#ffd23a', '#ff7a1a', '#ffd23a'), aura: AU.embers('255,110,40', '#ffd23a') }),
+    rec('Golden Phoenix', '#f2c14e', '#a3321a', { back: [BK.wings('#ffb02a', '#ff6a1a', '#ffd23a', 5)], body: [G.plate('#e8b43a', '#fff0b8', '#a3321a'), emb('flame', '#a3321a', 1.4)], head: [H.feathers(['#ff6a1a', '#ffd23a', '#e0103a'])], shoe: boot('#a3321a', '#ffd23a', '#fff0b8', '#ffd23a'), aura: AU.embers('255,160,40', '#fff0b8') }),
+    rec('Solar Empress', '#7a1018', '#3a0a10', { back: [BK.cape('#ffb02a', { len: 0.75, top: 1.1, bot: 1.62, trim: '#fff0b8', jag: true }), BK.wings('#ffd23a', '#ff6a1a', '#fff0b8', 6)], body: [G.coat('#9a1a20', '#ffd23a', 0.55, 1.4), emb('sunburst', '#ffd23a', 1.4)], head: [(k) => crown(k, '#ffd23a', '#ff6a1a', 0.2, 0.13), H.halo2('#ffd23a', '255,200,60')], arm: [AR.paul('#ffd23a', '#fff0b8')], shoe: boot('#3a0a10', '#ffd23a', '#ff6a1a', '#ffd23a'), aura: AU.sparks('255,200,60', 0.26, 9) }),
+  ];
+  SKIN_RECIPES.x_shadow = [
+    rec('Night Ninja', '#14141c', '#0f0f16', { body: [G.straps('#2a2a38', '#4de1ff'), G.belt('#4de1ff', '#ffffff')], nh: true, head: [(k) => hood(k, '#14141c', '#050508', '#2a2a38'), (k) => maskTies(k, '#2a2a38', '#4de1ff')], back: [BK.blade2('#c9ced8', '#14141c', '#4de1ff')], shoe: sneaker('#0f0f16', '#2a2a38', '#4de1ff', '#4de1ff'), glove: '#14141c' }),
+    rec('Black Phantom', '#08080c', '#08080c', { alpha: 0.88, body: [emb('eye', '#7a5cff', 1.3)], nh: true, head: [H.cowl('#08080c', '#7a5cff')], shoe: glowShoe('#08080c', '#7a5cff', '122,92,255'), aura: AU.glow('122,92,255', 0.18), glove: '#08080c' }),
+    rec('Dark Assassin', '#1a0a14', '#14080e', { body: [G.plate('#2a1220', '#c22a5a', '#14080e'), G.straps('#3a1a2e', '#c22a5a')], back: [BK.blades('#c9ced8', '#14080e', '#c22a5a')], nh: true, head: [(k) => hood(k, '#2a1220', '#0a0408', '#c22a5a'), (k) => maskTies(k, '#14080e', '#c22a5a')], arm: [AR.paul('#2a1220', '#c22a5a')], shoe: boot('#14080e', '#c22a5a', '#c22a5a', '#2a1220'), glove: '#14080e' }),
+    rec('Shadow Master', '#050508', '#050508', { back: [BK.cape('#14141c', { len: 0.8, top: 1.1, bot: 1.65, trim: '#7a5cff', jag: true }), BK.blades('#e8ecf4', '#050508', '#7a5cff')], body: [emb('ring', '#7a5cff', 1.8), emb('eye', '#c9b8ff', 0.8)], nh: true, head: [(k) => hood(k, '#14141c', '#000000', '#7a5cff'), (k) => crown(k, '#2a2a38', '#7a5cff', 0.13, 0.1)], shoe: boot('#050508', '#7a5cff', '#c9b8ff', '#14141c'), aura: AU.ring('122,92,255', 0.32), glove: '#050508' }),
+  ];
+  SKIN_RECIPES.x_athena = [
+    rec('Silver Warrior', '#aab3c4', '#4a5268', { body: [G.plate('#c9d0dc', '#ffffff', '#4a5268'), G.mail('rgba(255,255,255,0.14)')], arm: [AR.paul('#c9d0dc', '#ffffff')], pants: [PN.greave('#aab3c4', '#ffffff')], head: [(k) => helmet(k, '#c9d0dc', '#4a5268', '#8a93a6')], shoe: boot('#4a5268', '#c9d0dc', '#ffffff', '#aab3c4') }),
+    rec('Golden Guardian', '#e0b040', '#5a3a14', { body: [G.plate('#e8bc48', '#fff0b8', '#7a5a14'), emb('sunburst', '#7a5a14', 1)], back: [BK.shield('#e8bc48', '#7a5a14', (k, x, y, s) => star(k, x, y, 0.06 * s, '#4a2a8a'))], arm: [AR.paul('#e8bc48', '#fff0b8')], head: [(k) => laurel(k, '#e8bc48', '#fff0b8')], shoe: boot('#5a3a14', '#e8bc48', '#fff0b8', '#e8bc48'), aura: AU.sparks('255,216,74', 0.14, 4) }),
+    rec('Divine Knight', '#f2f6fb', '#8a93a6', { back: [BK.wings('#ffffff', '#e8dfc0', '#c9a04a', 4)], body: [G.plate('#f2f6fb', '#ffffff', '#c9a04a'), emb('wing', '#c9a04a', 1.3)], arm: [AR.paul('#ffffff', '#c9a04a', '#e8dfc0')], nh: true, head: [(k) => knightHelm(k, '#ffffff', '#c9a04a', '#8a93a6'), H.halo2('#ffd84a', '255,216,74')], shoe: boot('#8a93a6', '#ffffff', '#c9a04a', '#ffffff'), aura: AU.sparks('255,235,160', 0.18, 5) }),
+    rec('Athena Supreme', '#2a1a5a', '#1a1040', { back: [BK.cape('#ffffff', { len: 0.7, top: 1.1, bot: 1.62, trim: '#ffd84a' }), BK.wings('#ffffff', '#cfe0ff', '#ffd84a', 6)], body: [G.plate('#3a2a7a', '#ffd84a', '#1a1040'), emb('crown', '#ffd84a', 1.4)], arm: [AR.paul('#ffd84a', '#fff0b8', '#ffffff')], head: [(k) => crown(k, '#ffd84a', '#4de1ff', 0.18, 0.12), (k) => laurel(k, '#ffd84a', '#fff0b8')], shoe: boot('#1a1040', '#ffd84a', '#ffffff', '#ffd84a'), aura: AU.sparks('255,216,74', 0.26, 9) }),
+  ];
+  SKIN_RECIPES.x_cosmo = [
+    rec('Star Explorer', '#2a3a8a', '#1c2866', { body: [G.stars('#3a4aa8', '#ffe98a'), G.jacket('#3a4aa8', '#ffd84a')], head: [(k) => bubble(k, '#e8ecf4', '#ffd84a')], back: [BK.pack(0.3, 0.38, '#e8ecf4', '#ffd84a', '#c9ced8', true)], shoe: boot('#1c2866', '#ffd84a', '#e8ecf4', '#3a4aa8'), glove: '#e8ecf4' }),
+    rec('Galaxy Knight', '#3a2a7a', '#241a54', { body: [G.plate('#4a3a98', '#c9b8ff', '#241a54'), G.stars(null, '#ffe98a')], back: [BK.shield('#4a3a98', '#c9b8ff', (k, x, y, s) => star(k, x, y, 0.06 * s, '#ffe98a')), BK.blade2('#b48cff', '#241a54', '#ffe98a')], arm: [AR.paul('#4a3a98', '#c9b8ff')], nh: true, head: [(k) => knightHelm(k, '#4a3a98', '#c9b8ff', '#241a54')], shoe: glowShoe('#241a54', '#b48cff', '180,140,255'), aura: AU.sparks('180,140,255', 0.14, 5) }),
+    rec('Cosmic Warrior', '#14123a', '#0e0c2a', { body: [G.circuit('#1c1a52', '255,106,200'), G.stars(null, '#4de1ff')], back: [BK.jet('#2a2670', '#5a50b0', '255,106,200', '255,220,240'), BK.blades('#c9d0f0', '#14123a', '#ff6ac8')], head: [(k) => visor(k, '#2a2670', '255,106,200')], arm: [AR.paul('#2a2670', '#ff6ac8')], shoe: glowShoe('#0e0c2a', '#ff6ac8', '255,106,200'), aura: AU.ring('255,106,200', 0.28) }),
+    rec('Universe Legend', '#080620', '#0a0828', { back: [BK.cape('#2a2090', { len: 0.8, top: 1.1, bot: 1.66, trim: '#ffe98a' }), BK.wingsS('#b48cff', '#4de1ff')], body: [G.stars(null, '#ffe98a'), emb('ring', '#b48cff', 1.9), emb('star', '#ffe98a', 0.9)], head: [(k) => crown(k, '#b48cff', '#ffe98a', 0.18, 0.12), H.halo2('#ffe98a', '255,233,138')], arm: [AR.paul('#b48cff', '#ffffff')], shoe: boot('#0a0828', '#b48cff', '#ffe98a', '#2a2090'), aura: AU.sparks('180,140,255', 0.28, 10) }),
+  ];
+  SKIN_RECIPES.x_imperia = [
+    rec('Royal Guard', '#2a3a6a', '#1c2648', { body: [G.jacket('#3a4a8a', '#ffd84a'), G.blocks('#3a4a8a', '#ffd84a'), emb('crown', '#ffd84a', 1)], arm: [AR.paul('#ffd84a', '#fff0b8')], head: [(k) => capFront(k, '#3a4a8a', '#ffd84a'), (k) => plume(k, '#e0103a', '#ffd84a')], shoe: boot('#1c2648', '#ffd84a', '#fff0b8', '#3a4a8a'), glove: '#ffffff' }),
+    rec('Golden Empress', '#e0b040', '#5a1a3a', { back: [BK.cape('#8a1a3a', { len: 0.5, top: 1.05, bot: 1.5, trim: '#fff0b8' })], body: [G.coat('#e8bc48', '#fff0b8', 0.5, 1.32), emb('diamond', '#8a1a3a', 1.3)], arm: [AR.paul('#fff0b8', '#ffffff')], head: [(k) => tiara(k, '#ffd84a', '#e0103a')], shoe: boot('#5a1a3a', '#ffd84a', '#fff0b8', '#ffd84a'), aura: AU.sparks('255,216,74', 0.16, 5) }),
+    rec('Dark Monarch', '#14101a', '#0e0a12', { back: [BK.cape('#2a1a3a', { len: 0.7, top: 1.1, bot: 1.62, trim: '#a45cff', jag: true })], body: [G.plate('#241a2e', '#a45cff', '#0e0a12'), emb('crown', '#a45cff', 1.4)], arm: [AR.paul('#241a2e', '#a45cff', '#c79bff')], head: [(k) => crown(k, '#3a2a50', '#a45cff', 0.18, 0.12)], late: [(k) => furCollar(k, '#3a2a50', '#241a2e', 9, 0.05)], shoe: boot('#0e0a12', '#a45cff', '#c79bff', '#241a2e'), aura: AU.glow('164,92,255', 0.18), glove: '#0e0a12' }),
+    rec('Eternal Empress', '#ffffff', '#c9a04a', { back: [BK.cape('#ffffff', { len: 0.85, top: 1.1, bot: 1.7, trim: '#ffd84a' }), BK.wings('#ffffff', '#fff0b8', '#ffd84a', 6)], body: [G.coat('#fff8e0', '#ffd84a', 0.55, 1.45), emb('sunburst', '#ffd84a', 1.5)], head: [(k) => crown(k, '#ffd84a', '#e0103a', 0.22, 0.14), H.halo2('#ffd84a', '255,216,74')], late: [(k) => furCollar(k, '#ffffff', '#e4e0ea', 9, 0.05)], arm: [AR.paul('#ffd84a', '#ffffff', '#ffffff')], shoe: boot('#c9a04a', '#ffd84a', '#ffffff', '#fff8e0'), aura: AU.sparks('255,216,74', 0.3, 10) }),
+  ];
+
+  /* ---------- сборка всех образов: STYLE_LOOKS[id][ключ] ---------- */
+  const keyOf = (name) => name.toLowerCase().replace(/ /g, '_');
+  for (const id of Object.keys(SKIN_RECIPES)) {
+    STYLE_LOOKS[id] = {};
+    SKIN_RECIPES[id].forEach((r) => { STYLE_LOOKS[id][keyOf(r.n)] = mkLook(id, r); });
+  }
+/*@@SKINS_END@@*/
 })();
 
 function paintHero(g, x, fy, u, o, pose) {
