@@ -5322,7 +5322,7 @@ function paintHero(g, x, fy, u, o, pose) {
   if (Lk.alpha) g.restore();
 }
 
-/* ================= 3D-герои (пока Дэнвер и Кира: все их образы) =================
+/* ================= 3D-герои (пока Дэнвер, Кира, Марк и Голд: все их образы) =================
    Свой маленький 3D на встроенном WebGL, без библиотек: модель рисуется на отдельный холст и картинкой кладётся туда же, где раньше
    был плоский спрайт, поэтому порядок объектов, спотыкание, приземление и прозрачность фантома работают как прежде.
    Только внешний вид: физика и хитбоксы не меняются. Нет WebGL, не собрался шейдер или потерян контекст — рисуется плоский герой. */
@@ -5513,6 +5513,10 @@ const HERO3D = (() => {
       rings: [[0.365, 0.001, 0.001], [0.372, 0.13, 0.085], [0.39, 0.182, 0.117], [0.43, 0.19, 0.123], [0.52, 0.177, 0.113], [0.62, 0.19, 0.123], [0.72, 0.213, 0.133], [0.80, 0.216, 0.127], [0.85, 0.183, 0.108], [0.885, 0.11, 0.078], [0.898, 0.001, 0.001]] },
     kira: { bot: 0.46, texY: 0.44, texH: 0.46, hipX: 0.092, shoulder: 0.19, limb: 0.87, footS: 0.92, hips: [0.15, 0.098, 0.097], hair: '#2b1a2e', hairHi: '#5b3a66', female: true,
       rings: [[0.435, 0.001, 0.001], [0.442, 0.12, 0.082], [0.462, 0.155, 0.103], [0.50, 0.152, 0.10], [0.56, 0.138, 0.09], [0.64, 0.156, 0.107], [0.72, 0.176, 0.12], [0.80, 0.182, 0.11], [0.85, 0.155, 0.095], [0.885, 0.095, 0.07], [0.898, 0.001, 0.001]] },
+    mark: { bot: 0.36, texY: 0.34, texH: 0.56, hipX: 0.11, shoulder: 0.246, limb: 1.12, footS: 1.07, hips: [0.178, 0.09, 0.112], hair: '#3a2416', hairHi: '#6a4228', female: false, nose: '#8f5630', capeZ: 0.15,
+      rings: [[0.345, 0.001, 0.001], [0.352, 0.138, 0.092], [0.37, 0.194, 0.127], [0.41, 0.204, 0.133], [0.52, 0.195, 0.126], [0.62, 0.207, 0.135], [0.72, 0.229, 0.144], [0.80, 0.233, 0.138], [0.85, 0.198, 0.117], [0.885, 0.12, 0.084], [0.898, 0.001, 0.001]] },
+    gold2: { bot: 0.38, texY: 0.36, texH: 0.54, hipX: 0.1, shoulder: 0.226, limb: 1, footS: 1, hips: [0.163, 0.085, 0.104], hair: '#0f0f14', hairHi: '#33333d', female: false, nose: '#dfa366', capeZ: 0.135,
+      rings: [[0.365, 0.001, 0.001], [0.372, 0.13, 0.085], [0.39, 0.182, 0.117], [0.43, 0.19, 0.123], [0.52, 0.177, 0.113], [0.62, 0.19, 0.123], [0.72, 0.213, 0.133], [0.80, 0.216, 0.127], [0.85, 0.183, 0.108], [0.885, 0.11, 0.078], [0.898, 0.001, 0.001]] },
   };
   // спина и грудь образов (штанины рисуют те же функции, что и у плоского героя)
   const TORSO = {
@@ -5571,12 +5575,84 @@ const HERO3D = (() => {
         PARTS.diamond(k, 0, k.ty(0.6), 0.055, 0.085, '#27e8ff'); PARTS.diamond(k, 0, k.ty(0.6), 0.026, 0.04, '#ffffff');
       },
     },
+    mark: {
+      original(k, front) {
+        k.TR(-1, 0.8, 1, 1, 0.04, '#43a04f'); k.TR(-1, 0, 1, 0.08, 0.03, '#1f5c2a');
+        if (!front) { k.ln([0, 0.8, 0, 0.42], 'rgba(0,0,0,0.3)', 0.008); return; }
+        k.ln([0, 0.88, 0, 0.37], '#d9c7a0', 0.012);
+        for (const d of [-1, 1]) { k.R(d * 0.11 - 0.055, 0.56, 0.11, 0.09, 0.015, '#2a6b35'); k.R(d * 0.11 - 0.055, 0.56, 0.11, 0.022, 0.008, '#1f5c2a'); }
+      },
+      street_athlete(k, front) {
+        PARTS.yoke(k, '#20222c', 0.9); PARTS.hem(k, '#20222c', 0.08); k.TR(-1, 0.83, 1, 0.87, 0, '#ffffff');
+        PARTS.number(k, 23, k.tx(0), k.ty(front ? 0.5 : 0.55), front ? 1.1 : 1.45, '#ffffff');
+        if (!front) { k.R(-0.11, k.ty(0.33), 0.22, 0.02, 0.008, '#ffffff'); return; }
+        k.P([-0.065, 0.9, 0.065, 0.9, 0, 0.815], k.o.skin); k.ln([-0.065, 0.882, 0, 0.812, 0.065, 0.882], '#ffffff', 0.014);
+      },
+      urban_biker(k, front) {
+        PARTS.yoke(k, '#5c361c', 0.78); PARTS.hem(k, '#3a2314', 0.13); k.TR(-1, 0.74, 1, 0.78, 0, '#c8a15a');
+        if (front) {
+          k.ln([0.055, 0.87, -0.075, 0.42], '#c8ccd6', 0.013);
+          for (const d of [-1, 1]) { k.P([d * 0.02, 0.885, d * 0.14, 0.885, d * 0.07, 0.74], '#3a2314'); k.C(d * 0.14, k.ty(0.065), 0.014, '#c8a15a'); }
+          return;
+        }
+        const x = 0, y = k.ty(0.46), r = 0.085;
+        k.C(x, y, r, '#20160f'); k.C(x, y, r * 0.72, '#e8d3a0'); k.C(x, y, r * 0.52, '#20160f');
+        for (let i = 0; i < 6; i++) { const a = i * PI / 3 + 0.3; k.ln([x, y, x + Math.cos(a) * r * 0.66, y + Math.sin(a) * r * 0.66], '#e8d3a0', 0.009); }
+        k.C(x, y, r * 0.18, '#e8d3a0');
+        for (const d of [-1, 1]) { k.P([x + d * 0.09, y + 0.06, x + d * 0.22, y + 0.09, x + d * 0.11, y + 0.02], '#e8d3a0'); k.P([x + d * 0.1, y, x + d * 0.2, y - 0.01, x + d * 0.1, y - 0.045], '#e8d3a0'); }
+        k.R(-0.13, k.ty(0.115), 0.26, 0.028, 0.008, '#c8a15a');
+      },
+      tactical_mark(k, front) {
+        k.TR(-0.82, 0.08, 0.82, 0.94, 0.03, '#2f3820');
+        for (const d of [-1, 1]) k.TR(d * 0.55 - 0.13, 0.86, d * 0.55 + 0.13, 1.03, 0.01, '#1e2016');
+        for (const b of [0.76, 0.64, 0.52]) { k.TR(-0.75, b, 0.75, b + 0.055, 0, '#414c2b'); for (const a of [-0.45, -0.15, 0.15, 0.45]) k.TR(a - 0.012, b, a + 0.012, b + 0.055, 0, '#2f3820'); }
+        if (front) { k.TR(-0.34, 0.66, 0.34, 0.77, 0.012, '#8a7a4a'); k.TR(-0.28, 0.7, 0.28, 0.73, 0, '#1e2016'); k.ln([0, 0.64, 0, 0.42], '#1e2016', 0.012); }
+      },
+      iron_champion(k, front) {
+        k.TR(-0.92, 0.72, 0.92, 1, 0.05, '#aab4c5'); k.TR(-0.92, 0.72, 0.92, 0.755, 0, '#e3e8f0');
+        for (const a of [-0.75, -0.25, 0.25, 0.75]) k.C(k.tx(a), k.ty(0.89), 0.014, '#5c6473');
+        PARTS.hem(k, '#f2c14e', 0.19);
+        if (front) { for (const b of [0.62, 0.48, 0.34]) k.ln([k.tx(-0.7), k.ty(b), 0, k.ty(b - 0.07), k.tx(0.7), k.ty(b)], '#5c6473', 0.012); }
+      },
+    },
+    gold2: {
+      original(k, front) {
+        k.P([k.tx(-1), k.ty(1), k.tx(-0.25), k.ty(1), k.tx(0.55), k.ty(0), k.tx(-0.2), k.ty(0)], 'rgba(255,248,190,0.35)');
+        k.TR(-1, 0.86, 1, 1, 0.03, '#b8860b'); k.TR(-1, 0, 1, 0.1, 0.03, '#b8860b');
+        if (front) { k.ln([0, 0.88, 0, 0.44], '#14141a', 0.012); for (const d of [-1, 1]) k.ln([d * 0.14, 0.62, d * 0.09, 0.52], '#14141a', 0.014); }
+      },
+      gold_street(k, front) {
+        const gold = '#e8b923';
+        for (const d of [-1, 1]) k.ln([k.tx(d * 0.9), k.ty(0.95), k.tx(d * 0.62), k.ty(0.5), k.tx(d * 0.9), k.ty(0.08)], gold, 0.03);
+        PARTS.hem(k, gold, 0.09);
+        if (front) { PARTS.zip(k, gold, 0.012); k.TR(-0.5, 0.2, 0.5, 0.36, 0.03, '#e2e2e8'); return; }
+        k.TR(-0.6, 0.6, 0.6, 0.78, 0.02, '#14141a');
+        for (let i = -2; i <= 2; i++) PARTS.diamond(k, i * 0.045, k.ty(0.69), 0.017, 0.032, '#ffd34d');
+      },
+      royal_gold(k, front) {
+        k.TR(-1, 0, 1, 0.09, 0.03, '#e8b923');
+        if (!front) return;
+        for (const d of [-1, 1]) k.ln([d * 0.11, 0.88, d * 0.025, 0.74, d * 0.025, 0.44], '#e8b923', 0.014);
+        PARTS.diamond(k, 0, k.ty(0.62), 0.034, 0.055, '#ff5a6a');
+        for (const b of [0.36, 0.22]) for (const d of [-1, 1]) k.C(d * 0.06, k.ty(b), 0.015, '#ffd34d');
+      },
+      golden_knight(k, front) {
+        for (let row = 0; row < 3; row++) k.TR(-1, 0.02 + row * 0.07, 1, 0.075 + row * 0.07, 0.015, row % 2 ? '#c8960f' : '#f0c030');
+        for (const a of [-0.8, 0.8]) for (const b of [0.9, 0.66]) k.C(k.tx(a), k.ty(b), 0.018, '#fff1a8');
+        if (front) { k.ln([k.tx(-0.85), k.ty(0.8), 0, k.ty(0.72), k.tx(0.85), k.ty(0.8)], '#8f6b0d', 0.016); PARTS.crownIcon(k, 0, k.ty(0.5), 0.11, 0.065, '#fff1a8'); }
+      },
+      king_midas(k) {
+        PARTS.sash(k, '#fff6c8', 0.09); PARTS.sash(k, '#c8900a', 0.022); PARTS.belt(k, '#8b1d2c', '#fff1a8');
+        for (const [a, b] of [[-0.6, 0.55], [0.55, 0.75], [0.75, 0.3]]) PARTS.diamond(k, k.tx(a), k.ty(b), 0.012, 0.03, '#ffffff');
+      },
+    },
   };
   // цвета образа: Original — как был, у скинов — из STYLE_LOOKS
   function dress(id, key) {
     const hero = SKINS.find((s) => s.id === id), base = LOOKS[id];
     const Lk = key === 'original' ? base : STYLE_LOOKS[id][key];
-    return { id, key, skin: hero.skin, top: Lk.top || hero.torso, legs: Lk.legs || hero.pants, cuff: Lk.cuff || base.cuff, glove: Lk.glove || hero.skin, shoe: Lk.shoe, slv: Lk.slv || base.slv, look: Lk };
+    const look = Object.assign({}, Lk, { tw: Lk.tw || 0.44, lw: Lk.lw || 0.13 });
+    return { id, key, skin: hero.skin, top: Lk.top || hero.torso, legs: Lk.legs || hero.pants, cuff: Lk.cuff === null ? '#ffffff' : Lk.cuff || base.cuff, glove: Lk.glove || hero.skin, shoe: Lk.shoe, slv: Lk.slv || base.slv, look };
   }
 
   function textures(D) {
@@ -5600,7 +5676,7 @@ const HERO3D = (() => {
     const legs = [-1, 1].map((s) => {
       const x0 = s < 0 ? -(gap + look.lw) : gap, [c, g] = sheet(128, 256);
       g.fillStyle = D.legs; g.fillRect(0, 0, 128, 256);
-      look.pants(painter(g, 0, 0, 128, 256, x0, 0, look.lw, 0.5, TB, look.lw, D), x0, s, 0);
+      if (look.pants) look.pants(painter(g, 0, 0, 128, 256, x0, 0, look.lw, 0.5, TB, look.lw, D), x0, s, 0);
       return texture(c);
     });
     // голова: левая половина — затылок, правая — лицо
@@ -5637,6 +5713,290 @@ const HERO3D = (() => {
   const rim = (r, edge, rad, n = 28) => tube(Array.from({ length: n + 1 }, (x, i) => shellPoint(r, edge, i / n * TAU, 1).slice(0, 3)), rad, 6);
   const slope = (back, mid, front) => (f) => (f > 0 ? lerp(mid, back, f) : lerp(mid, front, -f));
 
+  /* ---------- гардероб Марка и Голда: то, что надето поверх общей фигуры ---------- */
+  // пояс вокруг туловища, плоская накладка по контуру (щит, эмблема; знак bulge — куда выгнута) и контур звезды
+  const hoop3 = (rx, rz, y, rad) => tube(Array.from({ length: 29 }, (x, i) => { const a = i / 28 * TAU; return [rx * Math.sin(a), y, rz * Math.cos(a)]; }), rad, 6);
+  const plate = (pts, z, bulge) => {
+    const n = pts.length, cx = pts.reduce((a, p) => a + p[0], 0) / n, cy = pts.reduce((a, p) => a + p[1], 0) / n, face = Math.sign(bulge) || 1;
+    return grid(n, 3, (u, v) => { const p = pts[Math.round(u * n) % n]; return [lerp(cx, p[0], v), lerp(cy, p[1], v), z + bulge * (1 - v * v), 0, 0, face]; });
+  };
+  const starPts = (cx, cy, r, inner) => Array.from({ length: 10 }, (x, i) => { const a = i / 10 * TAU, d = i % 2 ? inner : r; return [cx + Math.sin(a) * d, cy + Math.cos(a) * d]; });
+  // кудри: шарики по голове там, где keep(x, y, z) разрешает (точка на единичной сфере, z > 0 — затылок)
+  const curlBalls = (B, list, count, out, size, keep) => {
+    const curl = ellipsoid(size, size, size, 0, TAU, 7, 5);
+    for (let i = 0; i < count; i++) {
+      const y = 1 - 2 * (i + 0.5) / count, r = Math.sqrt(1 - y * y), ph = i * 2.39996, x = r * Math.sin(ph), z = r * Math.cos(ph);
+      if (!keep(x, y, z)) continue;
+      const d = out + 0.007 * ((i * 5) % 3 - 1);
+      list.push(B.P(curl, i % 4 === 1 ? B.H.hairHi : B.H.hair, B.at(x * (HRX + d), y * (HRY + d), z * (HRZ + d)), 0.1));
+    }
+  };
+  // лавровый венок: листья с двух сторон головы
+  const laurelLeaves = (B, list, colorA, colorB, out) => {
+    const leaf = blob(0.016, 0.038, 0.009, 0.8, 0.8, 8, 6);
+    for (const d of [-1, 1]) for (let i = 0; i < 6; i++) {
+      const ph = d * lerp(2.45, 0.22, i / 5), y = lerp(0.02, 0.105, i / 5), w = Math.sqrt(1 - (y / HRY) ** 2);
+      list.push(B.P(leaf, i % 2 ? colorB : colorA, chain(B.at((HRX + out) * w * Math.sin(ph), y, (HRZ + out) * w * Math.cos(ph)), M4.RY(ph), M4.RZ(d * (1.0 + (i % 2) * 0.5))), 0.6));
+    }
+  };
+  const circlePts = (cx, cy, r, n) => Array.from({ length: n }, (x, i) => [cx + Math.sin(i / n * TAU) * r, cy + Math.cos(i / n * TAU) * r]);
+  const sparkPts = (cx, cy, r) => Array.from({ length: 8 }, (x, i) => { const a = i / 8 * TAU, d = i % 2 ? r * 0.28 : r; return [cx + Math.sin(a) * d, cy + Math.cos(a) * d]; });
+  // гребень по средней линии головы, от лба до затылка; out — насколько выше кожи он начинается (на шлеме больше)
+  const crest = (B, list, color, tip, out) => {
+    const spot = (th, ph) => [0, (HRY + out) * Math.cos(th), (HRZ + out) * Math.sin(th) * Math.cos(ph)];
+    for (const [th, ph, len] of [[0.85, PI, 0.085], [0.45, PI, 0.125], [0.05, 0, 0.15], [0.4, 0, 0.16], [0.75, 0, 0.15], [1.1, 0, 0.128], [1.45, 0, 0.102], [1.8, 0, 0.074]]) {
+      const p = spot(th, ph), n = norm([0, p[1] / ((HRY + out) * (HRY + out)), p[2] / ((HRZ + out) * (HRZ + out))]);
+      const up = th > 0.3 && ph === 0 ? 0.9 : 0, dir = norm([0, n[1] + up, n[2] * (up ? 0.7 : 1)]);   // сзади шипы смотрят вверх, а не в камеру
+      const along = (t) => [0, p[1] + dir[1] * len * t, p[2] + dir[2] * len * t + (up ? 0.12 : 0.35) * len * t * t];
+      list.push(B.P(tube([0, 0.25, 0.5, 0.72].map(along), (q) => 0.036 * (1 - q * 0.55), 6), color, null, 0.3), B.P(tube([0.68, 0.84, 1].map(along), (q) => 0.0175 * (1 - q) + 0.002, 6), tip, null, 0.4));
+    }
+    list.push(B.P(tube(Array.from({ length: 13 }, (x, i) => { const th = lerp(-0.95, 1.85, i / 12); return [0, (HRY + out + 0.004) * Math.cos(th), (HRZ + out + 0.004) * Math.sin(th)]; }), 0.028, 6), color, null, 0.2));
+  };
+  const shades = (B, list, color) => {                        // тёмные (или золотые) очки с дужками
+    const z = -(HRZ + 0.002);
+    for (const d of [-1, 1]) list.push(
+      B.P(blob(0.039, 0.025, 0.011, 0.6, 0.6, 12, 8), color, B.at(d * 0.052, 0, z + 0.004), 0.9),
+      B.P(tube([[d * 0.088, 0.006, -(HRZ - 0.012)], [d * 0.128, 0.012, -0.09], [d * (HRX + 0.009), 0.012, -0.03], [d * (HRX + 0.008), 0, 0.012]], 0.0085, 6), color, null, 0.5),
+      B.P(B.ball(0.01, 0.01, 0.007), '#ffd34d', B.at(d * 0.086, 0.013, -(HRZ - 0.009)), 0.8));
+    list.push(B.P(tube([[-0.016, 0.006, z - 0.004], [0.016, 0.006, z - 0.004]], 0.007, 6), color, null, 0.5));
+  };
+  const goldCrown = (B, list, y, r, h, gem, n) => {           // корона: обод, зубцы с шариками и камни
+    const hoop = (q, at, rad) => tube(Array.from({ length: 19 }, (x, i) => { const a = i / 18 * TAU; return [q * Math.sin(a), at, q * Math.cos(a)]; }), rad, 5);
+    const bead = ellipsoid(0.013, 0.013, 0.013, 0, TAU, 6, 5), stone = ellipsoid(0.02, 0.02, 0.011, 0, TAU, 8, 5);
+    const gold = '#ffcf33', band = grid(20, 1, (u, v) => { const a = u * TAU, q = r * (1 + 0.06 * v); return [q * Math.sin(a), y + v * h * 0.42, q * Math.cos(a), Math.sin(a), 0, Math.cos(a)]; });
+    list.push(B.P(band, gold, null, 0.7, false), B.P(hoop(r + 0.004, y + 0.004, 0.009), gold, null, 0.7), B.P(hoop(r * 1.05, y + h * 0.42, 0.007), gold, null, 0.7));
+    for (let i = 0; i < n; i++) {
+      const a = i / n * TAU + PI / n, x = Math.sin(a) * r * 1.06, z = Math.cos(a) * r * 1.06;
+      list.push(B.P(capsule(0.004, 0.022, h * 0.62, 7), gold, B.at(x, y + h, z), 0.7), B.P(bead, gold, B.at(x, y + h * 1.04, z), 0.7));
+    }
+    for (const a of [0, PI / 2, PI, -PI / 2]) list.push(B.P(stone, gem, chain(B.at(Math.sin(a) * (r + 0.009), y + h * 0.2, Math.cos(a) * (r + 0.009)), M4.RY(a)), 0.9));
+  };
+  const WARDROBE = {
+    gold2: {
+      leg(B) {
+        const { key, P, at, ball, flat } = B;
+        if (key === 'gold_street') return { knee: [P(torus(0.051, 0.012, 14, 6), '#e8b923', flat(at(0, -0.138, 0)), 0.5)] };
+        if (key === 'royal_gold') return { knee: [P(torus(0.059, 0.009, 14, 6), '#e8b923', flat(at(0, -0.03, 0)), 0.5)] };
+        if (key === 'golden_knight') return {
+          thigh: [P(capsule(0.081, 0.069, 0.085), '#e8b923', at(0, -0.035, 0), 0.7), P(torus(0.073, 0.007, 14, 6), '#8f6b0d', flat(at(0, -0.115, 0)), 0.5)],
+          knee: [P(capsule(0.064, 0.054, 0.12), '#f0c030', at(0, -0.035, 0), 0.7), P(ball(0.043, 0.043, 0.028), '#fff1a8', at(0, -0.012, -0.055), 0.7),
+            P(tube([[0, -0.05, 0.065], [0, -0.155, 0.055]], 0.009), '#fff1a8', null, 0.6), P(torus(0.063, 0.008, 14, 6), '#8f6b0d', flat(at(0, -0.042, 0)), 0.5)] };
+        return {};
+      },
+      foot(B, foot, highBoot) {
+        const { key, P, at, flat } = B;
+        if (key === 'gold_street') foot.push(P(blob(0.082, 0.01, 0.036, 0.5, 0.5, 14, 6), '#fff1a8', at(0, 0.006, -0.045), 0.4));
+        else if (key === 'royal_gold') foot.push(P(blob(0.034, 0.014, 0.026, 0.5, 0.5, 10, 6), '#ffd34d', at(0, 0.022, -0.07), 0.8));
+        else if (key === 'golden_knight') {
+          highBoot();
+          for (let i = 0; i < 3; i++) foot.push(P(torus(0.063, 0.007, 14, 6), '#8f6b0d', flat(at(0, i * 0.022, 0)), 0.5));
+          foot.push(P(blob(0.078, 0.034, 0.055, 0.7, 0.7, 14, 8), '#fff1a8', at(0, -0.033, -0.104), 0.7));
+        } else if (key === 'king_midas') {                    // туфли с загнутым носком
+          foot.push(P(tube([[0, -0.048, -0.13], [0, -0.04, -0.174], [0, -0.012, -0.19], [0, 0.014, -0.174]], (q) => 0.022 * (1 - q * 0.6), 6), '#fff1a8', null, 0.6),
+            P(torus(0.046, 0.008, 14, 6), '#fff1a8', flat(at(0, 0.01, 0)), 0.6));
+        }
+      },
+      gear(B, gear) {
+        const { key, P, at, ball, collar, furRing } = B;
+        const chainOf = (low, rad, color) => P(tube([[-0.082, 0.885, -0.072], [-0.062, (0.885 + low) / 2, -0.133], [0, low, -0.148], [0.062, (0.885 + low) / 2, -0.133], [0.082, 0.885, -0.072]], rad), color, null, 0.8);
+        if (key === 'original') {                             // ворот и значок на спине
+          gear.push(collar('#14141a', 0.072, 0.022), P(plate(circlePts(0, 0.66, 0.068, 20), 0.14, 0.006), '#14141a', null, 0.3),
+            P(plate([[0, 0.708], [0.052, 0.63], [-0.052, 0.63]], 0.149, 0.003), '#ffd34d', null, 0.6, false));
+        } else if (key === 'gold_street') {                   // цепи и поясная сумка
+          gear.push(collar('#f4f4f6', 0.075, 0.022), chainOf(0.775, 0.012, '#e8b923'), chainOf(0.705, 0.009, '#ffd34d'),
+            P(ball(0.03, 0.034, 0.014), '#ffd34d', at(0, 0.69, -0.15), 0.8), P(hoop3(0.196, 0.128, 0.492, 0.013), '#14141a'),
+            P(blob(0.128, 0.064, 0.05, 0.7, 0.7, 16, 10), '#14141a', at(0, 0.466, 0.153), 0.2),
+            P(tube([[-0.095, 0.488, 0.196], [0, 0.49, 0.206], [0.095, 0.488, 0.196]], 0.006), '#ffd34d', null, 0.6, false));
+        } else if (key === 'royal_gold') {                    // горностаевый воротник
+          gear.push(collar('#f7f4ee', 0.08, 0.028, 0));
+          furRing('#f7f4ee', '#f7f4ee', 0.123, 0.096, 0.043, 0.034);
+          for (let i = 0; i < 6; i++) { const a = -1.15 + i * 0.46; gear.push(P(ellipsoid(0.008, 0.017, 0.008, 0, TAU, 6, 5), '#1a1a20', at(Math.sin(a) * 0.14, 0.889, Math.cos(a) * 0.113 + 0.028), 0.1)); }
+        } else if (key === 'golden_knight') {                 // латный ворот и щит с короной
+          const outline = [[-0.15, 0.15], [0, 0.166], [0.15, 0.15], [0.14, -0.02], [0.082, -0.13], [0, -0.2], [-0.082, -0.13], [-0.14, -0.02]];
+          const sized = (q) => outline.map(([x, y]) => [x * q, y * q + 0.62]);
+          gear.push(collar('#d9a514', 0.084, 0.03, 0.7), P(hoop3(0.198, 0.128, 0.432, 0.02), '#8f6b0d', null, 0.5),
+            P(plate(sized(1.08), 0.146, 0.012), '#fff1a8', null, 0.7), P(plate(sized(0.88), 0.156, 0.022), '#8b1d2c', null, 0.3, false),
+            P(plate([[-0.072, 0.605], [-0.084, 0.682], [-0.038, 0.642], [0, 0.7], [0.038, 0.642], [0.084, 0.682], [0.072, 0.605]], 0.182, 0.004), '#ffd34d', null, 0.7, false),
+            P(blob(0.074, 0.011, 0.008, 0.4, 0.4, 10, 6), '#ffd34d', at(0, 0.578, 0.18), 0.7, false),
+            ...[-1, 1].map((d) => P(ball(0.018, 0.018, 0.012), '#fff1a8', at(d * 0.11, 0.875, -0.08), 0.7)));
+        } else if (key === 'king_midas') {                    // цепь с изумрудом, перевязь и красный пояс
+          gear.push(collar('#fff6c8', 0.082, 0.028, 0.6), chainOf(0.79, 0.013, '#fff1a8'),
+            P(plate([[0, 0.795], [0.033, 0.745], [0, 0.69], [-0.033, 0.745]], -0.158, -0.008), '#2fd08a', null, 0.9, false),
+            P(tube([[-0.15, 0.852, -0.092], [-0.096, 0.75, -0.14], [-0.02, 0.65, -0.142], [0.07, 0.55, -0.134], [0.16, 0.45, -0.1]], 0.02), '#fff6c8', null, 0.6),
+            P(hoop3(0.2, 0.132, 0.428, 0.022), '#8b1d2c'), P(blob(0.04, 0.03, 0.012, 0.5, 0.5, 10, 6), '#fff1a8', at(0, 0.428, -0.154), 0.8));
+        }
+      },
+      cape(B) {
+        const { key, P, at, ball, cloak } = B;
+        if (key !== 'royal_gold' && key !== 'king_midas') return null;
+        const royal = key === 'royal_gold';
+        const C = royal ? cloak(0.66, 0.17, 0.3, 0, '#2a4bbd', '#e8b923') : cloak(0.74, 0.2, 0.37, 0, '#f5b50a', '#fff1a8');
+        const over = (u, v, d) => { const p = C.at2(u, v); return [p[0], p[1], p[2] + d]; };
+        if (royal) {                                          // золотой вензель с рубином
+          const mid = over(0.5, 0.46, 0.022);
+          for (const d of [-1, 1]) C.parts.push(P(torus(0.042, 0.01, 12, 5), '#e8b923', at(mid[0] + d * 0.05, mid[1], mid[2]), 0.7), P(torus(0.026, 0.008, 10, 5), '#e8b923', at(mid[0] + d * 0.072, mid[1] - 0.085, mid[2] + 0.008), 0.7));
+          C.parts.push(P(plate([[mid[0], mid[1] + 0.055], [mid[0] + 0.03, mid[1]], [mid[0], mid[1] - 0.055], [mid[0] - 0.03, mid[1]]], mid[2] + 0.01, 0.01), '#ff5a6a', null, 0.9, false));
+        } else {                                              // перевязь, пояс и искры
+          const line = (from, to, d) => Array.from({ length: 15 }, (x, i) => over(lerp(from[0], to[0], i / 14), lerp(from[1], to[1], i / 14), d));
+          C.parts.push(P(tube(line([0.08, 0.05], [0.92, 0.74], 0.02), 0.026, 6), '#fff6c8', null, 0.6), P(tube(line([0.08, 0.05], [0.92, 0.74], 0.048), 0.007, 6), '#c8900a', null, 0.6, false),
+            P(tube(line([0, 0.64], [1, 0.64], 0.016), 0.022, 6), '#8b1d2c'));
+          const buckle = over(0.5, 0.64, 0.04);
+          C.parts.push(P(blob(0.04, 0.03, 0.012, 0.5, 0.5, 10, 6), '#fff1a8', at(buckle[0], buckle[1], buckle[2]), 0.8));
+          for (const [u, v, r] of [[0.2, 0.5, 0.04], [0.8, 0.22, 0.034], [0.34, 0.86, 0.03], [0.74, 0.84, 0.042]]) { const p = over(u, v, 0.022); C.parts.push(P(plate(sparkPts(p[0], p[1], r), p[2], 0.003), '#ffffff', null, 0.2, false)); }
+        }
+        return C.parts;
+      },
+      tail(B) {                                               // перо на шлеме рыцаря качается на бегу
+        if (B.key !== 'golden_knight') return null;
+        const path = [[0, 0.07, 0.03], [0.008, 0.095, 0.1], [0.018, 0.07, 0.165], [0.035, -0.02, 0.19], [0.052, -0.11, 0.18], [0.066, -0.18, 0.165]];
+        return [B.P(tube(path, (q) => 0.036 * Math.sin(PI * (0.12 + q * 0.83)), 8), '#c22b2b', null, 0.2),
+          B.P(tube(path.map((p) => [p[0] + 0.012, p[1] + 0.022, p[2] + 0.014]), (q) => 0.012 * Math.sin(PI * (0.05 + q * 0.9)), 6), '#ff6b4a', null, 0.2, false)];
+      },
+      head(B, headGear) {
+        const { key, P, at, ball, skin, level, phones } = B;
+        if (key === 'golden_knight') {                        // рыцарский шлем с открытым лицом и алым гребнем
+          const edge = slope(-0.112, -0.086, 0.082), back = (r, y) => Array.from({ length: 15 }, (x, i) => { const ph = lerp(-PI * 0.55, PI * 0.55, i / 14), q = Math.sqrt(1 - Math.pow(y / (HRY + r), 2)); return [(HRX + r) * q * Math.sin(ph), y, (HRZ + r) * q * Math.cos(ph)]; });
+          headGear.push(P(shell(0.04, edge, 30, 12), '#e8b923', null, 0.75, false), P(rim(0.043, edge, 0.013), '#fff1a8', null, 0.6),
+            P(tube(back(0.046, -0.004), 0.014, 6), '#6e520a', null, 0.4), P(rim(0.047, level(0.096), 0.008), '#6e520a', null, 0.4),
+            ...[-1, 0, 1].map((d) => P(ball(0.013, 0.013, 0.01), '#6e520a', at(d * 0.1, -0.078, Math.sqrt(1 - Math.pow(d * 0.1 / (HRX + 0.046), 2)) * (HRZ + 0.046) * 0.87), 0.4)));
+          crest(B, headGear, '#c22b2b', '#ff6b4a', 0.042);
+          return;
+        }
+        for (const d of [-1, 1]) headGear.push(P(ball(0.022, 0.036, 0.024), skin, at(d * (HRX - 0.002), -0.016, 0.008), 0.05));
+        headGear.push(P(shell(0.005, slope(-0.062, 0.002, 0.084)), '#55493f', null, 0.05, false));    // выбритые виски
+        crest(B, headGear, '#0f0f14', '#ffd34d', 0);
+        shades(B, headGear, { original: '#08080c', gold_street: '#e8b923', royal_gold: '#e8b923', king_midas: '#fff1a8' }[key]);
+        if (key === 'gold_street') phones('#e8b923', (loop, m) => P(loop, '#ffffff', m, 0.2));
+        if (key === 'royal_gold') goldCrown(B, headGear, 0.104, 0.113, 0.115, '#3a6bff', 8);
+        if (key === 'king_midas') { laurelLeaves(B, headGear, '#ffd34d', '#fff1a8', 0.022); goldCrown(B, headGear, 0.112, 0.102, 0.17, '#e0252d', 8); }
+      },
+      arms(B, upper, fore) {
+        const { key, P, at, ball, flat } = B;
+        if (key === 'original' || key === 'gold_street') {    // лампас по рукаву
+          const color = key === 'original' ? '#ffd34d' : '#e8b923';
+          for (const d of [-1, 1]) {
+            upper.push(P(tube([[d * 0.063, -0.008, 0], [d * 0.057, -0.085, 0], [d * 0.049, -0.16, 0]], 0.01, 6), color, null, 0.4));
+            fore.push(P(tube([[d * 0.049, -0.004, 0], [d * 0.043, -0.08, 0]], 0.009, 6), color, null, 0.4));
+          }
+        } else if (key === 'royal_gold') {
+          upper.push(P(ball(0.078, 0.036, 0.078), '#e8b923', at(0, 0.006, 0), 0.6), P(torus(0.073, 0.008, 14, 6), '#ffd34d', flat(at(0, -0.006, 0)), 0.6));
+        } else if (key === 'golden_knight') {
+          upper.push(P(ball(0.102, 0.063, 0.102), '#f0c030', at(0, -0.002, 0), 0.75), P(torus(0.097, 0.01, 14, 6), '#fff1a8', flat(at(0, -0.02, 0)), 0.7), P(ball(0.081, 0.045, 0.081), '#d9a514', at(0, -0.072, 0), 0.7));
+          fore.push(P(capsule(0.057, 0.051, 0.06), '#f0c030', at(0, -0.03, 0), 0.75));
+        } else {                                              // Мидас: золотые браслеты
+          upper.push(P(torus(0.066, 0.01, 14, 6), '#fff1a8', flat(at(0, -0.035, 0)), 0.7));
+          fore.push(P(torus(0.036, 0.012, 12, 8), '#fff1a8', flat(at(0, -0.128, 0)), 0.7), P(torus(0.046, 0.007, 12, 6), '#fff1a8', flat(at(0, -0.02, 0)), 0.7));
+        }
+      },
+    },
+    mark: {
+      leg(B, s) {                                             // карман и наколенники (thigh — на бедре, knee — на голени)
+        const { key, P, at, ball, flat } = B;
+        if (key === 'tactical_mark') return {
+          thigh: [P(blob(0.022, 0.066, 0.05, 0.45, 0.45, 12, 8), '#4a4a30', at(s * 0.078, -0.1, 0.004)), P(blob(0.025, 0.015, 0.054, 0.5, 0.5, 12, 6), '#2f3820', at(s * 0.08, -0.046, 0.004))],
+          knee: [P(blob(0.052, 0.048, 0.028, 0.6, 0.6, 12, 8), '#1e2016', at(0, -0.012, -0.057)), P(torus(0.063, 0.008, 14, 6), '#1e2016', flat(at(0, -0.02, 0)))],
+        };
+        if (key === 'urban_biker') return { knee: [P(blob(0.052, 0.048, 0.028, 0.6, 0.6, 12, 8), '#23283a', at(0, -0.012, -0.057), 0.3), P(torus(0.064, 0.008, 14, 6), '#c8a15a', flat(at(0, -0.05, 0)), 0.5)] };
+        if (key === 'iron_champion') return { knee: [
+          P(capsule(0.072, 0.06, 0.12), '#9aa4b5', at(0, -0.035, 0), 0.7), P(ball(0.046, 0.046, 0.03), '#c5cdda', at(0, -0.012, -0.062), 0.7),
+          P(torus(0.071, 0.009, 14, 6), '#f2c14e', flat(at(0, -0.042, 0)), 0.6), P(tube([[0, -0.05, 0.072], [0, -0.155, 0.062]], 0.009), '#e3e8f0', null, 0.6)] };
+        return {};
+      },
+      foot(B, foot, highBoot) {
+        const { key, P, at, flat } = B;
+        highBoot();
+        if (key === 'original') foot.push(P(torus(0.061, 0.012, 14, 6), '#4a3220', flat(at(0, 0.044, 0)), 0.1));
+        else if (key === 'street_athlete') foot.push(P(blob(0.084, 0.012, 0.03, 0.5, 0.5, 14, 6), '#20222c', at(0, 0.006, -0.045), 0.2), P(blob(0.072, 0.03, 0.032, 0.8, 0.8, 12, 8), '#ff6b1f', at(0, -0.036, -0.122), 0.2));
+        else if (key === 'urban_biker') foot.push(P(torus(0.064, 0.01, 14, 6), '#c8a15a', flat(at(0, 0.018, 0)), 0.6), P(torus(0.062, 0.009, 14, 6), '#0c0a08', flat(at(0, 0.048, 0))));
+        else if (key === 'tactical_mark') for (let i = 0; i < 3; i++) foot.push(P(torus(0.063, 0.006, 14, 6), '#16120c', flat(at(0, i * 0.022, 0))));
+        else foot.push(P(torus(0.064, 0.012, 14, 6), '#f2c14e', flat(at(0, 0.046, 0)), 0.6), P(blob(0.079, 0.035, 0.056, 0.7, 0.7, 14, 8), '#c5cdda', at(0, -0.032, -0.105), 0.7));
+      },
+      gear(B, gear) {
+        const { key, P, neon, at, ball, flat, collar } = B;
+        const strap = (s, color, r) => P(tube([[s * 0.09, 0.82, 0.135], [s * 0.106, 0.88, 0.078], [s * 0.122, 0.902, -0.015], [s * 0.136, 0.857, -0.11], [s * 0.142, 0.76, -0.149], [s * 0.147, 0.66, -0.143], [s * 0.163, 0.57, -0.115], [s * 0.19, 0.53, -0.02], [s * 0.15, 0.52, 0.11]], r), color);
+        if (key === 'original') {                             // капюшон и большой походный рюкзак
+          gear.push(collar('#2a6b35', 0.082, 0.026),
+            P(blob(0.155, 0.07, 0.066, 0.8, 0.8, 18, 10), '#2a6b35', at(0, 0.85, 0.122)), P(ball(0.108, 0.038, 0.045), '#1f5c2a', at(0, 0.89, 0.13)),
+            P(blob(0.17, 0.198, 0.084, 0.55, 0.55, 20, 12), '#c8a05a', at(0, 0.62, 0.2), 0.1), P(blob(0.176, 0.062, 0.093, 0.6, 0.55, 20, 8), '#8d6e35', at(0, 0.768, 0.2), 0.12),
+            P(blob(0.118, 0.078, 0.032, 0.5, 0.55, 14, 8), '#a8863f', at(0, 0.546, 0.281), 0.1),
+            ...[-1, 1].map((d) => P(blob(0.03, 0.095, 0.058, 0.6, 0.6, 10, 8), '#8d6e35', at(d * 0.183, 0.57, 0.196))),
+            P(tube([[-0.166, 0.66, 0.262], [0, 0.664, 0.29], [0.166, 0.66, 0.262]], 0.008), '#6e5429', null, 0.1, false),
+            P(tube([[-0.075, 0.572, 0.314], [0, 0.576, 0.318], [0.075, 0.572, 0.314]], 0.006), '#5f4824', null, 0.3, false),
+            strap(-1, '#8d6e35', 0.019), strap(1, '#8d6e35', 0.019));
+        } else if (key === 'street_athlete') {
+          gear.push(collar('#20222c', 0.08, 0.018), P(torus(0.084, 0.007, 16, 6), '#ffffff', flat(at(0, 0.899, 0))));
+        } else if (key === 'urban_biker') {                   // высокий ворот, погоны, ремень
+          gear.push(collar('#3a2314', 0.084, 0.028), P(torus(0.094, 0.008, 16, 6), '#c8a15a', flat(at(0, 0.914, 0)), 0.5),
+            P(blob(0.12, 0.044, 0.04, 0.7, 0.7, 16, 8), '#3a2314', at(0, 0.856, 0.112)),
+            ...[-1, 1].map((d) => P(blob(0.068, 0.022, 0.095, 0.6, 0.6, 12, 8), '#3a2314', chain(at(d * 0.168, 0.866, 0), M4.RZ(-d * 0.45)), 0.25)),
+            P(hoop3(0.205, 0.134, 0.418, 0.017), '#3a2314'), P(blob(0.036, 0.025, 0.012, 0.5, 0.5, 10, 6), '#c8a15a', at(0, 0.418, 0.149), 0.7));
+        } else if (key === 'tactical_mark') {                 // подсумки, лямки, рация с антенной
+          const pouch = (x, z) => [P(blob(0.045, 0.056, 0.028, 0.5, 0.5, 10, 8), '#55633a', at(x, 0.505, z)), P(blob(0.048, 0.016, 0.031, 0.5, 0.5, 10, 6), '#1e2016', at(x, 0.552, z))];
+          gear.push(collar('#2f3820', 0.082, 0.022), strap(-1, '#1e2016', 0.025), strap(1, '#1e2016', 0.025),
+            ...[-0.106, 0, 0.106].flatMap((x) => [...pouch(x, 0.14), ...pouch(x, -0.14)]),
+            P(hoop3(0.206, 0.136, 0.428, 0.019), '#1e2016'),
+            P(blob(0.042, 0.082, 0.028, 0.5, 0.5, 10, 8), '#1e2016', at(0.115, 0.735, 0.165)),
+            P(tube([[0.135, 0.81, 0.17], [0.158, 1.0, 0.176], [0.19, 1.19, 0.18]], 0.0075), '#14150f'),
+            neon(ball(0.019, 0.019, 0.019), '#ff5a4d', at(0.192, 1.202, 0.181)));
+        } else {                                              // доспех: нагрудник, заклёпки, золотой пояс с медалью
+          gear.push(collar('#aab4c5', 0.084, 0.026, 0.7), P(hoop3(0.206, 0.136, 0.436, 0.025), '#f2c14e', null, 0.6),
+            P(ball(0.066, 0.066, 0.022), '#ffd76a', at(0, 0.436, -0.157), 0.7), P(plate(starPts(0, 0.436, 0.048, 0.021), -0.181, -0.004), '#b3202c', null, 0.2, false),
+            P(blob(0.105, 0.09, 0.03, 0.7, 0.7, 16, 10), '#aab4c5', at(0, 0.72, -0.128), 0.7), P(tube([[0, 0.81, -0.162], [0, 0.63, -0.156]], 0.009), '#e3e8f0', null, 0.7),
+            ...[-1, 1].flatMap((d) => [P(ball(0.017, 0.017, 0.012), '#5c6473', at(d * 0.075, 0.775, -0.156), 0.7), P(ball(0.02, 0.02, 0.016), '#f2c14e', at(d * 0.11, 0.878, -0.075), 0.7)]));
+        }
+      },
+      cape(B) {                                               // красный плащ доспеха с золотым поясом и медалью
+        const { key, P, at, ball, cloak } = B;
+        if (key !== 'iron_champion') return null;
+        const C = cloak(0.68, 0.2, 0.3, 0, '#b3202c', '#f2c14e'), over = (u, v, d) => { const p = C.at2(u, v); return [p[0], p[1], p[2] + d]; };
+        const mid = over(0.5, 0.65, 0.03);
+        C.parts.push(P(tube(Array.from({ length: 17 }, (x, i) => over(i / 16, 0.65, 0.012)), 0.022, 6), '#f2c14e', null, 0.6),
+          P(ball(0.072, 0.072, 0.022), '#ffd76a', at(mid[0], mid[1], mid[2]), 0.7), P(plate(starPts(mid[0], mid[1], 0.052, 0.023), mid[2] + 0.024, 0.004), '#b3202c', null, 0.2, false));
+        return C.parts;
+      },
+      head(B, headGear) {
+        const { key, P, at, ball, level } = B;
+        const full = (x, y, z) => y > (z > 0 ? lerp(0.08, -0.5, z) : lerp(0.08, 0.62, -z));
+        const low = (x, y, z) => y > -0.62 && y < -0.1 && z > -0.45;
+        headGear.push(P(shell(0.012, slope(-0.085, -0.02, 0.085)), B.H.hair, null, 0.1, false));
+        if (key === 'urban_biker') {                          // мотошлем с полосой и очками
+          curlBalls(B, headGear, 90, 0.018, 0.034, low);
+          const edge = slope(-0.06, -0.01, 0.088);
+          headGear.push(P(shell(0.044, edge, 30, 10), '#1f2126', null, 0.5, false), P(rim(0.047, edge, 0.012), '#c8ccd6', null, 0.6),
+            P(tube(Array.from({ length: 13 }, (x, i) => { const th = lerp(-1.1, 1.75, i / 12); return [0, (HRY + 0.047) * Math.cos(th), (HRZ + 0.047) * Math.sin(th)]; }), 0.023, 6), '#e8862a', null, 0.4),
+            P(rim(0.052, level(0.07), 0.013), '#3a2314'), ...[-1, 1].map((d) => P(ball(0.026, 0.036, 0.036), '#c8ccd6', at(d * (HRX + 0.047), -0.004, 0), 0.6)));
+          for (const d of [-1, 1]) { const m = chain(M4.RY(d * 0.6), at(0, 0.088, -(HRZ + 0.056))); headGear.push(P(torus(0.037, 0.012, 14, 6), '#c8ccd6', m, 0.6), P(ball(0.029, 0.029, 0.012), '#ffb347', m, 0.9, false)); }
+        } else if (key === 'tactical_mark') {                 // каска с пятнами, гарнитура с микрофоном
+          curlBalls(B, headGear, 90, 0.018, 0.034, low);
+          const edge = slope(-0.035, 0.03, 0.09), spot = ellipsoid(0.044, 0.013, 0.034, 0, TAU, 8, 6);
+          headGear.push(P(shell(0.038, edge, 30, 10), '#4c5a33', null, 0.05, false), P(rim(0.041, edge, 0.01), '#2f3820'), P(rim(0.045, level(0.056), 0.019), '#2f3820'));
+          [[0.62, -0.5, '#2f3820'], [0.8, 0.75, '#6f6b44'], [0.34, 2.5, '#6f6b44'], [0.55, -2.2, '#2f3820'], [0.95, 0.02, '#31391f']].forEach(([th, ph, color]) => {
+            const q = 0.031;
+            headGear.push(P(spot, color, chain(at((HRX + q) * Math.sin(th) * Math.sin(ph), (HRY + q) * Math.cos(th), (HRZ + q) * Math.sin(th) * Math.cos(ph)), M4.RY(ph), M4.RX(th)), 0.05, false));
+          });
+          for (const d of [-1, 1]) headGear.push(P(blob(0.03, 0.06, 0.052, 0.7, 0.8, 12, 8), '#1e2016', at(d * (HRX + 0.05), -0.014, 0.008), 0.3), P(ball(0.012, 0.02, 0.02), '#8a7a4a', at(d * (HRX + 0.079), -0.014, 0.008), 0.5));
+          headGear.push(P(tube([[-(HRX + 0.055), -0.04, 0], [-0.17, -0.072, -0.09], [-0.095, -0.085, -0.15], [-0.048, -0.074, -0.165]], 0.008), '#14150f'), P(ball(0.018, 0.015, 0.015), '#14150f', at(-0.045, -0.072, -0.166)));
+        } else {                                              // пышные кудри
+          curlBalls(B, headGear, 70, 0.022, 0.043, full);
+          curlBalls(B, headGear, 44, 0.05, 0.042, (x, y, z) => y > 0.55 && z > -0.55);
+          if (key === 'street_athlete') headGear.push(P(rim(0.052, level(0.05), 0.02), '#ff6b1f'), P(rim(0.069, level(0.05), 0.005), '#ffffff', null, 0.2, false));
+          if (key === 'iron_champion') laurelLeaves(B, headGear, '#f2c14e', '#ffe08a', 0.074);
+        }
+      },
+      arms(B, upper, fore) {
+        const { key, P, at, ball, flat } = B;
+        if (key === 'original') upper.push(P(ball(0.079, 0.045, 0.079), '#43a04f', at(0, -0.002, 0), 0.14));
+        else if (key === 'street_athlete') { upper.push(P(torus(0.073, 0.008, 12, 6), '#ffffff', flat(at(0, -0.034, 0)))); fore.push(P(torus(0.036, 0.013, 12, 8), '#ffffff', flat(at(0, -0.125, 0))), P(torus(0.049, 0.006, 12, 6), '#20222c', flat(at(0, -0.138, 0)))); }
+        else if (key === 'urban_biker') { upper.push(P(ball(0.081, 0.048, 0.081), '#3a2314', at(0, -0.004, 0), 0.3), P(torus(0.07, 0.007, 12, 6), '#c8a15a', flat(at(0, -0.045, 0)), 0.5)); fore.push(P(capsule(0.058, 0.052, 0.03), '#3a2314', at(0, -0.075, 0))); }
+        else if (key === 'tactical_mark') fore.push(P(blob(0.046, 0.046, 0.027, 0.7, 0.7, 10, 8), '#1e2016', at(0, -0.012, 0.046)));
+        else {                                                // наплечники и наручи
+          upper.push(P(ball(0.105, 0.066, 0.105), '#aab4c5', at(0, -0.004, 0), 0.7), P(torus(0.1, 0.01, 14, 6), '#e3e8f0', flat(at(0, -0.022, 0)), 0.7), P(ball(0.082, 0.045, 0.082), '#8d97a8', at(0, -0.074, 0), 0.6));
+          fore.push(P(capsule(0.058, 0.052, 0.05), '#aab4c5', at(0, -0.055, 0), 0.7));
+        }
+      },
+    },
+  };
+
   function build(id, key) {
     const H = HEROES[id], tag = id + ':' + key, D = dress(id, key), look = D.look, TW = look.tw, red = '#e0252d', hero = { skin: D.skin, torso: D.top, pants: D.legs }, L = H.limb;
     const TEX = textures(D);
@@ -5645,6 +6005,7 @@ const HERO3D = (() => {
     const at = (x, y, z) => M4.T(x, y, z);
     const ball = (rx, ry, rz) => ellipsoid(rx, ry, rz, 0, TAU, 10, 8);
     const flat = (m) => chain(m, M4.RX(PI / 2));               // кольцо, лежащее горизонтально
+    const wear = WARDROBE[id], box = { key, H, P, neon, at, ball, flat, skin: D.skin };   // чьи вещи описаны в гардеробе
     // туловище и голова: спина (z > 0) и лицо (z < 0) берут свои половины картинки
     const rings = H.rings;
     const clip = (v) => Math.max(0.002, Math.min(0.998, v));
@@ -5662,6 +6023,7 @@ const HERO3D = (() => {
       const uv = (top) => (x, y) => [Math.max(0.004, Math.min(0.996, (s * H.hipX + x - x0) / look.lw)), (top + y) / 0.5];
       MESH['thigh' + side] = textured(setUV(capsule(0.074 * L, 0.056 * L, 0.19), uv(0.45)), TEX['leg' + side], 0.06);
       MESH['shin' + side] = textured(setUV(capsule(0.056 * L, 0.045 * L, 0.18), uv(0.26)), TEX['leg' + side], 0.06);
+      if (wear) { const piece = wear.leg(box, s); if (piece.thigh) MESH['cargo' + side] = baked(piece.thigh); if (piece.knee) MESH['greave' + side] = baked(piece.knee); }
       if (tag === 'denver:original') MESH['cargo' + side] = baked([P(blob(0.019, 0.07, 0.047, 0.45, 0.45, 12, 8), '#0d0e11', at(s * 0.066, -0.11, 0.008)), P(blob(0.022, 0.016, 0.05, 0.5, 0.5, 12, 6), '#33343c', at(s * 0.068, -0.048, 0.008))]);
       if (tag === 'kira:original') MESH['cargo' + side] = baked([P(blob(0.015, 0.055, 0.038, 0.45, 0.45, 12, 8), '#0a0a0e', at(s * 0.058, -0.115, 0.008)), P(blob(0.017, 0.012, 0.041, 0.5, 0.5, 12, 6), '#b06cff', at(s * 0.059, -0.064, 0.008))]);
       if (tag === 'kira:neon_girl') MESH['cargo' + side] = baked([P(tube([[s * 0.064, -0.01, 0], [s * 0.052, -0.175, 0]], 0.007, 6), '#ff2d9b', null, 0.3)]);
@@ -5680,6 +6042,7 @@ const HERO3D = (() => {
     if (tag === 'kira:arctic_kira') { highBoot(); foot.push(P(torus(0.058, 0.022, 14, 6), '#ffffff', flat(at(0, 0.05, 0)))); }
     if (tag === 'kira:neon_girl') { highBoot(); foot.push(neon(torus(0.064, 0.009, 14, 6), '#27e8ff', flat(at(0, 0.042, 0))), P(blob(0.084, 0.024, 0.128, 0.5, 0.75, 16, 8), sole, at(0, -0.066, -0.038), 0.3)); }
     if (tag === 'kira:skate_kira') for (let i = 0; i < 4; i++) foot.push(P(blob(0.083, 0.008, 0.015, 0.4, 0.4, 8, 6), '#f4f4f4', at(0, i % 2 ? -0.036 : -0.05, 0.05 - i * 0.05), 0.1, false));
+    if (wear) wear.foot(box, foot, highBoot);
     MESH.foot = baked(foot);
 
     // всё, что на груди и спине
@@ -5727,9 +6090,10 @@ const HERO3D = (() => {
     } else if (tag === 'kira:arctic_kira') {
       gear.push(collar('#dbe9f7', 0.07, 0.024, 0));
       furRing('#ffffff', '#dbe9f7', 0.105, 0.085, 0.038, 0.033);
-    } else {
+    } else if (tag === 'kira:neon_phantom') {
       gear.push(neon(torus(0.068, 0.012), '#ff3df2', flat(at(0, 0.888, 0))));
     }
+    if (wear) wear.gear(Object.assign(box, { collar, furRing }), gear);
     MESH.gear = baked(gear);
 
     // плащ: отдельная деталь, чтобы развеваться на бегу (начало координат — между лопатками у шеи)
@@ -5761,6 +6125,10 @@ const HERO3D = (() => {
       C.parts.push(neon(ellipsoid(0.05, 0.075, 0.012, 0, TAU, 4, 4), '#27e8ff', at(mid[0], mid[1], mid[2] + 0.006)), neon(ellipsoid(0.023, 0.036, 0.008, 0, TAU, 4, 4), '#ffffff', at(mid[0], mid[1], mid[2] + 0.02)));
       MESH.cape = baked(C.parts);
     }
+    const robe = wear && wear.cape(Object.assign(box, { cloak }));
+    if (robe) MESH.cape = baked(robe);
+    const plume = wear && wear.tail && wear.tail(box);
+    if (plume) MESH.tail = baked(plume);
     // пальто Arctic Kira расходится ниже пояса
     if (tag === 'kira:arctic_kira') {
       const hoop = (rx, rz, y, rad) => tube(Array.from({ length: 29 }, (x, i) => { const a = i / 28 * TAU; return [rx * Math.sin(a), y, rz * Math.cos(a)]; }), rad, 6);
@@ -5787,7 +6155,7 @@ const HERO3D = (() => {
     }
 
     // лицо, волосы и то, что на голове
-    const headGear = [P(ellipsoid(0.017, 0.015, 0.016, 0, TAU, 10, 8), '#d99c5c', at(0, -0.036, -HRZ + 0.002), 0.05, false)];
+    const headGear = [P(ellipsoid(0.017, 0.015, 0.016, 0, TAU, 10, 8), H.nose || '#d99c5c', at(0, -0.036, -HRZ + 0.002), 0.05, false)];
     const hair = H.hair, hairHi = H.hairHi;
     const tuft = (th, ph, len, r, sweep, color) => {          // прядь растёт из головы и загибается в сторону sweep
       const p = [HRX * Math.sin(th) * Math.sin(ph), HRY * Math.cos(th), HRZ * Math.sin(th) * Math.cos(ph)], n = norm([p[0] / (HRX * HRX), p[1] / (HRY * HRY), p[2] / (HRZ * HRZ)]);
@@ -5843,7 +6211,7 @@ const HERO3D = (() => {
       headGear.push(P(shell(0.014, slope(-0.06, 0, 0.082)), hair, null, 0.12, false),
         P(shell(0.045, edge, 30, 12), '#23242f', null, 0.05), P(rim(0.047, edge, 0.012), '#c1121f'),
         P(tube([[0, HRY + 0.047, -0.01], [0, HRY * 0.75, HRZ * 0.75 + 0.05], [0, 0, HRZ + 0.049], [0, -0.11, HRZ * 0.75 + 0.035]], 0.008, 6), '#0b0b10'));
-    } else {                                                   // Кира: волосы до шеи, чёлка и пряди у лица
+    } else if (id === 'kira') {                                // Кира: волосы до шеи, чёлка и пряди у лица
       headGear.push(P(shell(0.014, (f, ph) => (f > 0 ? lerp(-0.01, -0.108, f) : lerp(-0.01, 0.075, -f)) + 0.005 * Math.sin(ph * 7)), hair, null, 0.12, false));
       for (const d of [-1, 1]) headGear.push(P(tube([[d * 0.095, 0.108, -0.105], [d * 0.148, 0.045, -0.078], [d * 0.163, -0.04, -0.052], [d * 0.148, -0.108, -0.042]], (q) => 0.025 * (1 - q * 0.75), 6), hair, null, 0.16));
       for (let i = 0; i < 3; i++) headGear.push(tuft(0.72, PI - 0.42 + i * 0.34, 0.045, 0.036, [0.75, -0.45, -0.1], i === 1 ? hairHi : hair));
@@ -5863,6 +6231,7 @@ const HERO3D = (() => {
         }
       }
     }
+    if (wear) wear.head(Object.assign(box, { level, phones }), headGear);
     MESH.headGear = baked(headGear);
 
     // руки: левая и правая одинаковые
@@ -5883,6 +6252,7 @@ const HERO3D = (() => {
     if (tag === 'denver:shadow_legend') for (let i = 0; i < 3; i++) fore.push(P(torus(0.049 - i * 0.002, 0.008, 12, 6), '#4a4b59', chain(at(0, -0.012 - i * 0.026, 0), M4.RX(PI / 2))));
     if (tag === 'kira:skate_kira') upper.push(P(torus(0.047, 0.022, 12, 8), '#3a3d48', flat(at(0, -0.158, 0))), P(torus(0.05, 0.006, 12, 6), '#c9cdd8', flat(at(0, -0.135, 0)), 0.5));
     if (tag === 'kira:neon_girl') ['#c6ff1a', '#27e8ff', '#ff2d9b'].forEach((c, i) => fore.push(neon(torus(0.037 - i * 0.002, 0.008, 12, 6), c, flat(at(0, -0.07 - i * 0.022, 0)))));
+    if (wear) wear.arms(box, upper, fore);
     MESH.upper = baked(upper); MESH.fore = baked(fore);
     return MESH;
   }
@@ -5936,7 +6306,7 @@ const HERO3D = (() => {
       const s = i ? 1 : -1, side = i ? 'R' : 'L', top = chain(body, M4.T(s * H.hipX, 0.45, 0), M4.RZ(s * 0.03), M4.RX(P.th[i]));
       add('thigh' + side, top); add('cargo' + side, top);
       const knee = chain(top, M4.T(0, -L1, 0), M4.RX(-P.kn[i]));
-      add('shin' + side, knee);
+      add('shin' + side, knee); add('greave' + side, knee);
       let ankle = chain(knee, M4.T(0, -L2, 0), M4.RX(Math.max(-0.5, Math.min(0.75, -(P.th[i] - P.kn[i]) * 0.7))));
       if (H.footS !== 1) { const size = M4.id(); size[0] = size[5] = size[10] = H.footS; ankle = chain(ankle, size); }
       add('foot', ankle);
@@ -5944,7 +6314,7 @@ const HERO3D = (() => {
     const chest = chain(body, M4.T(0, 0.45, 0), M4.RX(P.lean), M4.RY(P.twist), M4.T(0, -0.45, 0));
     add('torso', chest); add('gear', chest);
     const fall = M4.id(); fall[5] = P.capeLen;
-    add('cape', chain(chest, M4.T(0, 0.875, 0.128), M4.RX(P.cape), fall));
+    add('cape', chain(chest, M4.T(0, 0.875, H.capeZ || 0.128), M4.RX(P.cape), fall));
     for (let i = 0; i < 2; i++) {                             // руки
       const sh = chain(chest, M4.T((i ? 1 : -1) * H.shoulder, 0.795, 0), M4.RZ(P.az[i]), M4.RX(P.ax[i]));
       add('upper', sh); add('fore', chain(sh, M4.T(0, -0.165, 0), M4.RX(P.el[i])));
