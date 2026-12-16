@@ -184,6 +184,7 @@
   .pw-top { display: flex; gap: 12px; align-items: flex-start; }
   .pw-ic { flex: none; width: 64px; height: 64px; border-radius: 13px; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, var(--g), rgba(255,255,255,.03) 72%); border: 1px solid var(--c); box-shadow: 0 0 16px var(--g); }
   .pw-ic svg { width: 48px; height: 48px; }
+  .pw-ic canvas { width: 60px; height: 60px; }
   .pw.locked .pw-ic { filter: grayscale(.6) brightness(.78); box-shadow: none; }
   .pw-info { flex: 1; min-width: 0; }
   .pw .nm { font-weight: 800; font-size: 15px; letter-spacing: .05em; }
@@ -3185,6 +3186,8 @@ function drawGoldAir() {
     ctx.globalAlpha = al * 0.5; ctx.lineWidth = q * 0.35;
     ctx.beginPath(); ctx.moveTo(x, y - q); ctx.lineTo(x, y - q * 4.5); ctx.stroke();
     ctx.globalAlpha = al;
+    // по бокам — 3D-монетки; середина дороги остаётся чистой (там прежние тонкие блёстки), без 3D блёстки везде
+    if (side >= 0.38 && HERO3D.item(ctx, 'coin', x, y, q * 2.8, runTime * 5 + i)) continue;
     ctx.beginPath(); ctx.moveTo(x, y - q * 1.3); ctx.lineTo(x + q * 0.42, y); ctx.lineTo(x, y + q * 1.3); ctx.lineTo(x - q * 0.42, y); ctx.closePath(); ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -3207,9 +3210,11 @@ function drawPickup(k) {
   ctx.strokeStyle = def.c; ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.globalAlpha *= 0.35 + 0.4 * (1 - pulse);
   ctx.beginPath(); ctx.arc(p.x, p.y, r * (1.25 + 0.3 * pulse), 0, Math.PI * 2); ctx.stroke();
   ctx.globalAlpha = clamp01((FAR - k.z) / 12);
-  ctx.fillStyle = '#141a35'; ctx.strokeStyle = def.c; ctx.lineWidth = Math.max(2, r * 0.14);
-  ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  drawPowerIcon(k.id, p.x, p.y, r, def.c);
+  if (!HERO3D.item(ctx, k.id, p.x, p.y, r * 3.1, 0.75 * Math.sin(runTime * 2.6 + k.lane * 2))) {   // без 3D — прежний диск со значком
+    ctx.fillStyle = '#141a35'; ctx.strokeStyle = def.c; ctx.lineWidth = Math.max(2, r * 0.14);
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    drawPowerIcon(k.id, p.x, p.y, r, def.c);
+  }
   for (let i = 0; i < 3; i++) {                                    // искры, вращающиеся вокруг предмета
     const an = runTime * 2.4 + i * Math.PI * 2 / 3, sx = p.x + Math.cos(an) * r * 1.55, sy = p.y + Math.sin(an) * r * 1.55 * 0.8, q = r * 0.16 * (0.7 + 0.5 * Math.sin(runTime * 8 + i));
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(sx, sy - q * 1.6); ctx.lineTo(sx + q * 0.5, sy); ctx.lineTo(sx, sy + q * 1.6); ctx.lineTo(sx - q * 0.5, sy); ctx.closePath(); ctx.fill();
@@ -5333,7 +5338,8 @@ function paintHero(g, x, fy, u, o, pose) {
   if (Lk.alpha) g.restore();
 }
 
-/* ================= 3D-герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом и Аксель: все их образы) =================
+/* ================= 3D: герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом и Аксель: все их образы),
+   сторож Гарри и пять усилений =================
    Свой маленький 3D на встроенном WebGL, без библиотек: модель рисуется на отдельный холст и картинкой кладётся туда же, где раньше
    был плоский спрайт, поэтому порядок объектов, спотыкание, приземление и прозрачность фантома работают как прежде.
    Только внешний вид: физика и хитбоксы не меняются. Нет WebGL, не собрался шейдер или потерян контекст — рисуется плоский герой. */
@@ -6938,6 +6944,159 @@ const HERO3D = (() => {
     });
   }
 
+  /* ================= Усиления: пять 3D-предметов, монетка золотого дождя и купол щита =================
+     Предметы жёсткие, поэтому каждый ракурс WebGL рисует один раз, картинка запоминается и дальше только копируется:
+     на дороге, в значках под счётом, в Power Shop и в эффектах вокруг героя — без новой нагрузки на видеокарту. */
+  const SWING = 0.8;                                          // предметы покачиваются, а не крутятся: значок всегда читается
+  const place = (x, y, z, ...turns) => turns.reduce(M4.mul, M4.T(x, y, z));
+  const part = (mesh, color, gloss, at, line) => ({ mesh, color, gloss, at, line });
+  const bead = (r, color, gloss, at, line) => part(ellipsoid(r, r, r, 0, TAU, 8, 6), color, gloss, at, line);
+  // плоская фигура с толщиной: pts — контур [x, y], tris — его разбиение на треугольники
+  function extrude(pts, tris, z0, z1) {
+    const m = { pos: [], nrm: [], uv: [], idx: [] };
+    const v = (x, y, z, nx, ny, nz) => { m.pos.push(x, y, z); m.nrm.push(nx, ny, nz); m.uv.push(0, 0); return m.pos.length / 3 - 1; };
+    for (const [z, n] of [[z1, 1], [z0, -1]]) { const b = pts.map((p) => v(p[0], p[1], z, 0, 0, n)); for (const t of tris) m.idx.push(b[t[0]], b[t[1]], b[t[2]]); }
+    const side = pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length], n = norm([(q[1] - p[1]) * side, (p[0] - q[0]) * side, 0]);
+      const a = v(p[0], p[1], z1, n[0], n[1], 0), b = v(q[0], q[1], z1, n[0], n[1], 0), c = v(q[0], q[1], z0, n[0], n[1], 0), d = v(p[0], p[1], z0, n[0], n[1], 0);
+      m.idx.push(a, b, c, a, c, d);
+    }
+    return m;
+  }
+  function star(R, r, n, z0, z1) {                            // чётные точки контура — лучи, нечётные — впадины
+    const pts = Array.from({ length: n * 2 }, (_, i) => { const a = PI / 2 + i * PI / n, k = i % 2 ? r : R; return [k * Math.cos(a), k * Math.sin(a)]; }), tris = [];
+    for (let i = 0; i < n; i++) tris.push([2 * i, 2 * i + 1, (2 * i - 1 + 2 * n) % (2 * n)]);
+    for (let i = 1; i < n - 1; i++) tris.push([1, 2 * i + 1, 2 * i + 3]);
+    return extrude(pts, tris, z0, z1);
+  }
+  function disc(R, h, nu = 24) {                              // плоский цилиндр со скруглённой кромкой, лицом к камере
+    const pr = [[0, -h, 0, -1], [R - 0.02, -h, 0, -1], [R, -h + 0.014, 1, 0], [R, h - 0.014, 1, 0], [R - 0.02, h, 0, 1], [0, h, 0, 1]];
+    return grid(nu, pr.length - 1, (u, v) => { const p = pr[Math.round(v * (pr.length - 1))], a = u * TAU; return [p[0] * Math.cos(a), p[0] * Math.sin(a), p[1], p[2] * Math.cos(a), p[2] * Math.sin(a), p[3]]; });
+  }
+  // монета: диск, а с обеих сторон — лицо, ободок и звезда
+  function coinParts(R, m, face, edge) {
+    const h = R * 0.16, out = [part(disc(R, h), edge, 0.6, m)];
+    for (const s of [1, -1]) out.push(
+      part(disc(R * 0.74, 0.006), face, 0.7, M4.mul(m, M4.T(0, 0, s * (h + 0.002))), false),
+      part(torus(R * 0.76, R * 0.07, 24, 6), '#fff1a8', 0.8, M4.mul(m, M4.T(0, 0, s * h)), false),
+      part(star(R * 0.42, R * 0.18, 5, -0.008, 0.008), '#fff6c2', 0.8, M4.mul(m, M4.T(0, 0, s * (h + 0.012))), false));
+    return out;
+  }
+  function magnetParts() {                                    // подкова: красные плечи, стальные полюса, притянутые монетки
+    const R = 0.22, y0 = -0.08, path = [[-R, 0.24, 0], [-R, 0.09, 0]];
+    for (let i = 0; i <= 14; i++) { const a = PI + i * PI / 14; path.push([R * Math.cos(a), y0 + R * Math.sin(a), 0]); }
+    path.push([R, 0.09, 0], [R, 0.24, 0]);
+    const out = [part(tube(path, 0.095, 14), '#ff4b3e', 0.55)];
+    for (const s of [-1, 1]) out.push(part(disc(0.106, 0.075, 18), '#e9eefc', 0.8, place(s * R, 0.265, 0, M4.RX(PI / 2))));
+    out.push(part(tube([[-0.12, 0.27, 0.04], [-0.04, 0.22, 0.04], [0.03, 0.29, 0.04], [0.12, 0.25, 0.04]], 0.012, 5), '#9ff0ff', 2, null, false));
+    return out.concat(coinParts(0.085, place(-0.05, 0.38, 0.02, M4.RZ(0.3)), '#ffd34d', '#e89a00'));
+  }
+  function shieldParts() {                                    // выпуклый щит из двух половин, светлая оковка и молния
+    const W = 0.34, TOP = 0.38, LOW = -0.43;
+    const width = (v) => (v < 0.4 ? W : W * Math.pow(Math.max(0, Math.cos((v - 0.4) / 0.6 * PI / 2)), 0.75));
+    const bulge = (x) => 0.04 + 0.1 * Math.cos(x / W * PI / 2);
+    const half = (u0, u1) => grid(8, 16, (u, v) => { const x = (2 * lerp(u0, u1, u) - 1) * width(v); return [x, lerp(TOP, LOW, v), bulge(x), 0.46 * Math.sin(x / W * PI / 2), 0, 1]; });
+    const back = grid(12, 16, (u, v) => [(2 * u - 1) * width(v), lerp(TOP, LOW, v), -0.03, 0, 0, -1]);
+    const rim = [];
+    for (let i = 0; i <= 16; i++) { const v = i / 16; rim.push([-width(v), lerp(TOP, LOW, v), 0.02]); }
+    for (let i = 15; i >= 0; i--) { const v = i / 16; rim.push([width(v), lerp(TOP, LOW, v), 0.02]); }
+    for (let i = 1; i <= 8; i++) rim.push([W - i * W / 4, TOP, 0.02 + 0.09 * Math.sin(i * PI / 8)]);
+    const bolt = [[0.06, 0.22], [-0.13, -0.03], [-0.01, -0.03], [-0.07, -0.25], [0.14, 0.03], [0.02, 0.03]];
+    return [
+      part(half(0, 0.5), '#4fd0ff', 0.7), part(half(0.5, 1), '#2491e6', 0.7), part(back, '#1b5fa8', 0.3),
+      part(tube(rim, 0.032, 8), '#e8f7ff', 0.9),
+      part(extrude(bolt, [[0, 1, 2], [0, 2, 5], [2, 4, 5], [2, 3, 4]], 0.1, 0.19), '#fff3a0', 2),
+    ];
+  }
+  function goldParts() {                                      // горсть падающих монет: три монеты, струйки и искры
+    const out = [].concat(
+      coinParts(0.2, place(0, -0.19, 0.08, M4.RY(0.2)), '#ffd34d', '#e89a00'),
+      coinParts(0.14, place(-0.23, 0.11, -0.03, M4.RY(-0.45), M4.RZ(0.25)), '#ffd34d', '#e89a00'),
+      coinParts(0.12, place(0.23, 0.19, -0.06, M4.RY(0.5), M4.RZ(-0.3)), '#ffd34d', '#e89a00'));
+    for (const [x, y, len] of [[-0.23, 0.45, 0.16], [0.03, 0.27, 0.22], [0.23, 0.47, 0.13]]) out.push(part(capsule(0.006, 0.022, len, 6), '#fff0a8', 2, M4.T(x, y, -0.03), false));
+    for (const [x, y] of [[0.33, -0.14], [-0.33, -0.19]]) out.push(part(star(0.075, 0.018, 4, -0.008, 0.008), '#fff8d0', 2, M4.T(x, y, 0), false));
+    return out;
+  }
+  function doubleParts() {                                    // две монеты, на передней — объёмное «×2»
+    const R = 0.3, h = 0.05, m = place(0.07, -0.07, 0.04);
+    const out = coinParts(0.23, place(-0.15, 0.16, -0.12, M4.RY(0.3)), '#e5ad10', '#a87400');
+    out.push(part(disc(R, h), '#ffc526', 0.6, m), part(torus(R * 0.83, 0.024, 28, 6), '#fff1a8', 0.8, M4.mul(m, M4.T(0, 0, h)), false));
+    const front = M4.mul(m, M4.T(0, 0, h + 0.018));
+    for (const pts of [[[-0.17, 0.065], [-0.04, -0.075]], [[-0.17, -0.075], [-0.04, 0.065]], [[0.025, 0.07], [0.055, 0.12], [0.105, 0.125], [0.145, 0.095], [0.14, 0.045], [0.09, -0.005], [0.025, -0.095], [0.095, -0.095], [0.165, -0.095]]]) {
+      out.push(part(tube(pts.map((p) => [p[0], p[1], 0]), 0.027, 8), '#6b4400', 0.3, front, false));
+      for (const p of [pts[0], pts[pts.length - 1]]) out.push(bead(0.027, '#6b4400', 0.3, M4.mul(front, M4.T(p[0], p[1], 0)), false));
+    }
+    return out;
+  }
+  function phantomParts() {                                   // свой дух: капля-капюшон, загнутый хвост, поднятые лапки
+    const body = '#c3a8ff', tail = [[0, -0.14, 0], [0.01, -0.27, 0], [0.08, -0.35, 0], [0.18, -0.37, 0], [0.26, -0.31, 0], [0.25, -0.23, 0]];
+    const out = [
+      part(lathe([[-0.2, 0.05, 0.05], [-0.14, 0.19, 0.17], [0, 0.25, 0.22], [0.16, 0.235, 0.21], [0.29, 0.17, 0.155], [0.37, 0.07, 0.065], [0.39, 0.004, 0.004]], 0, TAU, 20), body, 0.35),
+      part(tube(tail, (t) => 0.11 * (1 - t) + 0.016, 10), body, 0.35), bead(0.022, body, 0.35, M4.T(0.25, -0.23, 0)),
+    ];
+    for (const s of [-1, 1]) out.push(
+      part(ellipsoid(0.058, 0.11, 0.05, 0, TAU, 10, 8), body, 0.35, place(s * 0.27, 0.04, 0.03, M4.RZ(s * -0.9))),
+      part(ellipsoid(0.042, 0.062, 0.032, 0, TAU, 10, 8), '#2b1750', 0.9, M4.T(s * 0.085, 0.14, 0.2), false),
+      bead(0.015, '#ffffff', 2, M4.T(s * 0.085 + 0.015, 0.167, 0.232), false),
+      part(ellipsoid(0.034, 0.02, 0.012, 0, TAU, 8, 6), '#f29ad8', 0.2, M4.T(s * 0.155, 0.065, 0.178), false));
+    out.push(part(ellipsoid(0.03, 0.038, 0.02, 0, TAU, 10, 8), '#4a2a78', 0.2, M4.T(0, 0.04, 0.22), false));
+    return out;
+  }
+  function domeParts() {                                      // купол щита: соты на овале вокруг героя
+    const rx = 0.64, ry = 0.86, rz = 0.6, out = [];
+    const cell = (lat, lon, a) => {
+      const d = [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)], e1 = norm(cross(Math.abs(d[1]) > 0.99 ? [0, 0, 1] : [0, 1, 0], d)), e2 = cross(d, e1), pts = [];
+      for (let k = 0; k <= 6; k++) { const th = k * TAU / 6, p = norm([0, 1, 2].map((q) => d[q] + Math.tan(a) * (Math.cos(th) * e1[q] + Math.sin(th) * e2[q]))); pts.push([p[0] * rx, p[1] * ry, p[2] * rz]); }
+      out.push(part(tube(pts, 0.009, 4), '#8fe4ff', 2, null, false));
+    };
+    [-56, -28, 0, 28, 56].forEach((deg, row) => { for (let i = 0; i < 8; i++) cell(deg * PI / 180, (i + (row % 2) / 2) * TAU / 8, 0.2); });
+    cell(PI / 2, 0, 0.2); cell(-PI / 2, 0, 0.2);
+    return out;
+  }
+  // hw, hh — половина окна камеры в единицах модели; w, h — размер картинки; n — сколько ракурсов; turn — период вращения
+  const flat = (parts) => ({ parts, hw: 0.5, hh: 0.5, w: 160, h: 160, n: 25, tilt: 0.22, half: 0 });
+  const dome = { parts: domeParts, model: 'dome', hw: 0.68, hh: 0.9, w: 240, h: 318, n: 12, turn: PI / 4, tilt: 0.12 };
+  const ITEMS = {
+    magnet: flat(magnetParts), shield: flat(shieldParts), gold: flat(goldParts), double: flat(doubleParts), phantom: flat(phantomParts),
+    coin: { parts: () => coinParts(0.3, M4.id(), '#ffd34d', '#e89a00'), hw: 0.34, hh: 0.34, w: 96, h: 96, n: 18, turn: PI, tilt: 0.15, half: 0 },
+    domeBack: Object.assign({ half: -1 }, dome), domeFront: Object.assign({ half: 1 }, dome),
+  };
+  let meshes = {}, spoiled = {}, shots = {};                  // модели предметов, несобравшиеся и готовые картинки
+  function shot(id, k, yaw) {
+    const key = id + ':' + k; if (shots[key]) return shots[key];
+    const d = ITEMS[id], name = d.model || id;
+    if (failed || spoiled[name]) return null;
+    if (!gl) start();
+    if (failed || dead || gl.isContextLost()) return null;
+    if (!meshes[name]) { try { meshes[name] = baked(d.parts().map((p) => (p.at ? p : Object.assign(p, { at: M4.id() })))); } catch (err) { spoiled[name] = true; return null; } }
+    if (cv.width < d.w || cv.height < d.h) { cv.width = Math.max(cv.width, d.w); cv.height = Math.max(cv.height, d.h); }
+    // камера смотрит прямо в центр предмета; у купола одна половина отсекается плоскостью через центр
+    const near = d.half < 0 ? DIST : 1, far = d.half > 0 ? DIST : DIST + 3, s = near / DIST;
+    gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    gl.uniformMatrix4fv(loc.uVP, false, M4.mul(M4.frustum(-d.hw * s, d.hw * s, -d.hh * s, d.hh * s, near, far), M4.T(0, 0, -DIST)));
+    gl.uniform3f(loc.uEye, 0, 0, DIST); gl.uniform1i(loc.uTex, 0);
+    const list = [[meshes[name], M4.mul(M4.RX(d.tilt), M4.RY(yaw))]];
+    gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); pass(list, true);
+    gl.disable(gl.CULL_FACE); pass(list, false);
+    const c = document.createElement('canvas'); c.width = d.w; c.height = d.h;
+    c.getContext('2d').drawImage(cv, 0, cv.height - d.h, d.w, d.h, 0, 0, d.w, d.h);
+    return (shots[key] = c);
+  }
+  // предмет усиления на холсте g: центр (cx, cy), ширина size, angle — поворот (предметы покачиваются, монета и купол крутятся)
+  function item(g, id, cx, cy, size, angle) {
+    const d = ITEMS[id]; if (!d || !(size > 0)) return false;
+    let k, yaw;
+    if (d.turn) { k = Math.round((((angle / d.turn) % 1) + 1) % 1 * d.n) % d.n; yaw = k * d.turn / d.n; }
+    else { k = Math.round((Math.max(-SWING, Math.min(SWING, angle)) / SWING + 1) / 2 * (d.n - 1)); yaw = (k / (d.n - 1) * 2 - 1) * SWING; }
+    const c = shot(id, k, yaw); if (!c) return false;
+    const h = size * d.h / d.w;
+    g.drawImage(c, cx - size / 2, cy - h / 2, size, h);
+    return true;
+  }
+  // половина купола щита вокруг точки (cx, cy), u — пикселей на единицу игры; front — та, что перед героем
+  const shieldDome = (g, cx, cy, u, angle, front) => item(g, front ? 'domeFront' : 'domeBack', cx, cy, dome.hw * 2 * u, angle);
+
   /* ---------- кадр ---------- */
   function pass(list, line) {
     gl.uniform1f(loc.uLine, line ? 1 : 0); gl.uniform1f(loc.uGrow, line ? 0.0065 : 0);
@@ -6957,7 +7116,7 @@ const HERO3D = (() => {
       gl = cv.getContext('webgl', { alpha: true, antialias: true });
       if (!(gl instanceof WebGLRenderingContext)) throw new Error('нет WebGL');
       cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; });
-      cv.addEventListener('webglcontextrestored', () => { try { initProgram(); KITS = {}; guardModel = null; dead = false; } catch (err) { failed = true; } });
+      cv.addEventListener('webglcontextrestored', () => { try { initProgram(); KITS = {}; meshes = {}; guardModel = null; dead = false; } catch (err) { failed = true; } });
       initProgram();
     } catch (err) { failed = true; }
   }
@@ -7045,7 +7204,7 @@ const HERO3D = (() => {
     return true;
   }
 
-  return { draw, wants, guard, guardPose, boxes: BOXES, blend, get ready() { return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
+  return { draw, wants, guard, guardPose, item, dome: shieldDome, boxes: BOXES, blend, get ready() { return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
 })();
 
 // Герой на холсте: 3D, где он уже есть, иначе прежний плоский рисунок
@@ -7123,12 +7282,41 @@ function drawPowerAuras(p, u) {
   }
 }
 
+// 3D-эффекты действующих усилений: купол щита и по два предмета на орбите. Вызывается дважды: front = false — то, что у героя
+// за спиной (рисуется до него), front = true — то, что перед ним. Так предметы действительно облетают героя.
+const ORBITS = [
+  { id: 'magnet',  left: () => magnetLeft,  h: 1.25, phase: 0 },
+  { id: 'double',  left: () => doubleLeft,  h: 0.35, phase: 2.1 },
+  { id: 'phantom', left: () => phantomLeft, h: 0.85, phase: 4.2 },
+];
+function drawPowerSolids(p, u, front) {
+  if (state !== 'playing') return;
+  if (shieldLeft > 0 && phantomLeft <= 0) {
+    ctx.save();
+    ctx.globalAlpha *= (front ? 0.6 : 0.85) * (shieldLeft < 2 ? 0.55 + 0.45 * Math.sin(runTime * 14) : 1);   // в последние 2 с мигает
+    HERO3D.dome(ctx, p.x, p.y - (player.y + 0.6) * u, u, runTime * 0.7, front);
+    ctx.restore();
+  }
+  for (const o of ORBITS) {
+    const left = o.left(); if (left <= 0) continue;
+    ctx.save();
+    if (left < 1.5) ctx.globalAlpha *= 0.55 + 0.45 * Math.sin(runTime * 18);
+    for (let k = 0; k < 2; k++) {
+      const a = runTime * 2.2 + o.phase + k * Math.PI, depth = Math.sin(a);   // depth > 0 — ближе к камере, чем герой
+      if ((depth > 0) !== front) continue;
+      HERO3D.item(ctx, o.id, p.x + Math.cos(a) * u * 0.74, p.y - (player.y + o.h) * u + depth * u * 0.16, u * 0.38 * (1 + 0.14 * depth), 0.6 * Math.sin(runTime * 3 + o.phase));
+    }
+    ctx.restore();
+  }
+}
+
 function drawPlayer() {
   const p = project(player.x, PLAYER_Z, 0);
   const u = unit * p.s;
   const t = runTime;
   drawMagnetAura(p, u);
   drawPowerAuras(p, u);
+  drawPowerSolids(p, u, false);
   const fl = player.floor || 0;                  // тень падает на то, что под героем: землю или крышу поезда
   const sh = 1 - Math.min(Math.max(0, player.y - fl), 1.6) / 3;
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -7166,6 +7354,7 @@ function drawPlayer() {
     }
     ctx.globalAlpha = 1;
   }
+  drawPowerSolids(p, u, true);
 }
 
 function drawHUD() {
@@ -7207,6 +7396,7 @@ const HUD_POWERS = [
   { id: 'phantom', name: 'Фантом',      timer: () => [phantomLeft, phantomMax] },
 ];
 function drawPowerIcon(id, x, y, r, c) {
+  if (HERO3D.item(ctx, id, x, y, r * 2.1, 0.55 * Math.sin(runTime * 2.4 + id.length))) return;   // 3D-предмет; иначе плоский значок
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (id === 'magnet') {
     ctx.lineCap = 'butt'; ctx.lineWidth = r * 0.36; ctx.strokeStyle = c;
@@ -7555,6 +7745,7 @@ function frame(t) {
   }
   if (!paused) partStep(dt);                                      // сезонные частицы идут и в меню, и в забеге, и после проигрыша (на паузе замирают)
   draw();
+  powerCardsTick(t);
   requestAnimationFrame(frame);
 }
 
@@ -7890,9 +8081,21 @@ const POWER_ICONS = {
   double: '<svg viewBox="0 0 64 64"><circle cx="24" cy="26" r="17" fill="#e0a800" stroke="#a87400" stroke-width="2"/><circle cx="24" cy="26" r="12" fill="none" stroke="#ffe27a" stroke-width="2" opacity=".7"/><circle cx="39" cy="38" r="19" fill="#ffd34d" stroke="#d99a00" stroke-width="2.400"/><circle cx="39" cy="38" r="14.500" fill="none" stroke="#fff1a8" stroke-width="1.800"/><text x="39" y="45" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="900" fill="#8a5a00">×2</text></svg>',
   phantom: '<svg viewBox="0 0 64 64"><defs><linearGradient id="pgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3d2ff"/><stop offset="1" stop-color="#8e62e0"/></linearGradient></defs><path d="M12 56V30C12 16 20 7 32 7s20 9 20 23v26l-6.700-5.500L39 56l-7-5.500L25 56l-6.300-5.500z" fill="url(#pgP)" stroke="#f1e8ff" stroke-width="2.200" stroke-linejoin="round" opacity=".92"/><ellipse cx="25" cy="29" rx="3.800" ry="5" fill="#2b1750"/><ellipse cx="39" cy="29" rx="3.800" ry="5" fill="#2b1750"/><path d="M27 40q5 4 10 0" stroke="#2b1750" stroke-width="2.400" fill="none" stroke-linecap="round"/><path d="M56 12v6M53 15h6M7 40v5M4.500 42.500h5" stroke="#e3d2ff" stroke-width="2" stroke-linecap="round"/></svg>',
 };
+// 3D-предмет в карточке вместо SVG; без 3D значок SVG остаётся
+let powerArt = [];
+function solidCardIcon(card, id) {
+  const box = card.querySelector && card.querySelector('.pw-ic'); if (!box) return;
+  const c = document.createElement('canvas'), g = hiDPI(c, 60, 60);
+  if (!HERO3D.item(g, id, 30, 30, 60, 0.35)) return;
+  box.innerHTML = ''; box.appendChild(c); powerArt.push({ g, id });
+}
+function powerCardsTick(t) {                       // предметы покачиваются, пока открыт Power Shop
+  if (screen !== 'power' || state !== 'menu') return;
+  powerArt.forEach((a, i) => { a.g.clearRect(0, 0, 60, 60); HERO3D.item(a.g, a.id, 30, 30, 60, 0.65 * Math.sin(t / 700 + i)); });
+}
 function renderPowers() {
   const grid = $('powerGrid');
-  grid.innerHTML = '';
+  grid.innerHTML = ''; powerArt = [];
   const coin = '<i class="coin"></i>';
   POWERS.forEach((d) => {
     const s = profile.powers[d.id], st = powerState(d.id), lv = s.level;
@@ -7911,7 +8114,7 @@ function renderPowers() {
         '<div class="pw-top"><div class="pw-ic">' + POWER_ICONS[d.id] + '</div><div class="pw-info"><div class="nm">' + d.name + '</div><div class="ds">' + d.desc + '</div></div><span class="pw-st">' + (st === 'locked' ? 'ЗАКРЫТО' : ch + '/' + d.maxCharges) + '</span></div>' +
         '<div class="pw-prog"><div class="pw-bar ch">' + pips + '</div><div class="pw-line"><span class="cur"><em>ЗАРЯДЫ</em> ' + (st === 'locked' ? 'закрыто' : ch + ' из ' + d.maxCharges) + '</span><span class="nx">' + d.times[0] + ' с на заряд</span></div></div>' +
         '<div class="pw-btns">' + b + '</div>';
-      grid.appendChild(card);
+      grid.appendChild(card); solidCardIcon(card, d.id);
       return;
     }
     const label = st === 'locked' ? 'ЗАКРЫТО' : st === 'max' ? 'МАКСИМУМ' : 'УРОВЕНЬ ' + lv;
@@ -7931,7 +8134,7 @@ function renderPowers() {
       '<div class="pw-top"><div class="pw-ic">' + POWER_ICONS[d.id] + '</div><div class="pw-info"><div class="nm">' + d.name + '</div><div class="ds">' + d.desc + '</div></div><span class="pw-st">' + label + '</span></div>' +
       '<div class="pw-prog" title="' + tip.join(' | ') + '"><div class="pw-bar">' + chips + '</div><div class="pw-line"><span class="cur">' + nowTxt + '</span><span class="arr">→</span><span class="nx">' + nxTxt + '</span></div></div>' +
       '<div class="pw-btns">' + btn + '</div>';
-    grid.appendChild(card);
+    grid.appendChild(card); solidCardIcon(card, d.id);
   });
 }
 function powerAction(i, act) {
