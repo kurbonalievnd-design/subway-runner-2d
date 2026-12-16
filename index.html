@@ -3780,6 +3780,7 @@ const STYLE_LOOKS = (() => {
   /* ---------- вещи на спине ---------- */
   // плащ: ширина плеч top, низа bot (в долях половины торса), длина len (в долях торса ниже талии), край: ровный или рваный
   const cape = (k, c, o) => {
+    if (k.solid) return;                                              // в 3D это отдельная объёмная деталь
     const low = k.sl ? 0 : -(o.len == null ? 0.55 : o.len), sw = k.sway2 * 0.025 + k.sw * 0.018, w = k.sl ? 1.16 : (o.bot || 1.45);   // в подкате плащ узкий: не шире героя
     const x1 = k.tx(-w) - sw, x2 = k.tx(w) + sw, yb = k.ty(low), top = k.sl ? Math.min(o.top || 0.95, 0.95) : (o.top || 0.95), p = [k.tx(-top), k.ty(1.02), k.tx(top), k.ty(1.02), x2, yb];
     if (o.jag) for (let i = 1; i < 8; i++) p.push(x2 + (x1 - x2) * i / 8, yb + (i % 2 ? (k.sl ? 0.03 : 0.085) : 0));
@@ -3788,8 +3789,9 @@ const STYLE_LOOKS = (() => {
     if (o.trim) { k.ln([k.tx(-top), k.ty(1.02), x1, yb], o.trim, 0.024); k.ln([k.tx(top), k.ty(1.02), x2, yb], o.trim, 0.024); if (!o.jag) k.ln([x1, yb, x2, yb], o.trim, 0.03); }
   };
   // юбка/полы: расклешённый низ ниже пояса
-  const skirt = (k, c, trim, len, w) => { if (k.sl) { hem(k, c, 0.3); return; } const sw = k.sway2 * 0.02 + k.sw * 0.015, yb = k.ty(-len); k.P([k.tx(-1), k.ty(0.12), k.tx(1), k.ty(0.12), k.tx(w) + sw, yb, k.tx(-w) - sw, yb], c); for (const a of [-0.5, 0, 0.5]) k.ln([k.tx(a * 0.7), k.ty(0.08), k.tx(a * w) + sw * a, yb + 0.02], 'rgba(0,0,0,0.2)', 0.016); if (trim) k.ln([k.tx(-w) - sw, yb, k.tx(w) + sw, yb], trim, 0.03); };
+  const skirt = (k, c, trim, len, w) => { if (k.solid) return; if (k.sl) { hem(k, c, 0.3); return; } const sw = k.sway2 * 0.02 + k.sw * 0.015, yb = k.ty(-len); k.P([k.tx(-1), k.ty(0.12), k.tx(1), k.ty(0.12), k.tx(w) + sw, yb, k.tx(-w) - sw, yb], c); for (const a of [-0.5, 0, 0.5]) k.ln([k.tx(a * 0.7), k.ty(0.08), k.tx(a * w) + sw * a, yb + 0.02], 'rgba(0,0,0,0.2)', 0.016); if (trim) k.ln([k.tx(-w) - sw, yb, k.tx(w) + sw, yb], trim, 0.03); };
   const wings = (k, c1, c2, c3, flick) => {
+    if (k.solid) return;
     const y = k.sl ? 0.33 : 0.8, s = k.sl ? 0.75 : 1, beat = Math.sin(k.t * (flick || 7)) * 0.03 * s;
     for (const d of [-1, 1]) for (let i = 0; i < 5; i++) {
       const tipX = d * (0.54 - i * 0.045) * s, tipY = y + (0.2 - i * 0.125) * s + beat * (2 - i * 0.4);
@@ -3797,12 +3799,12 @@ const STYLE_LOOKS = (() => {
       k.ln([d * 0.1, y - i * 0.055 * s, tipX * 0.86, tipY - 0.012], c3, 0.008);
     }
   };
-  const tanks = (k, c, cap, hose) => { const s = sz(k), y = k.sl ? 0.35 : 0.8; for (const d of [-1, 1]) { k.R(d * 0.085 - 0.06 * s, y, 0.12 * s, 0.34 * s, 0.055, c); k.R(d * 0.085 - 0.035 * s, y + 0.03 * s, 0.07 * s, 0.05 * s, 0.014, cap); k.R(d * 0.085 - 0.038 * s, y - 0.04 * s, 0.022, 0.22 * s, 0.01, 'rgba(255,255,255,0.5)'); k.R(d * 0.085 - 0.06 * s, y - 0.22 * s, 0.12 * s, 0.035 * s, 0.005, cap); } k.arc(0, y + 0.02, 0.1 * s, 0.09 * s, 0.15, PI - 0.15, hose, 0.022); };
-  const jetpack = (k, body, metal, rgbA, rgbB) => { const s = sz(k), y = k.sl ? 0.36 : 0.8; k.R(-0.13 * s, y, 0.26 * s, 0.24 * s, 0.05, body); k.R(-0.07 * s, y - 0.04 * s, 0.14 * s, 0.05 * s, 0.014, metal); for (const d of [-1, 1]) { const x = d * 0.15 * s; k.R(x - 0.05 * s, y + 0.02 * s, 0.1 * s, 0.3 * s, 0.045, metal); k.R(x - 0.05 * s, y - 0.1 * s, 0.1 * s, 0.03 * s, 0.008, body); k.R(x - 0.04 * s, y - 0.27 * s, 0.08 * s, 0.045 * s, 0.012, '#33353d'); if (!k.sl) { const f = 0.12 + 0.05 * Math.sin(k.t * 23 + d), fy = y - 0.31; k.P([x - 0.035, fy, x + 0.035, fy, x, fy - f], 'rgb(' + rgbA + ')'); k.P([x - 0.018, fy, x + 0.018, fy, x, fy - f * 0.55], 'rgb(' + rgbB + ')'); } } };
-  const skate = (k, deck, grip, wheelC) => { const y0 = k.sl ? 0.1 : 0.34, y1 = k.sl ? 0.4 : 0.9; k.ln([-0.13, y0, 0.13, y1], deck, 0.14); k.ln([-0.13, y0, 0.13, y1], grip, 0.075); for (const f of [0.14, 0.82]) { const x = -0.13 + 0.26 * f, y = y0 + (y1 - y0) * f; k.C(x - 0.09, y + 0.025, 0.032, wheelC); k.C(x + 0.09, y - 0.025, 0.032, wheelC); } };
-  const blade = (k, d, steel, grip, guard) => { const y0 = k.sl ? 0.12 : 0.36, y1 = k.sl ? 0.46 : 0.94; k.ln([-d * 0.17, y0, d * 0.13, y1 - 0.07], steel, 0.04); k.ln([d * 0.13, y1 - 0.07, d * 0.23, y1 + 0.09], grip, 0.04); k.ln([d * 0.08, y1 - 0.035, d * 0.18, y1 - 0.105], guard, 0.028); };
-  const quiver = (k) => { const s = sz(k), y = k.sl ? 0.34 : 0.78; k.P([-0.04 * s, y, 0.14 * s, y + 0.04 * s, 0.02 * s, y - 0.36 * s, -0.12 * s, y - 0.33 * s], '#6b4526'); k.ln([-0.035 * s, y - 0.04, 0.125 * s, y], '#c9a063', 0.02); k.ln([-0.085 * s, y - 0.25 * s, 0.05 * s, y - 0.22 * s], '#c9a063', 0.02); for (let i = 0; i < 4; i++) { const x = (-0.02 + i * 0.045) * s; k.ln([x, y, x + 0.035, y + 0.13 * s], '#d8c29a', 0.012); k.P([x + 0.02, y + 0.09 * s, x + 0.07, y + 0.15 * s, x + 0.03, y + 0.16 * s], i % 2 ? '#d6322a' : '#f4f4f4'); } k.arc(-0.02, y - 0.12, 0.24 * s, 0.3 * s, PI * 0.65, PI * 1.35, '#8a5a33', 0.028); };
-  const shield = (k, base, rim, mark) => { const s = sz(k), y = k.sl ? 0.24 : 0.6; k.P([-0.18 * s, y + 0.17 * s, 0.18 * s, y + 0.17 * s, 0.17 * s, y - 0.04 * s, 0, y - 0.23 * s, -0.17 * s, y - 0.04 * s], rim); k.P([-0.145 * s, y + 0.14 * s, 0.145 * s, y + 0.14 * s, 0.135 * s, y - 0.03 * s, 0, y - 0.185 * s, -0.135 * s, y - 0.03 * s], base); if (mark) mark(k, 0, y, s); };
+  const tanks = (k, c, cap, hose) => { if (k.solid) return; const s = sz(k), y = k.sl ? 0.35 : 0.8; for (const d of [-1, 1]) { k.R(d * 0.085 - 0.06 * s, y, 0.12 * s, 0.34 * s, 0.055, c); k.R(d * 0.085 - 0.035 * s, y + 0.03 * s, 0.07 * s, 0.05 * s, 0.014, cap); k.R(d * 0.085 - 0.038 * s, y - 0.04 * s, 0.022, 0.22 * s, 0.01, 'rgba(255,255,255,0.5)'); k.R(d * 0.085 - 0.06 * s, y - 0.22 * s, 0.12 * s, 0.035 * s, 0.005, cap); } k.arc(0, y + 0.02, 0.1 * s, 0.09 * s, 0.15, PI - 0.15, hose, 0.022); };
+  const jetpack = (k, body, metal, rgbA, rgbB) => { if (k.solid) return; const s = sz(k), y = k.sl ? 0.36 : 0.8; k.R(-0.13 * s, y, 0.26 * s, 0.24 * s, 0.05, body); k.R(-0.07 * s, y - 0.04 * s, 0.14 * s, 0.05 * s, 0.014, metal); for (const d of [-1, 1]) { const x = d * 0.15 * s; k.R(x - 0.05 * s, y + 0.02 * s, 0.1 * s, 0.3 * s, 0.045, metal); k.R(x - 0.05 * s, y - 0.1 * s, 0.1 * s, 0.03 * s, 0.008, body); k.R(x - 0.04 * s, y - 0.27 * s, 0.08 * s, 0.045 * s, 0.012, '#33353d'); if (!k.sl) { const f = 0.12 + 0.05 * Math.sin(k.t * 23 + d), fy = y - 0.31; k.P([x - 0.035, fy, x + 0.035, fy, x, fy - f], 'rgb(' + rgbA + ')'); k.P([x - 0.018, fy, x + 0.018, fy, x, fy - f * 0.55], 'rgb(' + rgbB + ')'); } } };
+  const skate = (k, deck, grip, wheelC) => { if (k.solid) return; const y0 = k.sl ? 0.1 : 0.34, y1 = k.sl ? 0.4 : 0.9; k.ln([-0.13, y0, 0.13, y1], deck, 0.14); k.ln([-0.13, y0, 0.13, y1], grip, 0.075); for (const f of [0.14, 0.82]) { const x = -0.13 + 0.26 * f, y = y0 + (y1 - y0) * f; k.C(x - 0.09, y + 0.025, 0.032, wheelC); k.C(x + 0.09, y - 0.025, 0.032, wheelC); } };
+  const blade = (k, d, steel, grip, guard) => { if (k.solid) return; const y0 = k.sl ? 0.12 : 0.36, y1 = k.sl ? 0.46 : 0.94; k.ln([-d * 0.17, y0, d * 0.13, y1 - 0.07], steel, 0.04); k.ln([d * 0.13, y1 - 0.07, d * 0.23, y1 + 0.09], grip, 0.04); k.ln([d * 0.08, y1 - 0.035, d * 0.18, y1 - 0.105], guard, 0.028); };
+  const quiver = (k) => { if (k.solid) return; const s = sz(k), y = k.sl ? 0.34 : 0.78; k.P([-0.04 * s, y, 0.14 * s, y + 0.04 * s, 0.02 * s, y - 0.36 * s, -0.12 * s, y - 0.33 * s], '#6b4526'); k.ln([-0.035 * s, y - 0.04, 0.125 * s, y], '#c9a063', 0.02); k.ln([-0.085 * s, y - 0.25 * s, 0.05 * s, y - 0.22 * s], '#c9a063', 0.02); for (let i = 0; i < 4; i++) { const x = (-0.02 + i * 0.045) * s; k.ln([x, y, x + 0.035, y + 0.13 * s], '#d8c29a', 0.012); k.P([x + 0.02, y + 0.09 * s, x + 0.07, y + 0.15 * s, x + 0.03, y + 0.16 * s], i % 2 ? '#d6322a' : '#f4f4f4'); } k.arc(-0.02, y - 0.12, 0.24 * s, 0.3 * s, PI * 0.65, PI * 1.35, '#8a5a33', 0.028); };
+  const shield = (k, base, rim, mark) => { if (k.solid) return; const s = sz(k), y = k.sl ? 0.24 : 0.6; k.P([-0.18 * s, y + 0.17 * s, 0.18 * s, y + 0.17 * s, 0.17 * s, y - 0.04 * s, 0, y - 0.23 * s, -0.17 * s, y - 0.04 * s], rim); k.P([-0.145 * s, y + 0.14 * s, 0.145 * s, y + 0.14 * s, 0.135 * s, y - 0.03 * s, 0, y - 0.185 * s, -0.135 * s, y - 0.03 * s], base); if (mark) mark(k, 0, y, s); };
   const pauldron = (k, x0, top, c, hi, spike) => { const cx = x0 + k.aw / 2; if (spike) for (const d of [-0.045, 0, 0.045]) k.P([cx + d - 0.022, top + 0.02, cx + d + 0.022, top + 0.02, cx + d * 2.1, top + 0.11 - Math.abs(d)], spike); k.E(cx, top - 0.025, k.aw * 0.78, 0.062, c); k.R(cx - k.aw * 0.78, top - 0.035, k.aw * 1.56, 0.02, 0.006, hi); };
 
   /* ---------- волосы персонажей (без шапок и аксессуаров — чтобы узнавались под любым нарядом) ---------- */
@@ -5201,12 +5203,9 @@ const STYLE_LOOKS = (() => {
 /*@@SKINS_END@@*/
 })();
 
-function paintHero(g, x, fy, u, o, pose) {
-  const Lk = (o.style && STYLE_LOOKS[o.id] && STYLE_LOOKS[o.id][o.style]) || LOOKS[o.id] || LOOKS.denver, sl = !!pose.slide, sw = pose.sw || 0, t = pose.t || 0, PI2 = Math.PI * 2;
-  const cTop = Lk.top || o.torso, cLeg = Lk.legs || o.pants;                 // у скина свои цвета верха и брюк
-  const tw = Lk.tw || 0.44, lw = Lk.lw || 0.13, gap = Lk.gap != null ? Lk.gap : 0.04, aw = Lk.aw || 0.1;
-  const hem = Lk.hem != null ? Lk.hem : 0.38, hrx = Lk.hrx || 0.148, hry = 0.155, hy = sl ? 0.5 : 0.98;
-  const T = sl ? { l: -0.4, r: 0.4, bot: 0.08, top: 0.38 } : { l: -tw / 2, r: tw / 2, bot: hem, top: 0.88 };
+// «кисточка» плоского героя: координаты в единицах игры от точки между стопами
+function heroPainter(g, x, fy, u, base) {
+  const { o, sl, sw, t, hy, hrx, hry, T, tw, lw, aw } = base, PI2 = Math.PI * 2;
   const X = (v) => x + v * u, Y = (v) => fy - v * u;
   const k = {
     g, o, u, sl, sw, t, hy, hrx, hry, T, tw, lw, aw, nk: hy - 0.08, sway: Math.sin(t * 9), sway2: Math.sin(t * 6 + 1.3),
@@ -5270,6 +5269,16 @@ function paintHero(g, x, fy, u, o, pose) {
       const s = sc || 1; this.E(0, this.nk - 0.025, 0.15 * s, 0.075 * s, c); this.E(0, this.nk - 0.02, 0.11 * s, 0.045 * s, dark);
     },
   };
+  return k;
+}
+
+function paintHero(g, x, fy, u, o, pose) {
+  const Lk = (o.style && STYLE_LOOKS[o.id] && STYLE_LOOKS[o.id][o.style]) || LOOKS[o.id] || LOOKS.denver, sl = !!pose.slide, sw = pose.sw || 0, t = pose.t || 0, PI2 = Math.PI * 2;
+  const cTop = Lk.top || o.torso, cLeg = Lk.legs || o.pants;                 // у скина свои цвета верха и брюк
+  const tw = Lk.tw || 0.44, lw = Lk.lw || 0.13, gap = Lk.gap != null ? Lk.gap : 0.04, aw = Lk.aw || 0.1;
+  const hem = Lk.hem != null ? Lk.hem : 0.38, hrx = Lk.hrx || 0.148, hry = 0.155, hy = sl ? 0.5 : 0.98;
+  const T = sl ? { l: -0.4, r: 0.4, bot: 0.08, top: 0.38 } : { l: -tw / 2, r: tw / 2, bot: hem, top: 0.88 };
+  const k = heroPainter(g, x, fy, u, { o, sl, sw, t, hy, hrx, hry, T, tw, lw, aw });
 
   if (Lk.aura) Lk.aura(k);                                                    // свечение легендарных скинов — позади героя
   if (Lk.alpha) { g.save(); g.globalAlpha *= Lk.alpha; }
@@ -5322,7 +5331,7 @@ function paintHero(g, x, fy, u, o, pose) {
   if (Lk.alpha) g.restore();
 }
 
-/* ================= 3D-герои (пока Дэнвер, Кира, Марк и Голд: все их образы) =================
+/* ================= 3D-герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом и Аксель: все их образы) =================
    Свой маленький 3D на встроенном WebGL, без библиотек: модель рисуется на отдельный холст и картинкой кладётся туда же, где раньше
    был плоский спрайт, поэтому порядок объектов, спотыкание, приземление и прозрачность фантома работают как прежде.
    Только внешний вид: физика и хитбоксы не меняются. Нет WebGL, не собрался шейдер или потерян контекст — рисуется плоский герой. */
@@ -5504,6 +5513,9 @@ const HERO3D = (() => {
       TR(a0, b0, a1, b1, r, f) { this.R(this.tx(a0), this.ty(b1), (a1 - a0) * (T.r - T.l) / 2, (b1 - b0) * (T.top - T.bot), r, f); },
       ln(p, c, wd) { g.strokeStyle = c; g.lineWidth = wd * sx; g.lineCap = 'round'; g.beginPath(); g.moveTo(X(p[0]), Y(p[1])); for (let i = 2; i < p.length; i += 2) g.lineTo(X(p[i]), Y(p[i + 1])); g.stroke(); },
       pack() {},                                              // рюкзак в 3D — отдельная объёмная деталь
+      hoodBundle() {},                                        // капюшон — тоже
+      arc(cx, cy, rx, ry, a0, a1, c, wd) { g.strokeStyle = c; g.lineWidth = wd * sx; g.lineCap = 'round'; g.beginPath(); g.ellipse(X(cx), Y(cy), rx * sx, ry * sy, 0, -a1, -a0); g.stroke(); },
+      solid: true, t: 0, sw: 0, sway: 0, sway2: 0, hy: 0.98, nk: 0.9, hrx: 0.148, hry: 0.155, tw: T.r - T.l, aw: 0.1,
     };
   }
   const HRX = 0.148, HRY = 0.152, HRZ = 0.142, L1 = 0.19, L2 = 0.18, ANKLE = 0.08;
@@ -5518,6 +5530,17 @@ const HERO3D = (() => {
     gold2: { bot: 0.38, texY: 0.36, texH: 0.54, hipX: 0.1, shoulder: 0.226, limb: 1, footS: 1, hips: [0.163, 0.085, 0.104], hair: '#0f0f14', hairHi: '#33333d', female: false, nose: '#dfa366', capeZ: 0.135,
       rings: [[0.365, 0.001, 0.001], [0.372, 0.13, 0.085], [0.39, 0.182, 0.117], [0.43, 0.19, 0.123], [0.52, 0.177, 0.113], [0.62, 0.19, 0.123], [0.72, 0.213, 0.133], [0.80, 0.216, 0.127], [0.85, 0.183, 0.108], [0.885, 0.11, 0.078], [0.898, 0.001, 0.001]] },
   };
+  // остальные герои: фигура одного из первых с поправками
+  const like = (name, over) => Object.assign({}, HEROES[name], over);
+  Object.assign(HEROES, {
+    vega: like('denver', { hipX: 0.097, shoulder: 0.214, limb: 0.94, footS: 0.96, hips: [0.155, 0.09, 0.1], hair: '#2f6bff', hairHi: '#8db6ff', female: true, nose: '#a96f38', capeZ: 0.138 }),
+    phoenix: like('denver', { hair: '#c8400f', hairHi: '#ff7a2a', nose: '#e3ad84', capeZ: 0.138 }),
+    sky: like('kira', { hair: '#2e1f1b', hairHi: '#5a413a', nose: '#bf8a4a', capeZ: 0.13 }),
+    nord: like('mark', { shoulder: 0.244, limb: 1.1, hair: '#6b4a36', hairHi: '#8f6a50', nose: '#d9a585', capeZ: 0.155 }),
+    zara: like('kira', { hair: '#ff4fa3', hairHi: '#ff9ccf', nose: '#6e4228', capeZ: 0.13 }),
+    phantom2: like('kira', { female: false, hipX: 0.094, shoulder: 0.2, limb: 0.92, hair: '#d7dde8', hairHi: '#ffffff', nose: '#b4a49c', capeZ: 0.13 }),
+    axel: like('denver', { hair: '#14161c', hairHi: '#3b3f4a', nose: '#cf9a55' }),
+  });
   // спина и грудь образов (штанины рисуют те же функции, что и у плоского героя)
   const TORSO = {
     denver: {
@@ -5699,7 +5722,9 @@ const HERO3D = (() => {
       for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * 0.070 * sx, cy - 0.022 * sy); g.lineTo(cx + s * 0.092 * sx, cy - 0.034 * sy); g.moveTo(cx + s * 0.060 * sx, cy - 0.030 * sy); g.lineTo(cx + s * 0.074 * sx, cy - 0.045 * sy); g.stroke(); }
       el(0.003, -0.078, 0.024, 0.010, '#c4536a');
     }
-    return { torso: texture(tc), head: texture(hc), legL: legs[0], legR: legs[1] };
+    // ещё одна картинка по заказу (рисунок на плаще)
+    const paint = (w2, h2, bg, fn) => { const [c2, g2] = sheet(w2, h2); g2.fillStyle = bg; g2.fillRect(0, 0, w2, h2); fn(g2); return texture(c2); };
+    return { torso: texture(tc), head: texture(hc), legL: legs[0], legR: legs[1], paint };
   }
 
   /* ---------- сборка модели ---------- */
@@ -5760,10 +5785,10 @@ const HERO3D = (() => {
       B.P(B.ball(0.01, 0.01, 0.007), '#ffd34d', B.at(d * 0.086, 0.013, -(HRZ - 0.009)), 0.8));
     list.push(B.P(tube([[-0.016, 0.006, z - 0.004], [0.016, 0.006, z - 0.004]], 0.007, 6), color, null, 0.5));
   };
-  const goldCrown = (B, list, y, r, h, gem, n) => {           // корона: обод, зубцы с шариками и камни
+  const goldCrown = (B, list, y, r, h, gem, n, color) => {           // корона: обод, зубцы с шариками и камни
     const hoop = (q, at, rad) => tube(Array.from({ length: 19 }, (x, i) => { const a = i / 18 * TAU; return [q * Math.sin(a), at, q * Math.cos(a)]; }), rad, 5);
     const bead = ellipsoid(0.013, 0.013, 0.013, 0, TAU, 6, 5), stone = ellipsoid(0.02, 0.02, 0.011, 0, TAU, 8, 5);
-    const gold = '#ffcf33', band = grid(20, 1, (u, v) => { const a = u * TAU, q = r * (1 + 0.06 * v); return [q * Math.sin(a), y + v * h * 0.42, q * Math.cos(a), Math.sin(a), 0, Math.cos(a)]; });
+    const gold = color || '#ffcf33', band = grid(20, 1, (u, v) => { const a = u * TAU, q = r * (1 + 0.06 * v); return [q * Math.sin(a), y + v * h * 0.42, q * Math.cos(a), Math.sin(a), 0, Math.cos(a)]; });
     list.push(B.P(band, gold, null, 0.7, false), B.P(hoop(r + 0.004, y + 0.004, 0.009), gold, null, 0.7), B.P(hoop(r * 1.05, y + h * 0.42, 0.007), gold, null, 0.7));
     for (let i = 0; i < n; i++) {
       const a = i / n * TAU + PI / n, x = Math.sin(a) * r * 1.06, z = Math.cos(a) * r * 1.06;
@@ -5997,6 +6022,462 @@ const HERO3D = (() => {
     },
   };
 
+  /* ---------- остальные герои: образ — это список объёмных деталей ----------
+     Рисунки на туловище и штанинах берутся из плоского образа, а всё выступающее (волосы, шапки, плащи, крылья, наплечники…)
+     собирается из деталей ниже. Координаты деталей головы — от её центра, z > 0 — затылок. */
+  const backZ = (x, y) => HRZ * Math.sqrt(Math.max(0, 1 - (x / HRX) ** 2 - (y / HRY) ** 2));   // где затылок в этой точке
+  const ringAt = (H, y) => {                                  // половины ширины и толщины туловища на высоте y
+    const R = H.rings; let i = 1; while (i < R.length - 1 && R[i][0] < y) i++;
+    const a = R[i - 1], b = R[i], t = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0] || 1)));
+    return [lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  };
+  const spine = (B, y, out) => ringAt(B.H, y)[1] + (out || 0);                                  // z спины
+  const pairs = (p) => Array.from({ length: p.length / 2 }, (x, i) => [p[i * 2], p[i * 2 + 1]]);
+  const gem = (rx, ry, rz) => ellipsoid(rx, ry, rz, 0, TAU, 4, 4);                              // гранёный камень
+  const plateOf = (B, list, pts, z, color, gloss) => list.push(B.P(plate(pts, z, 0.007), color, null, gloss == null ? 0.2 : gloss, false));
+  const headHoop = (B, y, off, rad, color, gloss) => {        // обруч вокруг головы на высоте y
+    const q = Math.sqrt(Math.max(0.05, 1 - (y / (HRY + off)) ** 2));
+    B.out.head.push(B.P(hoop3((HRX + off) * q, (HRZ + off) * q, y, rad), color, null, gloss == null ? 0.25 : gloss));
+  };
+  const spike = (B, th, ph, len, r, up, color) => {           // прядь-шип: растёт из головы и тянется вверх (up < 0 — вниз)
+    const p = [HRX * Math.sin(th) * Math.sin(ph), HRY * Math.cos(th), HRZ * Math.sin(th) * Math.cos(ph)], n = norm([p[0] / (HRX * HRX), p[1] / (HRY * HRY), p[2] / (HRZ * HRZ)]);
+    const d = norm([n[0], n[1] + up, n[2] * 0.75]), pts = [0, 0.35, 0.7, 1].map((t) => [p[0] + d[0] * len * t, p[1] + d[1] * len * t, p[2] + d[2] * len * t + 0.2 * len * t * t]);
+    B.out.head.push(B.P(tube(pts, (q) => r * Math.pow(1 - q, 0.8) + 0.002, 6), color, null, 0.18));
+  };
+  const cone = (B, list, from, to, r, color, gloss) => list.push(B.P(tube([from, from.map((v, i) => lerp(v, to[i], 0.5)), to], (q) => r * (1 - q) + 0.002, 6), color, null, gloss == null ? 0.3 : gloss));
+  const legs = (B, fn) => { for (const d of [-1, 1]) { const side = d < 0 ? 'L' : 'R'; fn(d, B.out['cargo' + side], B.out['greave' + side]); } };
+
+  const KIT = {
+    /* волосы */
+    hair(B, kind, extra, push) {
+      const H = B.H, head = B.out.head;
+      const cap = (color, edge) => head.push(B.P(shell(0.015, edge || ((f, ph) => (f > 0 ? lerp(-0.01, -0.1, f) : lerp(-0.01, 0.082, -f)) + 0.007 * Math.sin(ph * 9))), color, null, 0.12, false));
+      const nape = (color) => { for (let i = 0; i < 6; i++) spike(B, 1.72, -0.95 + i * 0.38, 0.055, 0.036, -1.6, color); };
+      const flow = () => {                                    // длинные розовые волосы за спиной
+        head.push(B.P(blob(0.165, 0.145, 0.046, 0.6, 0.6, 16, 10), H.hair, B.at(0, -0.075, 0.108), 0.14));
+        for (const d of [-1, 1]) head.push(B.P(tube([[d * 0.135, 0.03, 0.06], [d * 0.172, -0.09, 0.085], [d * 0.148, -0.225, 0.12]], (q) => 0.04 * (1 - q * 0.6), 6), H.hair, null, 0.14),
+          B.P(tube([[d * 0.05, 0.0, 0.156], [d * 0.075, -0.09, 0.162], [d * 0.065, -0.19, 0.152]], 0.008, 6), H.hairHi, null, 0.3, false));
+      };
+      if (kind === 'vega') {
+        cap(H.hair);
+        for (let i = 0; i < 9; i++) spike(B, 0.45 + (i % 3) * 0.28, -2.2 + i * 0.55, 0.055, 0.04, 0.25, i % 4 === 1 ? H.hairHi : H.hair);
+        for (let i = 0; i < 4; i++) spike(B, 0.15, -2.3 + i * 1.55, 0.05, 0.038, 0.4, H.hair);
+        nape(H.hair);
+      } else if (kind === 'phoenix') {
+        cap(H.hair);
+        for (let i = 0; i < 9; i++) spike(B, 0.55 + (i % 2) * 0.28, -2.0 + i * 0.5, 0.095, 0.042, 0.7, i % 2 ? H.hair : H.hairHi);
+        for (let i = 0; i < 5; i++) spike(B, 0.18, -2.5 + i * 1.25, 0.11, 0.044, 0.9, H.hair);
+        nape(H.hair);
+      } else if (kind === 'sky' || kind === 'braids') {
+        if (kind === 'sky') {
+          cap(H.hair);
+          head.push(B.P(tube(Array.from({ length: 9 }, (x, i) => { const th = lerp(-0.4, 1.7, i / 8); return [0, (HRY + 0.02) * Math.cos(th), (HRZ + 0.02) * Math.sin(th)]; }), 0.007, 6), H.hairHi, null, 0.2, false));
+        }
+        const knot = ellipsoid(0.038, 0.04, 0.035, 0, TAU, 8, 6);
+        for (const d of [-1, 1]) {
+          for (let i = 0; i < 6; i++) head.push(B.P(knot, i % 2 ? '#3a2823' : '#2e1f1b', B.at(d * (0.092 - i * 0.004), -0.055 - i * 0.055, 0.105 + i * 0.013 + (push || 0) * Math.min(1, i / 2)), 0.2));
+          head.push(B.P(B.ball(0.028, 0.028, 0.028), extra, B.at(d * 0.068, -0.39, 0.182 + (push || 0)), 0.4));
+        }
+      } else if (kind === 'nord') { cap(H.hair); nape(H.hair); }
+      else if (kind === 'nape') nape(extra || H.hair);
+      else if (kind === 'zara') {
+        cap(H.hair); flow();
+        for (const d of [-1, 1]) head.push(B.P(tube([[d * 0.05, HRY + 0.012, -0.05], [d * 0.11, 0.11, 0.05], [d * 0.12, 0.02, 0.1]], 0.009, 6), H.hairHi, null, 0.3, false));
+      } else if (kind === 'zaraFlow') flow();
+      else if (kind === 'phantom') {
+        cap(H.hair);
+        for (let i = 0; i < 8; i++) spike(B, 0.55 + (i % 2) * 0.3, -2.2 + i * 0.63, 0.075, 0.04, 0.2, i % 3 === 1 ? H.hairHi : H.hair);
+        for (let i = 0; i < 4; i++) spike(B, 0.2, -2.4 + i * 1.6, 0.075, 0.04, 0.35, H.hair);
+        nape(H.hair);
+      } else if (kind === 'axel') {
+        cap(H.hair, slope(-0.035, 0.012, 0.09));
+        head.push(B.P(B.ball(0.128, 0.066, 0.122), H.hair, B.at(0, 0.103, 0.004), 0.2));
+        for (let i = 0; i < 5; i++) spike(B, 0.35, -1.4 + i * 0.7, 0.035, 0.03, 0.1, i % 2 ? H.hairHi : H.hair);
+      }
+    },
+    /* головные уборы и то, что на лице */
+    headBand(B, color, y, t, glow, off) { headHoop(B, (y || 0.055) - (t || 0.042) / 2, off || 0.024, (t || 0.042) / 2, color, glow ? 2 : 0.25); },
+    capBack(B, crown, trim) {
+      const edge = slope(0.02, 0.035, 0.085);
+      B.out.head.push(B.P(shell(0.03, edge), crown, null, 0.15, false), B.P(rim(0.03, edge, 0.009), trim, null, 0.3),
+        B.P(B.ball(0.11, 0.016, 0.085), trim, chain(B.at(0, 0.012, HRZ + 0.07), M4.RX(0.25)), 0.3),
+        B.P(B.ball(0.05, 0.03, 0.012), B.skin, B.at(0, 0.064, HRZ + 0.028), 0.05), B.P(blob(0.055, 0.009, 0.012, 0.5, 0.5, 10, 6), trim, B.at(0, 0.052, HRZ + 0.038), 0.3),
+        B.P(B.ball(0.02, 0.014, 0.02), trim, B.at(0, HRY + 0.031, 0), 0.3));
+    },
+    bubble(B, ring, seal) {                                   // стекло шлема — кольцом, чтобы голова была видна
+      const R = 0.21, turn = (r, z) => (i, n, a0, a1) => { const q = lerp(a0, a1, i / n); return [r * Math.sin(q), 0.012 + r * Math.cos(q), z]; };
+      const arcOf = (r, z, a0, a1, n) => Array.from({ length: n + 1 }, (x, i) => turn(r, z)(i, n, a0, a1));
+      B.out.head.push(B.P(tube(arcOf(R, 0, 0, TAU, 32), 0.012, 6), ring, null, 0.6),
+        B.P(tube(arcOf(0.168, 0.125, -1.25, -0.3, 8), 0.008, 5), '#ffffff', null, 2, false),
+        B.P(torus(0.118, 0.022, 20, 6), seal, B.flat(B.at(0, -0.136, 0)), 0.3), B.P(torus(0.122, 0.008, 20, 6), ring, B.flat(B.at(0, -0.158, 0)), 0.6));
+    },
+    antenna(B) {
+      B.out.head.push(B.P(tube([[0.13, 0.155, 0.02], [0.19, 0.27, 0.03]], 0.008, 6), '#8f97a8', null, 0.5), B.P(B.ball(0.022, 0.022, 0.022), '#ff5a4d', B.at(0.193, 0.276, 0.031), 2, false));
+    },
+    tiara(B, color, stone) {
+      const side = Array.from({ length: 13 }, (x, i) => { const a = lerp(0.5, PI - 0.5, i / 12); return [(HRX + 0.016) * Math.cos(a), (HRY + 0.014) * Math.sin(a), 0.012]; });
+      B.out.head.push(B.P(tube(side, 0.014, 6), color, null, 0.7), B.P(gem(0.032, 0.058, 0.018), color, B.at(0, HRY + 0.04, 0.02), 0.8), B.P(gem(0.018, 0.032, 0.022), stone, B.at(0, HRY + 0.04, 0.026), 0.9));
+      for (const d of [-1, 1]) B.out.head.push(B.P(gem(0.02, 0.034, 0.014), color, B.at(d * 0.078, HRY + 0.01, 0.022), 0.8), B.P(gem(0.01, 0.014, 0.016), stone, B.at(d * 0.078, HRY + 0.01, 0.027), 0.9));
+    },
+    halo(B, color) { B.out.head.push(B.P(torus(0.115, 0.012, 24, 6), color, B.flat(B.at(0, HRY + 0.098, 0)), 2, false)); },
+    goggles(B, strap, frame, lens, y) {
+      const top = y == null ? 0.07 : y;
+      headHoop(B, top - 0.021, 0.036, 0.018, strap);
+      for (const d of [-1, 1]) {
+        const m = chain(M4.RY(d * 0.5), B.at(0, top - 0.02, HRZ + 0.046));
+        B.out.head.push(B.P(torus(0.04, 0.012, 14, 6), frame, m, 0.4), B.P(B.ball(0.032, 0.032, 0.012), lens, m, 0.9, false));
+      }
+    },
+    helmet(B, color, stripe, band) {
+      const edge = slope(-0.075, -0.025, 0.082);
+      B.out.head.push(B.P(shell(0.042, edge), color, null, 0.5, false), B.P(rim(0.044, edge, 0.016), band, null, 0.35));
+      if (stripe) B.out.head.push(B.P(tube(Array.from({ length: 13 }, (x, i) => { const th = lerp(-0.9, 1.85, i / 12); return [0, (HRY + 0.047) * Math.cos(th), (HRZ + 0.047) * Math.sin(th)]; }), 0.022, 6), stripe, null, 0.4));
+      for (const d of [-1, 1]) B.out.head.push(B.P(B.ball(0.02, 0.028, 0.028), band, B.at(d * (HRX + 0.045), 0.002, 0), 0.6));
+    },
+    knightHelm(B, color, hi, dark) {
+      const edge = slope(-0.11, -0.06, 0.075);
+      B.out.head.push(B.P(shell(0.036, edge), color, null, 0.7, false), B.P(rim(0.038, edge, 0.012), dark, null, 0.5),
+        B.P(tube(Array.from({ length: 13 }, (x, i) => { const th = lerp(-0.85, 1.9, i / 12); return [0, (HRY + 0.042) * Math.cos(th), (HRZ + 0.042) * Math.sin(th)]; }), 0.014, 6), hi, null, 0.7));
+      headHoop(B, 0.004, 0.04, 0.015, dark, 0.5); headHoop(B, -0.082, 0.04, 0.019, hi, 0.7);
+      for (const x of [-0.1, 0, 0.1]) B.out.head.push(B.P(B.ball(0.012, 0.012, 0.01), dark, B.at(x, -0.108, backZ(x, -0.108) + 0.04), 0.6));
+    },
+    beanie(B, color, fold, pom, rib) {
+      const edge = slope(0.01, 0.035, 0.08);
+      B.out.head.push(B.P(shell(0.034, edge), color, null, 0.05, false), B.P(rim(0.038, edge, 0.029), fold, null, 0.08));
+      for (const ph of [-1.1, -0.55, 0, 0.55, 1.1]) B.out.head.push(B.P(tube([0.3, 0.55, 0.8, 1.05].map((th) => [(HRX + 0.037) * Math.sin(th) * Math.sin(ph), (HRY + 0.037) * Math.cos(th), (HRZ + 0.037) * Math.sin(th) * Math.cos(ph)]), 0.008, 5), rib || fold, null, 0.05, false));
+      if (pom) B.out.head.push(B.P(B.ball(0.064, 0.06, 0.064), pom, B.at(0, HRY + 0.085, 0), 0.05));
+    },
+    furHat(B, color, fur, shade) {
+      const edge = slope(0.02, 0.04, 0.08), tuftBall = ellipsoid(0.037, 0.034, 0.037, 0, TAU, 8, 6);
+      B.out.head.push(B.P(shell(0.038, edge), color, null, 0.05, false));
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; B.out.head.push(B.P(tuftBall, i % 2 ? shade : fur, B.at(Math.sin(a) * 0.163, 0.058 + (i % 2) * 0.008, Math.cos(a) * 0.157), 0)); }
+      for (const d of [-1, 1]) B.out.head.push(B.P(blob(0.032, 0.085, 0.048, 0.6, 0.7, 10, 8), color, B.at(d * (HRX + 0.022), -0.012, 0.014), 0.05), B.P(tuftBall, fur, B.at(d * (HRX + 0.022), -0.11, 0.016), 0));
+    },
+    crown(B, color, stone, h, w) { goldCrown(B, B.out.head, 0.1, w * 1.1, h, stone, 6, color); },
+    veil(B, color, trim, coin, wide) {
+      const at2 = (u, v) => { const a = u * 2 - 1; return [a * lerp(0.085, wide || 0.23, v), lerp(HRY + 0.022, -0.33, v) - 0.03 * a * a * (1 - v), lerp(0.02, 0.205, Math.sqrt(Math.min(1, v * 3.2))) - 0.065 * a * a * (1 - v * 0.7)]; };
+      const sheet = grid(12, 8, (u, v) => { const p = at2(u, v); return [p[0], p[1], p[2], (u - 0.5) * 0.8, 0.3, 1]; });
+      B.out.head.push(B.P(sheet, color, null, 0.08, false), B.P(tube(Array.from({ length: 13 }, (x, i) => at2(i / 12, 1)), 0.009, 6), trim, null, 0.5),
+        B.P(tube(Array.from({ length: 9 }, (x, i) => at2(0, i / 8)), 0.008, 5), trim, null, 0.5), B.P(tube(Array.from({ length: 9 }, (x, i) => at2(1, i / 8)), 0.008, 5), trim, null, 0.5));
+      for (let i = 0; i < 7; i++) { const p = at2(i / 6, 1); B.out.head.push(B.P(B.ball(0.016, 0.02, 0.01), coin, B.at(p[0], p[1] - 0.022, p[2]), 0.8)); }
+      headHoop(B, 0.07, 0.03, 0.012, trim, 0.6);
+    },
+    hood(B, color, seam, trim) {
+      const edge = slope(-0.128, -0.085, 0.082);
+      B.out.head.push(B.P(shell(0.045, edge, 30, 12), color, null, 0.05), B.P(rim(0.047, edge, 0.012), trim),
+        B.P(tube([[0, HRY + 0.047, -0.01], [0, HRY * 0.75, HRZ * 0.75 + 0.05], [0, 0, HRZ + 0.049], [0, -0.11, HRZ * 0.75 + 0.035]], 0.008, 6), seam));
+    },
+    visor(B, color, lens, core) {
+      headHoop(B, 0.028, 0.022, 0.019, '#0c0d12'); headHoop(B, 0.004, 0.026, 0.006, color, 2);
+      for (const d of [-1, 1]) B.out.head.push(B.P(blob(0.02, 0.048, 0.042, 0.6, 0.6, 10, 8), lens, B.at(d * (HRX + 0.034), 0.028, 0), 0.9), B.P(blob(0.012, 0.028, 0.024, 0.6, 0.6, 8, 6), core || color, B.at(d * (HRX + 0.052), 0.028, 0), 2, false));
+    },
+    mask(B, color, metal, face) {
+      headHoop(B, 0.012, 0.022, 0.013, color);
+      for (const d of [-1, 1]) B.out.head.push(B.P(blob(0.02, 0.052, 0.036, 0.6, 0.6, 10, 8), color, B.at(d * (HRX + 0.014), -0.012, 0.004)));
+      B.out.head.push(B.P(blob(0.028, 0.016, 0.012, 0.5, 0.5, 10, 6), metal, B.at(0, 0.014, HRZ + 0.032), 0.7),
+        B.P(blob(0.088, 0.046, 0.022, 0.7, 0.7, 14, 8), face || color, B.at(0, -0.073, -(HRZ - 0.011)), 0.15));
+    },
+    phones(B, color, ring, size) {
+      const band = Array.from({ length: 15 }, (x, i) => { const a = lerp(0.1, PI - 0.1, i / 14); return [(HRX + 0.047) * Math.cos(a), (HRY + 0.06) * Math.sin(a) - 0.008, 0.012]; });
+      B.out.head.push(B.P(tube(band, 0.016), color, null, 0.4));
+      for (const d of [-1, 1]) B.out.head.push(B.P(blob(0.033, 0.07 * size, 0.06 * size, 0.75, 0.85, 14, 8), color, B.at(d * (HRX + 0.036), -0.008, 0.012), 0.4), B.P(torus(0.037, 0.0085, 14, 6), ring, chain(B.at(d * (HRX + 0.068), -0.008, 0.012), M4.RY(PI / 2)), 0.4));
+    },
+    beret(B, color, band) {
+      B.out.head.push(B.P(B.ball(0.182, 0.056, 0.172), color, B.at(-0.02, 0.148, 0.004), 0.1), B.P(B.ball(0.019, 0.019, 0.019), band, B.at(-0.02, 0.21, 0.004), 0.1));
+      headHoop(B, 0.11, 0.024, 0.017, band, 0.1);
+    },
+    earrings(B, color) { for (const d of [-1, 1]) B.out.head.push(B.P(B.ball(0.02, 0.026, 0.02), color, B.at(d * (HRX + 0.03), -0.078, 0), 0.8)); },
+    headFlame(B, x, y, w, h, c1, c2) {                         // язык пламени на затылке
+      const z = backZ(x, y) + 0.034, tongue = (dz, q, hh, color, gloss) => B.out.head.push(B.P(tube([[x, y, z + dz], [x - w * 0.3, y + hh * 0.42, z + dz + 0.016], [x + w * 0.22, y + hh * 0.72, z + dz + 0.004], [x, y + hh, z + dz - 0.012]], (t) => w * q * Math.pow(1 - t, 0.7) + 0.002, 6), color, null, gloss, false));
+      tongue(0, 1, h, c1, 0.6); tongue(0.016, 0.55, h * 0.62, c2, 2);
+    },
+    headStar(B, x, y, r, color, four, out) { plateOf(B, B.out.head, four ? sparkPts(x, y, r) : starPts(x, y, r, r * 0.45), backZ(x, y) + (out || 0.042), color, 2); },
+    headDiamond(B, x, y, w, h, color, out) { B.out.head.push(B.P(gem(w, h, w * 0.6), color, B.at(x, y, backZ(x, y) + (out || 0.04)), 0.9)); },
+    headBox(B, x, y, w, h, color) { B.out.head.push(B.P(blob(w / 2, h / 2, 0.012, 0.5, 0.5, 10, 6), color, B.at(x, y, backZ(x, y) + 0.04), 0.3)); },
+    headCloud(B, color) {
+      const puff = ellipsoid(0.026, 0.022, 0.016, 0, TAU, 8, 6);
+      for (const d of [-1, 1]) for (const [dx, dy] of [[0, 0.012], [0.026, -0.006], [-0.026, -0.006]]) { const x = d * 0.082 + dx, y = 0.082 + dy; B.out.head.push(B.P(puff, color, B.at(x, y, backZ(x, y) + 0.04), 0.1)); }
+    },
+    headBolt(B, x, y, q, color, r) {                           // молния ломаной трубкой
+      const at2 = (dx, dy) => { const px = x + dx * q, py = y + dy * q; return [px, py, backZ(px, py) + 0.036]; };
+      B.out.head.push(B.P(tube([at2(0.02, 0.13), at2(-0.045, 0.0), at2(0.035, 0.01), at2(-0.025, -0.12)], r || 0.012 * q + 0.004, 5), color, null, 2, false));
+    },
+    icePeaks(B, color, hi) {
+      for (let i = -2; i <= 2; i++) { const x = i * 0.058, h = 0.14 - Math.abs(i) * 0.03, y = HRY + 0.018 - Math.abs(i) * 0.016; cone(B, B.out.head, [x, y, 0], [x + i * 0.016, y + h, 0.012], 0.03, i % 2 ? color : hi, 0.8); }
+    },
+    sideFins(B, shapes, color, glow) {                         // пластины по бокам шлема: контур задан для правой стороны
+      for (const d of [-1, 1]) shapes.forEach((shape, i) => plateOf(B, B.out.head, pairs(shape).map(([x, y]) => [d * (HRX + x), y]), 0.012 + i * 0.01, color[i], 0.6));
+      if (glow) for (const d of [-1, 1]) B.out.head.push(B.P(tube([[d * (HRX + 0.012), 0.055, 0.028], [d * (HRX + 0.058), 0.118, 0.028]], 0.008, 5), glow, null, 2, false));
+    },
+    feathers(B, c1, c2) {                                      // перья-крылышки у висков
+      for (const d of [-1, 1]) for (let i = 0; i < 3; i++) {
+        const x = d * (HRX - 0.004), y = 0.055, len = 0.12 - i * 0.022, a = PI / 2 - d * (0.78 + i * 0.4), dx = Math.cos(a), dy = Math.sin(a);
+        plateOf(B, B.out.head, [[x, y], [x + dx * len * 0.5 - dy * len * 0.28, y + dy * len * 0.5 + dx * len * 0.28], [x + dx * len, y + dy * len], [x + dx * len * 0.5 + dy * len * 0.28, y + dy * len * 0.5 - dx * len * 0.28]], 0.04 + i * 0.006, i % 2 ? c2 : c1, 0.4);
+      }
+    },
+
+    /* спина, грудь и пояс */
+    chain(B, color) {
+      const z = (y) => -(ringAt(B.H, y)[1] + 0.008);
+      B.out.gear.push(B.P(torus(0.074, 0.008, 20, 6), color, B.flat(B.at(0, 0.893, 0)), 0.8),
+        B.P(tube([[-0.075, 0.89, -0.072], [-0.047, 0.842, z(0.84)], [0, 0.81, z(0.81)], [0.047, 0.842, z(0.84)], [0.075, 0.89, -0.072]], 0.009, 6), color, null, 0.8));
+    },
+    collarHigh(B, color, trim) { B.out.gear.push(B.P(torus(0.081, 0.028), color, B.flat(B.at(0, 0.9, 0)), 0.18), B.P(torus(0.088, 0.009, 16, 6), trim, B.flat(B.at(0, 0.927, 0)), 0.3)); },
+    furCollar(B, color, shade, r) {
+      const q = r || 0.045, puff = ellipsoid(q, q * 0.86, q, 0, TAU, 8, 6);
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; B.out.gear.push(B.P(puff, i % 2 ? color : shade, B.at(Math.sin(a) * 0.122, 0.868 + (i % 2) * 0.008, Math.cos(a) * 0.098), 0)); }
+    },
+    scarf(B, color, stripe, long) {
+      const z = (y, out) => spine(B, y, out), end = 0.86 - long;
+      B.out.gear.push(B.P(torus(0.085, 0.035), color, B.flat(B.at(0, 0.886, 0)), 0.05), B.P(torus(0.092, 0.01, 16, 6), stripe, B.flat(B.at(0, 0.86, 0)), 0.05),
+        B.P(tube([[0.05, 0.88, 0.09], [0.085, 0.81, z(0.81, 0.042)], [0.1, lerp(0.81, end, 0.55), z(0.7, 0.048)], [0.11, end, z(end, 0.052)]], 0.034, 8), color, null, 0.05),
+        ...[0.04, 0.085].map((up) => B.P(torus(0.035, 0.008, 12, 5), stripe, B.flat(B.at(0.108, end + up, z(end + up, 0.05))), 0.05)),
+        ...[-1, 0, 1].map((i) => B.P(tube([[0.11 + i * 0.022, end, z(end, 0.052)], [0.11 + i * 0.026, end - 0.052, z(end, 0.052)]], 0.007, 5), color, null, 0.05)));
+    },
+    hoodDown(B, color, dark, size) {
+      const q = Math.min(size || 1, 1.3);
+      B.out.gear.push(B.P(blob(0.152 * q, 0.064 * q, 0.058 * q, 0.8, 0.8, 18, 10), color, B.at(0, 0.842, spine(B, 0.845, 0.022)), 0.1),
+        B.P(B.ball(0.108 * q, 0.035, 0.042), dark, B.at(0, 0.884, spine(B, 0.884, 0.042)), 0.1));
+    },
+    bandana(B, color, band) {
+      const z = spine(B, 0.82, 0.022);
+      plateOf(B, B.out.gear, [[-0.17, 0.885], [0.17, 0.885], [0.05, 0.75], [0, 0.71], [-0.05, 0.75]], z, color, 0.08);
+      B.out.gear.push(B.P(torus(0.083, 0.025), band, B.flat(B.at(0, 0.89, 0)), 0.1), B.P(tube([[-0.16, 0.875, z], [0, 0.89, z + 0.008], [0.16, 0.875, z]], 0.011, 5), band));
+    },
+    wings(B, c1, c2, vein) {
+      for (const d of [-1, 1]) for (let i = 0; i < 5; i++) {
+        const y = 0.8, tipX = d * (0.54 - i * 0.045), tipY = y + 0.2 - i * 0.125, z = spine(B, 0.72, 0.02) + i * 0.007;
+        plateOf(B, B.out.gear, [[d * 0.105, y - i * 0.055], [d * 0.27, y + 0.1 - i * 0.08], [tipX, tipY], [d * 0.23, y - 0.07 - i * 0.07]], z, i % 2 ? c2 : c1, 0.5);
+        B.out.gear.push(B.P(tube([[d * 0.135, y - i * 0.055, z + 0.012], [tipX * 0.86, tipY - 0.012, z + 0.012]], 0.006, 5), vein, null, 2, false));
+      }
+    },
+    jetpack(B, shellC, metal, hot, core) {
+      const z = spine(B, 0.68, 0.05);
+      B.out.gear.push(B.P(blob(0.128, 0.122, 0.056, 0.55, 0.55, 18, 10), shellC, B.at(0, 0.68, z), 0.5), B.P(blob(0.07, 0.026, 0.04, 0.5, 0.5, 12, 6), metal, B.at(0, 0.545, z), 0.6));
+      for (const d of [-1, 1]) B.out.gear.push(B.P(capsule(0.052, 0.048, 0.26), metal, B.at(d * 0.152, 0.8, z + 0.008), 0.7), B.P(torus(0.048, 0.012, 14, 6), shellC, B.flat(B.at(d * 0.152, 0.54, z + 0.008)), 0.4),
+        B.P(capsule(0.038, 0.004, 0.11), hot, B.at(d * 0.152, 0.526, z + 0.008), 2, false), B.P(capsule(0.02, 0.003, 0.07), core, B.at(d * 0.152, 0.522, z + 0.02), 2, false));
+      B.out.gear.push(B.P(tube([[0.014, 0.75, z + 0.06], [-0.035, 0.665, z + 0.064], [0.028, 0.672, z + 0.064], [-0.018, 0.585, z + 0.06]], 0.011, 5), '#ffd34d', null, 2, false));
+    },
+    tanks(B, color, capC, hose) {
+      const z = spine(B, 0.7, 0.058);
+      for (const d of [-1, 1]) B.out.gear.push(B.P(capsule(0.056, 0.056, 0.25), color, B.at(d * 0.088, 0.8, z), 0.6), B.P(torus(0.052, 0.012, 14, 6), capC, B.flat(B.at(d * 0.088, 0.815, z)), 0.4), B.P(torus(0.052, 0.014, 14, 6), capC, B.flat(B.at(d * 0.088, 0.545, z)), 0.4));
+      B.out.gear.push(B.P(tube([[-0.088, 0.85, z], [-0.05, 0.9, z - 0.02], [0.05, 0.9, z - 0.02], [0.088, 0.85, z]], 0.015, 6), hose, null, 0.3));
+    },
+    quiver(B) {
+      const z = spine(B, 0.62, 0.05);
+      B.out.gear.push(B.P(tube([[-0.09, 0.45, z], [0.0, 0.62, z + 0.01], [0.085, 0.78, z]], 0.046, 10), '#6b4526', null, 0.1),
+        ...[[0.082, 0.775], [-0.068, 0.49]].map(([x, y]) => B.P(torus(0.048, 0.01, 14, 6), '#c9a063', chain(B.at(x, y, z + 0.002), M4.RZ(-0.5)), 0.3)));
+      for (let i = 0; i < 4; i++) {
+        const x = 0.06 + i * 0.026, top = [x + 0.075, 0.915 - i * 0.008, z + 0.006 * i];
+        B.out.gear.push(B.P(tube([[x, 0.78, z], top], 0.007, 5), '#d8c29a', null, 0.1));
+        plateOf(B, B.out.gear, [[top[0] - 0.022, top[1] - 0.012], [top[0] + 0.004, top[1] + 0.028], [top[0] + 0.018, top[1] - 0.022]], top[2] + 0.01, '#d6322a');
+      }
+    },
+    shield(B, base, edge, mark) {
+      const z = spine(B, 0.64, 0.035), y = 0.62, outline = (k) => [[-0.18, 0.17], [0.18, 0.17], [0.17, -0.04], [0, -0.23], [-0.17, -0.04]].map(([px, py]) => [px * k, y + py * k]);
+      B.out.gear.push(B.P(plate(outline(1), z, 0.02), edge, null, 0.6, false), B.P(plate(outline(0.8), z + 0.016, 0.022), base, null, 0.5, false));
+      for (let i = 0; i < 3; i++) { const q = i * PI / 3, dx = Math.cos(q) * 0.085, dy = Math.sin(q) * 0.085; B.out.gear.push(B.P(tube([[-dx, y - dy, z + 0.044], [0, y, z + 0.05], [dx, y + dy, z + 0.044]], 0.01, 5), mark, null, 0.8, false)); }
+    },
+    satchel(B, color, flap, x, y) {
+      const z = spine(B, y, 0.026);
+      B.out.gear.push(B.P(blob(0.07, 0.066, 0.038, 0.55, 0.55, 14, 8), color, B.at(x, y, z), 0.12), B.P(blob(0.074, 0.028, 0.043, 0.6, 0.55, 14, 6), flap, B.at(x, y + 0.044, z), 0.15),
+        B.P(B.ball(0.014, 0.014, 0.01), '#e8d3a0', B.at(x, y + 0.02, z + 0.045), 0.6));
+    },
+    disc(B, x, y, r, color, hi) {
+      const z = spine(B, y, 0.02);
+      B.out.gear.push(B.P(B.ball(r, r, r * 0.42), color, B.at(x, y, z), 0.5), B.P(torus(r * 0.62, 0.008, 16, 6), hi, B.at(x, y, z + r * 0.34), 0.4), B.P(capsule(0.016, 0.016, 0.02), hi, B.at(x, y + r + 0.02, z), 0.3));
+    },
+    brooch(B, y, w, h, color) { const z = spine(B, y, 0.036); B.out.gear.push(B.P(gem(w, h, w * 0.55), color, B.at(0, y, z), 0.9)); },
+    skirtGems(B, color, len, w) {                              // камни по подолу платья
+      const H = B.H, y = Math.max(0.15, H.bot - len * (0.88 - H.bot)) + 0.06, rx = Math.max(H.hips[0] + 0.046, w * B.tw / 2 * 0.92) * 0.96, rz = (H.hips[2] + 0.04) + (rx - H.hips[0] - 0.024) * 0.8;
+      for (let i = 0; i < 10; i++) { const q = i / 10 * TAU; B.out.skirt.push(B.P(gem(0.022, 0.036, 0.012), color, chain(B.at(rx * Math.sin(q), y, rz * Math.cos(q)), M4.RY(q)), 0.9)); }
+    },
+    helmetVents(B, color) { for (const x of [-0.085, 0, 0.085]) B.out.head.push(B.P(blob(0.018, 0.02, 0.07, 0.6, 0.6, 8, 6), color, B.at(x, HRY + 0.04 - Math.abs(x) * 0.35, 0.02), 0.2)); },
+    pouches(B, color, flap) {
+      for (const x of [-0.11, 0.11]) { const z = spine(B, 0.45, 0.02); B.out.gear.push(B.P(blob(0.042, 0.048, 0.028, 0.5, 0.5, 10, 8), color, B.at(x, 0.445, z), 0.12), B.P(blob(0.045, 0.015, 0.031, 0.5, 0.5, 10, 6), flap, B.at(x, 0.492, z), 0.15)); }
+    },
+    wheel(B, tire, rimC) {                                     // запасное колесо на спине
+      const z = spine(B, 0.66, 0.045), m = B.at(0, 0.66, z);
+      B.out.gear.push(B.P(torus(0.135, 0.028, 26, 8), tire, m, 0.15), B.P(torus(0.098, 0.01, 22, 6), rimC, m, 0.7), B.P(B.ball(0.028, 0.028, 0.022), rimC, m, 0.7));
+      for (let i = 0; i < 6; i++) { const q = i * PI / 3; B.out.gear.push(B.P(tube([[0, 0.66, z], [Math.cos(q) * 0.096, 0.66 + Math.sin(q) * 0.096, z]], 0.006, 5), rimC, null, 0.7, false)); }
+    },
+    beads(B, color) {                                          // монетки на поясе
+      for (let i = 0; i < 9; i++) { const a = -1.25 + i * 0.3125, R = ringAt(B.H, 0.44); B.out.gear.push(B.P(B.ball(0.02, 0.024, 0.01), color, chain(B.at(Math.sin(a) * (R[0] + 0.012), 0.42 - (i % 2) * 0.012, Math.cos(a) * (R[1] + 0.012)), M4.RY(a)), 0.8)); }
+    },
+    wingPads(B, color, edge) {                                 // «крылышки» на плечах
+      for (const d of [-1, 1]) {
+        const pts = [[d * 0.07, 0.835], [d * 0.22, 0.965], [d * 0.262, 0.8], [d * 0.13, 0.765]], z = spine(B, 0.82, 0.028);
+        plateOf(B, B.out.gear, pts, z, color, 0.5);
+        B.out.gear.push(B.P(tube([...pts, pts[0]].map(([x, y]) => [x, y, z + 0.008]), 0.008, 5), edge, null, 0.6, false));
+      }
+    },
+    skirt(B, color, trim, len, w, jag) {                        // расклешённый низ куртки или платья
+      const H = B.H, top = 0.485, yb = Math.max(0.15, H.bot - len * (0.88 - H.bot));
+      const rx0 = H.hips[0] + 0.024, rz0 = H.hips[2] + 0.026, rx1 = Math.max(rx0 + 0.022, w * B.tw / 2 * 0.92), rz1 = rz0 + (rx1 - rx0) * 0.8 + 0.014;
+      const at2 = (u, v) => { const q = u * TAU, rx = lerp(rx1, rx0, v), rz = lerp(rz1, rz0, v), y = lerp(yb - (jag && Math.round(u * 28) % 2 ? jag : 0), top, v); return [rx * Math.sin(q), y, rz * Math.cos(q), Math.sin(q), 0.2, Math.cos(q)]; };
+      B.out.skirt.push(B.P(grid(28, 3, at2), color, null, 0.08, false), B.P(tube(Array.from({ length: 29 }, (x, i) => at2(i / 28, 0).slice(0, 3)), 0.014, 6), trim || color));
+    },
+    cape(B, color, o) {                                        // плащ с тем же рисунком, что на спине плоского героя
+      const H = B.H, tw = B.tw, TB = { l: -tw / 2, r: tw / 2, bot: H.bot, top: 0.88 }, ty = (v) => TB.bot + v * (TB.top - TB.bot);
+      const top = Math.min(0.22, (o.top || 0.95) * tw / 2), bot = Math.min(0.34, (o.bot || 1.45) * tw / 2), yt = ty(1.02), yb = ty(-(o.len == null ? 0.55 : o.len));
+      const len = Math.min(0.72, 0.875 - Math.max(yb, 0.14)), jag = o.jag ? 0.075 : 0;
+      const at2 = (u, v) => {
+        const q = u * 2 - 1, half = lerp(top, bot, v);
+        return [q * half, -v * (len - (jag && v > 0.99 && Math.round(u * 16) % 2 ? jag : 0)), 0.012 + 0.045 * v + 0.02 * Math.cos(q * PI * 2.5) * v - 0.045 * q * q * (1 - v)];
+      };
+      const sheet = grid(16, 8, (u, v) => { const p = at2(u, v); return [p[0], p[1], p[2], -0.35 * Math.sin((u * 2 - 1) * PI * 2.5) * v, 0.1, 1]; });
+      setUV(sheet, (x, y) => [Math.max(0.002, Math.min(0.998, (x + bot) / (2 * bot))), Math.max(0.002, Math.min(0.998, 1 + y / len))]);
+      const tex = B.paint(256, 256, color, (g) => { const k = painter(g, 0, 0, 256, 256, -bot, yb, 2 * bot, yt - yb, TB, B.D.look.lw, B.D); k.solid = false; B.D.look.body(k); });
+      B.out.art = textured(sheet, tex, 0.06);
+      const trim = o.trim || color, edge = (u) => tube(Array.from({ length: 9 }, (x, i) => at2(u, i / 8)), 0.011, 6);
+      B.out.cape.push(B.P(edge(0), trim), B.P(edge(1), trim), B.P(tube(Array.from({ length: 17 }, (x, i) => at2(i / 16, 1)), 0.01, 6), trim));
+    },
+
+    /* руки (одна сетка на обе) */
+    armBand(B, h, color, t, glow) {                            // h — на сколько ниже плеча, t — ширина полосы
+      const L = B.H.limb, up = h + t <= 0.17, list = up ? B.out.upper : B.out.fore, y = up ? -h : -Math.min(0.1, Math.max(0, h - 0.165));
+      const r = (up ? lerp(0.066, 0.051, Math.min(1, h / 0.165)) : 0.051) * L;
+      if (t >= 0.038) list.push(B.P(capsule(r + 0.004, r + 0.002, t), color, B.at(0, y, 0), glow ? 2 : 0.25, !glow));
+      else list.push(B.P(torus(r + 0.003, Math.max(t / 2, 0.006), 14, 6), color, B.flat(B.at(0, y - t / 2, 0)), glow ? 2 : 0.4, !glow));
+    },
+    armWraps(B, color) { for (let i = 0; i < 3; i++) B.out.fore.push(B.P(torus(0.049 * B.H.limb - i * 0.002, 0.008, 12, 6), color, chain(B.at(0, -0.015 - i * 0.028, 0), M4.RZ(0.22), M4.RX(PI / 2)), 0.1)); },
+    pauldron(B, color, hi, spikes) {
+      const L = B.H.limb;
+      B.out.upper.push(B.P(B.ball(0.09 * L, 0.052, 0.09 * L), color, B.at(0, -0.004, 0), 0.65), B.P(torus(0.083 * L, 0.01, 16, 6), hi, B.flat(B.at(0, -0.024, 0)), 0.6));
+      if (spikes) for (const d of [-1, 0, 1]) cone(B, B.out.upper, [d * 0.04, 0.035, 0], [d * 0.092, 0.13 - Math.abs(d) * 0.035, 0], 0.022, spikes, 0.8);
+    },
+    armFlame(B, c1, c2) {
+      const L = B.H.limb, tongue = (z, r, top, color, gloss) => B.out.fore.push(B.P(tube([[0, -0.098, z], [-0.018, -0.052, z + 0.008], [0.012, -0.012, z + 0.006], [0, top, z - 0.008]], (q) => r * Math.pow(1 - q, 0.7) + 0.002, 6), color, null, gloss, false));
+      tongue(0.048 * L, 0.028, 0.038, c1, 0.6); tongue(0.066 * L, 0.014, -0.004, c2, 2);
+    },
+    armStar(B, color) { plateOf(B, B.out.upper, starPts(0, -0.042, 0.052, 0.023), 0.068 * B.H.limb, color, 2); },
+    puff(B, color) { B.out.upper.push(B.P(B.ball(0.088 * B.H.limb, 0.078, 0.088 * B.H.limb), color, B.at(0, -0.028, 0), 0.3)); },
+
+    /* штанины */
+    greave(B, color, hi, edge) {
+      const L = B.H.limb, flat = B.flat, at = B.at;
+      legs(B, (d, thigh, knee) => knee.push(B.P(capsule(0.07 * L, 0.058 * L, 0.12), color, at(0, -0.035, 0), 0.65), B.P(B.ball(0.046 * L, 0.046, 0.03), color, at(0, -0.012, -0.06 * L), 0.65),
+        B.P(torus(0.069 * L, 0.009, 14, 6), edge, flat(at(0, -0.042, 0)), 0.6), B.P(tube([[0, -0.052, 0.07 * L], [0, -0.152, 0.06 * L]], 0.009, 6), hi, null, 0.6)));
+    },
+    kneePad(B, color, hi) {
+      const L = B.H.limb;
+      legs(B, (d, thigh, knee) => knee.push(B.P(blob(0.054 * L, 0.05, 0.03, 0.6, 0.6, 12, 8), color, B.at(0, -0.012, -0.056 * L), 0.3), B.P(torus(0.063 * L, 0.012, 14, 6), color, B.flat(B.at(0, -0.022, 0)), 0.3), B.P(torus(0.063 * L, 0.006, 14, 6), hi, B.flat(B.at(0, -0.042, 0)), 0.3)));
+    },
+    cargo(B, color, flap) {
+      const L = B.H.limb;
+      legs(B, (d, thigh) => thigh.push(B.P(blob(0.022, 0.064, 0.048, 0.45, 0.45, 12, 8), color, B.at(d * 0.07 * L, -0.102, 0.006), 0.12), B.P(blob(0.025, 0.015, 0.052, 0.5, 0.5, 12, 6), flap, B.at(d * 0.072 * L, -0.048, 0.006), 0.15)));
+    },
+    cuffAnkle(B, color) { legs(B, (d, thigh, knee) => knee.push(B.P(torus(0.05 * B.H.limb, 0.017, 14, 6), color, B.flat(B.at(0, -0.15, 0)), 0.2))); },
+    harem(B, color) {
+      legs(B, (d, thigh, knee) => { thigh.push(B.P(B.ball(0.088, 0.108, 0.086), color, B.at(0, -0.088, 0), 0.12)); knee.push(B.P(B.ball(0.07, 0.088, 0.07), color, B.at(0, -0.035, 0), 0.12)); });
+    },
+    legFur(B, color) { legs(B, (d, thigh, knee) => knee.push(B.P(torus(0.06 * B.H.limb, 0.019, 14, 6), color, B.flat(B.at(0, -0.02, 0)), 0))); },
+    walletChain(B, color) { legs(B, (d, thigh) => { if (d > 0) thigh.push(B.P(tube([[0.05, -0.012, 0.058], [0.092, -0.085, 0.05], [0.07, -0.15, 0.056]], 0.008, 6), color, null, 0.8), B.P(B.ball(0.018, 0.018, 0.012), color, B.at(0.068, -0.155, 0.058), 0.8)); }); },
+    wrench(B, metal, grip) { legs(B, (d, thigh) => { if (d > 0) thigh.push(B.P(tube([[0.066, -0.02, 0.05], [0.078, -0.11, 0.052]], 0.012, 6), grip, null, 0.2), B.P(tube([[0.078, -0.11, 0.052], [0.082, -0.158, 0.052]], 0.008, 6), metal, null, 0.7), B.P(torus(0.017, 0.007, 12, 6), metal, B.at(0.084, -0.178, 0.052), 0.7)); }); },
+
+    /* обувь */
+    bootTrim(B, color) { B.out.foot.push(B.P(torus(0.06, 0.021, 14, 6), color, B.flat(B.at(0, 0.048, 0)), 0.05)); },
+    bootRing(B, color) { B.out.foot.push(B.P(torus(0.064, 0.011, 14, 6), color, B.flat(B.at(0, 0.042, 0)), 0.4)); },
+    glowSole(B, color) { B.out.foot.push(B.neon(blob(0.086, 0.009, 0.128, 0.5, 0.75, 16, 6), color, B.at(0, -0.05, -0.038))); },
+    skates(B, wheelC, plateC) {
+      B.out.foot.push(B.P(blob(0.05, 0.008, 0.11, 0.5, 0.6, 10, 6), plateC, B.at(0, -0.082, -0.038), 0.5));
+      for (const z of [0.038, -0.04, -0.118]) B.out.foot.push(B.P(torus(0.02, 0.012, 12, 6), wheelC, chain(B.at(0, -0.102, z), M4.RY(PI / 2)), 0.4), B.P(B.ball(0.012, 0.01, 0.01), '#ffffff', B.at(0, -0.102, z), 0.4));
+    },
+    shoeWing(B, color) {
+      for (const d of [-1, 1]) for (let i = 0; i < 3; i++) cone(B, B.out.foot, [d * 0.07, 0.004 - i * 0.012, 0.01], [d * (0.15 - i * 0.012), 0.092 - i * 0.034, 0.075], 0.016, color, 0.6);
+    },
+    iceToes(B, color) { for (const x of [-0.04, 0, 0.04]) cone(B, B.out.foot, [x, 0.0, -0.096], [x, 0.074, -0.11], 0.019, color, 0.8); },
+    footGem(B, color) { B.out.foot.push(B.P(gem(0.022, 0.028, 0.012), color, B.at(0, -0.016, 0.087), 0.9)); },
+  };
+
+  // какие детали у какого образа
+  const LOOK3D = {
+    'vega:original': [['hair', 'vega'], ['chain', '#d8dee8'], ['walletChain', '#cfd6e0'], ['armBand', 0.025, '#5b4339', 0.02], ['bootRing', '#3a3a44']],
+    'vega:sky_blue': [['hair', 'vega'], ['headBand', '#ffffff', 0.065], ['headBox', -0.13, 0.045, 0.05, 0.05, '#ffd34d'], ['chain', '#ffffff'], ['armBand', 0.21, '#ffd34d', 0.04], ['bootRing', '#ffd34d']],
+    'vega:space_runner': [['hair', 'vega'], ['bubble', '#c3cbd9', '#8f97a8'], ['antenna'], ['tanks', '#c3cbd9', '#e8702a', '#5b6274'], ['armBand', 0.05, '#b9c1d0', 0.03], ['armBand', 0.17, '#b9c1d0', 0.03], ['bootTrim', '#8f97a8'], ['greave', '#dfe4ee', '#e8702a', '#b9c1d0']],
+    'vega:galaxy_vega': [['hair', 'vega'], ['headStar', -0.085, 0.085, 0.045, '#ffd34d'], ['headStar', 0.07, 0.11, 0.03, '#ffffff'], ['headStar', 0.09, 0.015, 0.042, '#ffd6ff', true], ['armStar', '#ffd34d'], ['glowSole', '#8d7bff'], ['bootRing', '#8d7bff']],
+    'vega:cosmic_queen': [['hair', 'vega'], ['tiara', '#f2c14e', '#27e8ff'], ['halo', '#ffe98a'], ['cape', '#1c0f4a', { len: 0.55, top: 1.05, bot: 1.65, trim: '#f2c14e' }], ['wingPads', '#f2c14e', '#ffffff'], ['greave', '#f2c14e', '#fff1a8', '#c8961f'], ['armBand', 0.2, '#f2c14e', 0.035], ['footGem', '#ffffff']],
+
+    'phoenix:original': [['hair', 'phoenix'], ['hoodDown', '#e0700f', '#b85a0b'], ['armBand', 0.07, '#ffd24a', 0.022]],
+    'phoenix:fire_street': [['hair', 'phoenix'], ['capBack', '#c81e1e', '#17171d'], ['headFlame', 0, 0.07, 0.034, 0.085, '#ffd24a', '#ff7a1a'], ['cuffAnkle', '#c81e1e'], ['bootRing', '#ffd24a']],
+    'phoenix:desert_phoenix': [['hair', 'phoenix'], ['goggles', '#5a4022', '#c98a3a', '#7fe0ff', 0.1], ['bandana', '#d9552a', '#e8d3a0'], ['cargo', '#b9945c', '#7a5a32'], ['armWraps', '#e8d3a0'], ['disc', 0.13, 0.47, 0.066, '#5f7f6a', '#7ba08a']],
+    'phoenix:flame_rider': [['hair', 'nape'], ['helmet', '#c22414', null, '#16161b'], ['headFlame', -0.085, -0.04, 0.058, 0.165, '#ff8a1a', '#ffd24a'], ['headFlame', 0.085, -0.04, 0.058, 0.165, '#ff8a1a', '#ffd24a'], ['headFlame', 0, 0.06, 0.04, 0.14, '#ffd24a', '#ffffff'], ['kneePad', '#b32410', '#ffd24a'], ['armFlame', '#e8501a', '#ffd24a'], ['collarHigh', '#16161b', '#e8501a'], ['bootRing', '#e8501a']],
+    'phoenix:inferno_legend': [['hair', 'phoenix'], ['headFlame', -0.11, 0.05, 0.036, 0.13, '#ff7a10', '#ffd24a'], ['headFlame', -0.055, 0.085, 0.038, 0.12, '#ff7a10', '#ffd24a'], ['headFlame', 0, 0.095, 0.042, 0.17, '#ff7a10', '#ffd24a'], ['headFlame', 0.055, 0.085, 0.038, 0.12, '#ff7a10', '#ffd24a'], ['headFlame', 0.11, 0.05, 0.036, 0.13, '#ff7a10', '#ffd24a'],
+      ['headBand', '#ffb020', 0.075, 0.028], ['headDiamond', 0, 0.06, 0.024, 0.034, '#e0252d'], ['wings', '#ff5a10', '#ffb020', '#ffe680'], ['pauldron', '#6b1216', '#ffb020', '#ff7a10'], ['glowSole', '#ff6a10']],
+
+    'sky:original': [['hair', 'sky', '#12c7c0'], ['headBand', '#ffffff', 0.11, 0.035], ['armBand', 0.03, '#ffffff', 0.03]],
+    'sky:blue_runner': [['hair', 'sky', '#ffd34d'], ['headBand', '#1f5fe0', 0.105, 0.04], ['headBox', 0, 0.09, 0.07, 0.022, '#ffd34d'], ['armBand', 0.255, '#1f5fe0', 0.035]],
+    'sky:cloud_skater': [['hair', 'braids', '#ff7ab8', 0.045], ['helmet', '#f4f2ff', '#12c7c0', '#c9b8ff'], ['headCloud', '#c9b8ff'], ['hoodDown', '#ffffff', '#c9b8ff', 1.25], ['armBand', 0.11, '#12c7c0', 0.055], ['kneePad', '#ffffff', '#12c7c0'], ['skates', '#ff7ab8', '#8f86c9']],
+    'sky:storm_sky': [['hair', 'sky', '#ffd60a', 0.045], ['headBolt', -0.08, 0.04, 0.8, '#bfe8ff'], ['headBolt', 0.085, 0.1, 0.55, '#ffd60a'], ['hoodDown', '#2a3a63', '#111729', 1.3], ['skirt', '#1c2744', '#ffd60a', 0.3, 1.25], ['bootRing', '#ffd60a']],
+    'sky:sky_legend': [['hair', 'sky', '#f2c14e'], ['tiara', '#f2c14e', '#5aa9f0'], ['feathers', '#ffffff', '#cfe6ff'], ['wings', '#ffffff', '#cfe6ff', '#8fc0f0'], ['armBand', 0.18, '#f2c14e', 0.035], ['shoeWing', '#ffffff']],
+
+    'nord:original': [['hair', 'nord'], ['beanie', '#2f6fd6', '#e7eefc', '#ffffff', '#2559b3'], ['scarf', '#d6322a', '#f4d35e', 0.28], ['bootTrim', '#efe7d6']],
+    'nord:urban_north': [['hair', 'nord'], ['beanie', '#f07a1f', '#c85f0e', null], ['headBox', 0.072, 0.06, 0.055, 0.04, '#e8e2d4'], ['scarf', '#8e2b34', '#e8d3a0', 0.27], ['skirt', '#1f5a5c', '#14383a', 0.38, 1.18], ['satchel', '#8a5f2c', '#a5773c', 0.14, 0.53]],
+    'nord:snow_hunter': [['hair', 'nord'], ['furHat', '#5a3b22', '#e8dcc4', '#cdbb96'], ['furCollar', '#e8dcc4', '#bfab84', 0.05], ['skirt', '#7c5433', '#e8dcc4', 0.28, 1.2], ['quiver'], ['armBand', 0.21, '#e8dcc4', 0.05], ['bootTrim', '#e8dcc4']],
+    'nord:ice_warrior': [['hair', 'nape', '#6b4a36'], ['knightHelm', '#6fc0ea', '#e8fbff', '#2b4a72'], ['icePeaks', '#a8e4fa', '#e8fbff'], ['shield', '#6fc0ea', '#e8fbff', '#ffffff'], ['pauldron', '#6fc0ea', '#e8fbff', '#dff6ff'], ['greave', '#8fd0f0', '#ffffff', '#4f8fc7'], ['iceToes', '#dff6ff']],
+    'nord:frozen_king': [['hair', 'nord'], ['crown', '#bfeaff', '#2f6fd6', 0.18, 0.12], ['headStar', -0.1, 0.26, 0.04, '#ffffff', true], ['headStar', 0.14, 0.2, 0.03, '#ffffff', true], ['cape', '#2f5f9e', { len: 0.64, top: 1.1, bot: 1.55, trim: '#e8fbff' }], ['furCollar', '#ffffff', '#cfe3f5', 0.052], ['brooch', 0.84, 0.032, 0.048, '#4fc3f7'], ['bootTrim', '#ffffff']],
+
+    'zara:original': [['hair', 'zara'], ['phones', '#27e8ff', '#ffffff', 1]],
+    'zara:street_fashion': [['hair', 'zara'], ['beret', '#9b1c31', '#6e1122'], ['earrings', '#f2d680'], ['skirt', '#c9a06c', '#a57f4f', 0.44, 1.35], ['collarHigh', '#c9a06c', '#a57f4f'], ['satchel', '#17161c', '#2c2a33', 0.15, 0.53]],
+    'zara:pink_racer': [['hair', 'zaraFlow'], ['helmet', '#ff2d8a', '#ffffff', '#17161c'], ['headStar', -0.09, 0.07, 0.035, '#ffe600', false, 0.056], ['headStar', 0.09, 0.07, 0.035, '#ffe600', false, 0.056], ['collarHigh', '#ff5fb2', '#ffffff'], ['armBand', 0.015, '#ffffff', 0.035], ['armBand', 0.086, '#17161c', 0.014]],
+    'zara:desert_queen': [['hair', 'zara'], ['veil', '#12a99a', '#f2c14e', '#ffd76a', 0.17], ['headDiamond', 0, 0.125, 0.024, 0.04, '#d6322a', 0.05], ['harem', '#e8c585'], ['cuffAnkle', '#f2c14e'], ['armBand', 0.2, '#f2c14e', 0.018], ['armBand', 0.233, '#f2c14e', 0.018], ['armBand', 0.266, '#f2c14e', 0.018], ['beads', '#ffd76a']],
+    'zara:royal_zara': [['hair', 'zara'], ['crown', '#f2c14e', '#ff2d8a', 0.13, 0.095], ['earrings', '#f2c14e'], ['skirt', '#b01a5a', '#f2c14e', 0.62, 1.85], ['skirtGems', '#f2c14e', 0.62, 1.85], ['puff', '#b01a5a'], ['armBand', 0.1, '#f2c14e', 0.022], ['wingPads', '#f7f4ee', '#f2c14e'], ['chain', '#f2c14e'], ['footGem', '#ff5fb2']],
+
+    'phantom2:original': [['hair', 'phantom'], ['mask', '#0c0c10', '#9aa3b5'], ['hoodDown', '#6f7581', '#555b67', 1.25], ['skirt', '#8a909c', '#5f6572', 0.62, 1.18, 0.055]],
+    'phantom2:dark_street': [['hair', 'nape', '#d7dde8'], ['mask', '#e0252d', '#0c0c10', '#0c0c10'], ['beanie', '#17171c', '#0c0c10', null], ['headBox', 0, 0.07, 0.076, 0.038, '#e0252d'], ['hoodDown', '#2a2a32', '#0c0c10', 1.3], ['skirt', '#1b1b20', '#e0252d', 0.3, 1.15], ['armBand', 0.1, '#f4f4f6', 0.018], ['armBand', 0.14, '#f4f4f6', 0.018], ['cargo', '#32323b', '#e0252d'], ['cuffAnkle', '#0c0c10']],
+    'phantom2:purple_ghost': [['hood', '#7b3fd4', '#4a2390', '#c9a4ff'], ['hair', 'nape', '#d7dde8'], ['cape', '#6a2fc0', { len: 0.66, top: 1, bot: 1.4, jag: true }], ['glowSole', '#c9a4ff']],
+    'phantom2:cyber_phantom': [['hair', 'phantom'], ['mask', '#14161e', '#27e8ff'], ['headBand', '#27e8ff', 0.1, 0.026, true], ['sideFins', ['-0.005,0.09,0.085,0.17,0.055,0.01,-0.005,-0.04'.split(',').map(Number)], ['#e8ecf4'], '#27e8ff'],
+      ['skirt', '#e8ecf4', '#27e8ff', 0.34, 1.2], ['pauldron', '#e8ecf4', '#a855f7'], ['armBand', 0.195, '#14161e', 0.045], ['armBand', 0.255, '#27e8ff', 0.012, true], ['greave', '#e8ecf4', '#a855f7', '#27e8ff'], ['glowSole', '#27e8ff']],
+    'phantom2:invisible_legend': [['hood', '#b4d7ee', '#7f9db5', '#f2ffff'], ['hair', 'nape', '#f2f6ff'], ['headDiamond', 0, 0.1, 0.03, 0.05, '#eaffff', 0.058], ['cape', '#bee1f5', { len: 0.62, top: 1.05, bot: 1.6, trim: '#f2ffff' }], ['glowSole', '#eaffff']],
+
+    'axel:original': [['hair', 'axel'], ['visor', '#38e8ff', '#38e8ff', '#bdf6ff']],
+    'axel:racer_axel': [['hair', 'nape', '#14161c'], ['helmet', '#d8231f', '#ffffff', '#17171c'], ['headBand', '#ffd34d', 0.1, 0.028, false, 0.05], ['collarHigh', '#d8231f', '#ffffff'], ['armBand', 0.004, '#ffffff', 0.045], ['armBand', 0.13, '#ffd34d', 0.04]],
+    'axel:bmx_rider': [['hair', 'nape', '#14161c'], ['helmet', '#1fbf5a', null, '#17171c'], ['helmetVents', '#0f5f2e'], ['wheel', '#17171c', '#d9dde6'], ['kneePad', '#17171c', '#1fbf5a'], ['armBand', 0.12, '#3a3a45', 0.07], ['armBand', 0.2, '#1fbf5a', 0.016], ['bootRing', '#1fbf5a']],
+    'axel:street_mechanic': [['hair', 'nape', '#14161c'], ['capBack', '#2f5a8f', '#ffd34d'], ['goggles', '#17171c', '#c98a3a', '#bfe8ff', 0.11], ['pouches', '#7a5a32', '#5a4022'], ['wrench', '#c9cdd8', '#d6322a']],
+    'axel:turbo_legend': [['hair', 'axel'], ['visor', '#ffb020', '#ff7a14', '#ffb020'], ['sideFins', ['0.01,0.085,0.13,0.19,0.06,0.035', '0.012,0.035,0.095,0.085,0.05,-0.005'].map((p) => p.split(',').map(Number)), ['#e3e8f0', '#ff7a14']],
+      ['jetpack', '#3a3f4d', '#c9d0de', '#ff6e14', '#ffe678'], ['collarHigh', '#3a3f4d', '#ff7a14'], ['pauldron', '#e3e8f0', '#ff7a14'], ['armBand', 0.18, '#8a92a5', 0.07], ['armBand', 0.262, '#ff7a14', 0.014], ['greave', '#e3e8f0', '#ff7a14', '#8a92a5'], ['glowSole', '#ff7a14']],
+  };
+
+  // то, что в плоском образе мигает и торчит за силуэт: рисуется поверх 3D-картинки той же «кисточкой»
+  const LIVE = {
+    'sky:storm_sky': (k) => {
+      if (Math.sin(k.t * 13) <= 0.55) return;
+      k.ln([k.tx(-1.25), k.ty(0.7), k.tx(-1.02), k.ty(0.56), k.tx(-1.3), k.ty(0.42)], '#bfe8ff', 0.014);
+      k.ln([k.tx(1.25), k.ty(0.5), k.tx(1.03), k.ty(0.36), k.tx(1.3), k.ty(0.2)], '#bfe8ff', 0.014);
+    },
+  };
+
+  const specKit = (id) => {                                    // детали одного героя в виде гардероба
+    const made = (B) => {
+      if (B.out) return B.out;
+      B.out = { head: [], gear: [], cape: [], skirt: [], art: null, upper: [], fore: [], foot: [], cargoL: [], cargoR: [], greaveL: [], greaveR: [] };
+      for (const [name, ...args] of LOOK3D[id + ':' + B.key]) KIT[name](B, ...args);
+      return B.out;
+    };
+    const some = (list) => (list.length ? list : null);
+    return {
+      leg(B, s) { const o = made(B), side = s < 0 ? 'L' : 'R'; return { thigh: some(o['cargo' + side]), knee: some(o['greave' + side]) }; },
+      foot(B, foot, highBoot) { if (B.D.shoe.h >= 0.12) highBoot(); foot.push(...made(B).foot); },
+      gear(B, gear) { gear.push(...made(B).gear); },
+      cape: (B) => some(made(B).cape),
+      capeArt: (B) => made(B).art,
+      skirt: (B) => some(made(B).skirt),
+      head(B, head) { head.push(...made(B).head); },
+      arms(B, upper, fore) { upper.push(...made(B).upper); fore.push(...made(B).fore); },
+    };
+  };
+  // спина и грудь: рисунок берётся прямо из плоского образа (объёмные вещи плоские функции пропускают сами)
+  const flatTorso = (k, front, look) => {
+    if (!front && !look.noSeam) k.ln([0, 0.84, 0, k.T.bot + 0.07], 'rgba(0,0,0,0.15)', 0.012);
+    k.R(k.T.l + 0.02, 0.877, k.T.r - k.T.l - 0.04, 0.035, 0.03, 'rgba(255,255,255,0.14)');
+    if (look.body) look.body(k);
+    if (front) k.ln([0, 0.86, 0, k.T.bot + 0.08], 'rgba(0,0,0,0.22)', 0.008);
+  };
+  for (const id of new Set(Object.keys(LOOK3D).map((name) => name.split(':')[0]))) {
+    WARDROBE[id] = specKit(id); TORSO[id] = {};
+    for (const name of Object.keys(LOOK3D)) if (name.startsWith(id + ':')) TORSO[id][name.slice(id.length + 1)] = flatTorso;
+  }
+
   function build(id, key) {
     const H = HEROES[id], tag = id + ':' + key, D = dress(id, key), look = D.look, TW = look.tw, red = '#e0252d', hero = { skin: D.skin, torso: D.top, pants: D.legs }, L = H.limb;
     const TEX = textures(D);
@@ -6005,7 +6486,7 @@ const HERO3D = (() => {
     const at = (x, y, z) => M4.T(x, y, z);
     const ball = (rx, ry, rz) => ellipsoid(rx, ry, rz, 0, TAU, 10, 8);
     const flat = (m) => chain(m, M4.RX(PI / 2));               // кольцо, лежащее горизонтально
-    const wear = WARDROBE[id], box = { key, H, P, neon, at, ball, flat, skin: D.skin };   // чьи вещи описаны в гардеробе
+    const wear = WARDROBE[id], box = { key, H, P, neon, at, ball, flat, skin: D.skin, D, tw: TW, paint: TEX.paint };   // чьи вещи описаны в гардеробе
     // туловище и голова: спина (z > 0) и лицо (z < 0) берут свои половины картинки
     const rings = H.rings;
     const clip = (v) => Math.max(0.002, Math.min(0.998, v));
@@ -6128,6 +6609,10 @@ const HERO3D = (() => {
     const robe = wear && wear.cape(Object.assign(box, { cloak }));
     if (robe) MESH.cape = baked(robe);
     const plume = wear && wear.tail && wear.tail(box);
+    const art = wear && wear.capeArt && wear.capeArt(box);
+    if (art) MESH.capeArt = art;
+    const hemline = wear && wear.skirt && wear.skirt(box);
+    if (hemline) MESH.skirt = baked(hemline);
     if (plume) MESH.tail = baked(plume);
     // пальто Arctic Kira расходится ниже пояса
     if (tag === 'kira:arctic_kira') {
@@ -6253,7 +6738,10 @@ const HERO3D = (() => {
     if (tag === 'kira:skate_kira') upper.push(P(torus(0.047, 0.022, 12, 8), '#3a3d48', flat(at(0, -0.158, 0))), P(torus(0.05, 0.006, 12, 6), '#c9cdd8', flat(at(0, -0.135, 0)), 0.5));
     if (tag === 'kira:neon_girl') ['#c6ff1a', '#27e8ff', '#ff2d9b'].forEach((c, i) => fore.push(neon(torus(0.037 - i * 0.002, 0.008, 12, 6), c, flat(at(0, -0.07 - i * 0.022, 0)))));
     if (wear) wear.arms(box, upper, fore);
-    MESH.upper = baked(upper); MESH.fore = baked(fore);
+    if (look.sleeve) for (const [side, s] of [['L', -1], ['R', 1]]) {          // у образа свои цвета рукавов
+      const color = look.sleeve({ o: D }, s), dye = (list) => baked(list.map((p) => (p.color === hero.torso ? Object.assign({}, p, { color }) : p)));
+      MESH['upper' + side] = dye(upper); MESH['fore' + side] = dye(fore);
+    } else { MESH.upper = baked(upper); MESH.fore = baked(fore); }
     return MESH;
   }
 
@@ -6314,10 +6802,12 @@ const HERO3D = (() => {
     const chest = chain(body, M4.T(0, 0.45, 0), M4.RX(P.lean), M4.RY(P.twist), M4.T(0, -0.45, 0));
     add('torso', chest); add('gear', chest);
     const fall = M4.id(); fall[5] = P.capeLen;
-    add('cape', chain(chest, M4.T(0, 0.875, H.capeZ || 0.128), M4.RX(P.cape), fall));
+    const back = chain(chest, M4.T(0, 0.875, H.capeZ || 0.128), M4.RX(P.cape), fall);
+    add('cape', back); add('capeArt', back);
     for (let i = 0; i < 2; i++) {                             // руки
       const sh = chain(chest, M4.T((i ? 1 : -1) * H.shoulder, 0.795, 0), M4.RZ(P.az[i]), M4.RX(P.ax[i]));
-      add('upper', sh); add('fore', chain(sh, M4.T(0, -0.165, 0), M4.RX(P.el[i])));
+      const elbow = chain(sh, M4.T(0, -0.165, 0), M4.RX(P.el[i])), side = i ? 'R' : 'L';
+      add('upper', sh); add('upper' + side, sh); add('fore', elbow); add('fore' + side, elbow);
     }
     const head = chain(chest, M4.T(0, 0.91, 0), M4.RY(P.hy), M4.RX(P.hx), M4.T(0, 0.118, 0));
     add('head', head); add('headGear', head);
@@ -6349,6 +6839,10 @@ const HERO3D = (() => {
       initProgram();
     } catch (err) { failed = true; }
   }
+  const KEEP = 24;                                            // столько моделей держим в памяти видеокарты
+  function release(model) {
+    for (const name in model) { const m = model[name]; for (const buf of [m.p, m.n, m.t, m.c, m.i]) gl.deleteBuffer(buf); if (m.tex) gl.deleteTexture(m.tex); }
+  }
   const own = (map, k) => Object.prototype.hasOwnProperty.call(map, k);
   const wants = (o) => !!o && own(TORSO, o.id) && own(TORSO[o.id], o.style || 'original');
 
@@ -6360,7 +6854,12 @@ const HERO3D = (() => {
     if (!gl) start();
     if (failed || dead || gl.isContextLost()) return false;
     const key = o.style || 'original', kit = o.id + ':' + key;
-    if (!KITS[kit]) { try { KITS[kit] = build(o.id, key); } catch (err) { failed = true; return false; } }
+    let model = KITS[kit];
+    if (model) delete KITS[kit];                               // недавно нужная — в конец очереди
+    else { try { model = build(o.id, key); } catch (err) { failed = true; return false; } }
+    KITS[kit] = model;
+    const stored = Object.keys(KITS);
+    if (stored.length > KEEP) { release(KITS[stored[0]]); delete KITS[stored[0]]; }
     const v = view || {}, low = typeof envQ === 'number' && envQ === 0;
     // плотность картинки: в забеге хватает 1.5 (низкая графика — 1), крутящаяся сцена меню — 2, неподвижные карточки — 3
     const cap = v.live ? (low ? 1 : 1.5) : v.spin ? 2 : 3;
@@ -6382,12 +6881,21 @@ const HERO3D = (() => {
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); pass(list, true);
     gl.disable(gl.CULL_FACE); pass(list, false);
     const look = key === 'original' ? LOOKS[o.id] : STYLE_LOOKS[o.id][key];   // свечение легендарного образа — позади героя
-    if (look.aura) look.aura({ sl: !!pose.slide, C(cx, cy, r, f) { g.fillStyle = f; g.beginPath(); g.arc(x + cx * u, fy - cy * u, r * u, 0, TAU); g.fill(); } });
+    const live = LIVE[kit];
+    let brush = null;
+    if (look.aura || live) {
+      const sl = !!pose.slide, tw = look.tw || 0.44, T = sl ? { l: -0.4, r: 0.4, bot: 0.08, top: 0.38 } : { l: -tw / 2, r: tw / 2, bot: look.hem != null ? look.hem : 0.38, top: 0.88 };
+      brush = heroPainter(g, x, fy, u, { o, sl, sw: pose.sw || 0, t: pose.t || 0, hy: sl ? 0.5 : 0.98, hrx: look.hrx || 0.148, hry: 0.155, T, tw, lw: look.lw || 0.13, aw: look.aw || 0.1 });
+    }
+    if (look.aura) look.aura(brush);
+    if (look.alpha) { g.save(); g.globalAlpha *= look.alpha; }   // полупрозрачный образ
     g.drawImage(cv, 0, cv.height - ph, pw, ph, x + B.x0 * u, fy - B.y1 * u, (B.x1 - B.x0) * u, (B.y1 - B.y0) * u);
+    if (look.alpha) g.restore();
+    if (live && !pose.slide) live(brush);
     return true;
   }
 
-  return { draw, wants, boxes: BOXES, blend, get ready() { return !!gl && !failed && !dead; } };
+  return { draw, wants, boxes: BOXES, blend, get ready() { return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
 })();
 
 // Герой на холсте: 3D, где он уже есть, иначе прежний плоский рисунок
