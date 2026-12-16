@@ -5322,7 +5322,7 @@ function paintHero(g, x, fy, u, o, pose) {
   if (Lk.alpha) g.restore();
 }
 
-/* ================= 3D-герой (пока только Дэнвер в образе Original) =================
+/* ================= 3D-герой (пока только Дэнвер: все пять образов) =================
    Свой маленький 3D на встроенном WebGL, без библиотек: модель рисуется на отдельный холст и картинкой кладётся туда же, где раньше
    был плоский спрайт, поэтому порядок объектов, спотыкание, приземление и прозрачность фантома работают как прежде.
    Только внешний вид: физика и хитбоксы не меняются. Нет WebGL, не собрался шейдер или потерян контекст — рисуется плоский герой. */
@@ -5333,7 +5333,7 @@ const HERO3D = (() => {
   const BOXES = { run: { x0: -0.7, x1: 0.7, y0: -0.22, y1: 1.55 }, slide: { x0: -1, x1: 1, y0: -0.45, y1: 1.0 }, full: { x0: -1, x1: 1, y0: -0.45, y1: 1.55 } };
   const DIST = 7;                                             // расстояние камеры до героя
   const HERO_ID = 'denver';
-  let cv = null, gl = null, dead = false, failed = false, loc = null, MESH = null, TEX = null;
+  let cv = null, gl = null, dead = false, failed = false, loc = null, KITS = {};   // KITS — собранные модели по образам (по мере надобности)
   const blend = { idle: 0, run: 1, jump: 0, slide: 0 };
   let liveT = -1, menuAt = -1e9;
 
@@ -5443,6 +5443,7 @@ const HERO3D = (() => {
       uniform sampler2D uTex; uniform float uUseTex; uniform float uLine; uniform vec3 uEye;
       void main() {
         if (uLine > 0.5) { gl_FragColor = vec4(0.07, 0.06, 0.11, 1.0); return; }
+        if (vCol.a > 1.5) { gl_FragColor = vec4(vCol.rgb, 1.0); return; }   // неон светится сам
         vec3 base = uUseTex > 0.5 ? texture2D(uTex, vUv).rgb : vCol.rgb;
         vec3 N = normalize(vN), V = normalize(uEye - vW), L = normalize(vec3(-0.5, 0.8, 0.6));
         float key = smoothstep(-0.35, 0.85, dot(N, L));
@@ -5496,6 +5497,9 @@ const HERO3D = (() => {
     return {
       T, lw, sl: false,
       R(a, top, ww, hh, r, f) { g.fillStyle = f; g.beginPath(); if (g.roundRect) g.roundRect(X(a), Y(top), ww * sx, hh * sy, Math.max(0, r) * sx); else g.rect(X(a), Y(top), ww * sx, hh * sy); g.fill(); },
+      C(a, b, r, f) { this.E(a, b, r, r, f); },
+      E(a, b, rx, ry, f) { g.fillStyle = f; g.beginPath(); g.ellipse(X(a), Y(b), rx * sx, ry * sy, 0, 0, TAU); g.fill(); },
+      P(p, f) { g.fillStyle = f; g.beginPath(); g.moveTo(X(p[0]), Y(p[1])); for (let i = 2; i < p.length; i += 2) g.lineTo(X(p[i]), Y(p[i + 1])); g.closePath(); g.fill(); },
       tx(a) { return (T.l + T.r) / 2 + a * (T.r - T.l) / 2; },
       ty(b) { return T.bot + b * (T.top - T.bot); },
       TR(a0, b0, a1, b1, r, f) { this.R(this.tx(a0), this.ty(b1), (a1 - a0) * (T.r - T.l) / 2, (b1 - b0) * (T.top - T.bot), r, f); },
@@ -5504,7 +5508,36 @@ const HERO3D = (() => {
     };
   }
   const HRX = 0.148, HRY = 0.152, HRZ = 0.142, L1 = 0.19, L2 = 0.18, ANKLE = 0.08;
-  function textures(hero, look) {
+  // спина и грудь скинов (штанины рисуют те же функции, что и у плоского героя)
+  const TORSO = {
+    street_king(k, front) {
+      const gold = '#f2c14e'; PARTS.hem(k, gold, 0.09);
+      if (front) { k.TR(-0.55, 0.14, 0.55, 0.36, 0.03, '#121117'); for (const d of [-1, 1]) k.ln([d * 0.04, 0.86, d * 0.055, 0.66], gold, 0.012); return; }
+      const y = k.ty(0.5); PARTS.crownIcon(k, 0, y, 0.13, 0.075, gold); k.R(-0.13, y - 0.09, 0.26, 0.028, 0.006, gold); k.C(0, y - 0.015, 0.022, '#d6322a');
+    },
+    snow_runner(k, front) {
+      PARTS.rows(k, [0.24, 0.48], 'rgba(0,0,0,0.18)', 0.035); k.TR(-1, 0.56, 1, 0.86, 0.03, '#f1f5ff'); PARTS.flake(k, 0, k.ty(0.71), 0.07, '#2f6fd6', 0.018); PARTS.hem(k, '#f1f5ff', 0.08);
+      if (!front) k.R(-0.12, k.ty(0.46), 0.24, 0.13, 0.035, '#a52321');
+      PARTS.zip(k, '#f1f5ff', 0.008);
+    },
+    cyber_denver(k, front) {
+      PARTS.yoke(k, '#2a3346', 0.78); PARTS.hem(k, '#2a3346', 0.12);
+      for (const d of [-1, 1]) k.ln([k.tx(d * 0.95), k.ty(0.76), k.tx(d * 0.45), k.ty(0.66), k.tx(d * 0.45), k.ty(0.2), k.tx(d * 0.8), k.ty(0.12)], '#19f0ff', 0.015);
+      if (front) { k.C(0, k.ty(0.55), 0.05, '#39455e'); k.C(0, k.ty(0.55), 0.028, '#19f0ff'); }
+    },
+    shadow_legend(k, front) {
+      PARTS.hem(k, '#0b0b10', 0.12); k.TR(-1, 0.12, 1, 0.16, 0, '#c1121f');
+      if (front) { k.ln([k.tx(-0.95), k.ty(0.92), k.tx(0.9), k.ty(0.14)], '#4a4b59', 0.03); k.ln([k.tx(0.95), k.ty(0.92), k.tx(-0.9), k.ty(0.14)], '#4a4b59', 0.03); k.C(0, k.ty(0.53), 0.03, '#d9a441'); }
+    },
+  };
+  // цвета образа: Original — как был, у скинов — из STYLE_LOOKS
+  function dress(key) {
+    const hero = SKINS.find((s) => s.id === HERO_ID), base = LOOKS[HERO_ID];
+    const Lk = key === 'original' ? base : STYLE_LOOKS[HERO_ID][key];
+    return { key, skin: hero.skin, top: Lk.top || hero.torso, legs: Lk.legs || hero.pants, cuff: Lk.cuff || base.cuff, glove: Lk.glove || hero.skin, shoe: Lk.shoe, look: Lk };
+  }
+
+  function textures(D) {
     const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
     const texture = (canvas) => {
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -5513,12 +5546,14 @@ const HERO3D = (() => {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       return t;
     };
+    const look = D.look;
     const tw = look.tw, TB = { l: -tw / 2, r: tw / 2, bot: 0.38, top: 0.88 };
     // туловище: левая половина картинки — спина, правая — грудь
     const [tc, tg] = sheet(512, 256);
-    tg.fillStyle = hero.torso; tg.fillRect(0, 0, 512, 256);
+    tg.fillStyle = D.top; tg.fillRect(0, 0, 512, 256);
     for (let side = 0; side < 2; side++) {
       const k = painter(tg, side * 256, 0, 256, 256, -tw / 2, 0.36, tw, 0.54, TB, look.lw);
+      if (D.key !== 'original') { TORSO[D.key](k, side === 1); continue; }
       k.R(-tw / 2, 0.90, tw, 0.05, 0, '#e0252d'); k.R(-tw / 2, 0.40, tw, 0.05, 0, '#e0252d');
       if (side === 0) k.ln([0, 0.84, 0, 0.45], 'rgba(0,0,0,0.35)', 0.008);
       look.body(k);
@@ -5530,13 +5565,13 @@ const HERO3D = (() => {
     }
     const legs = [-1, 1].map((s) => {
       const x0 = s < 0 ? -(0.04 + look.lw) : 0.04, [c, g] = sheet(128, 256);
-      g.fillStyle = hero.pants; g.fillRect(0, 0, 128, 256);
+      g.fillStyle = D.legs; g.fillRect(0, 0, 128, 256);
       look.pants(painter(g, 0, 0, 128, 256, x0, 0, look.lw, 0.5, TB, look.lw), x0, s, 0);
       return texture(c);
     });
     // голова: левая половина — затылок, правая — лицо
     const [hc, g] = sheet(512, 256);
-    g.fillStyle = hero.skin; g.fillRect(0, 0, 512, 256);
+    g.fillStyle = D.skin; g.fillRect(0, 0, 512, 256);
     const cx = 384, cy = 128, sx = 256 / (2 * HRX), sy = 256 / (2 * HRY);
     const el = (x, y, rx, ry, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(cx + x * sx, cy - y * sy, rx * sx, ry * sy, 0, 0, TAU); g.fill(); };
     for (const s of [-1, 1]) {
@@ -5553,17 +5588,29 @@ const HERO3D = (() => {
   }
 
   /* ---------- сборка модели ---------- */
-  function build() {
-    const hero = SKINS.find((s) => s.id === HERO_ID), look = LOOKS[HERO_ID], TW = look.tw, red = '#e0252d', white = '#f4f4f7';
-    TEX = textures(hero, look);
+  // оболочка на голове (волосы, кепка, шапка, капюшон): r — насколько шире головы, edge(f, ph) — где кончается (f: 1 сзади, −1 спереди)
+  const shellPoint = (r, edge, ph, v) => {
+    const hx = HRX + r, hy = HRY + r, hz = HRZ + r, th = v * Math.acos(Math.max(-1, Math.min(1, edge(Math.cos(ph), ph) / hy)));
+    const x = hx * Math.sin(th) * Math.sin(ph), y = hy * Math.cos(th), z = hz * Math.sin(th) * Math.cos(ph);
+    return [x, y, z, x / (hx * hx), y / (hy * hy), z / (hz * hz)];
+  };
+  const shell = (r, edge, nu = 30, nv = 9) => grid(nu, nv, (u, v) => shellPoint(r, edge, u * TAU, v));
+  const rim = (r, edge, rad, n = 28) => tube(Array.from({ length: n + 1 }, (x, i) => shellPoint(r, edge, i / n * TAU, 1).slice(0, 3)), rad, 6);
+  const slope = (back, mid, front) => (f) => (f > 0 ? lerp(mid, back, f) : lerp(mid, front, -f));
+
+  function build(key) {
+    const D = dress(key), look = D.look, TW = look.tw, red = '#e0252d', hero = { skin: D.skin, torso: D.top, pants: D.legs };
+    const TEX = textures(D);
     const P = (mesh, color, at, gloss, line) => ({ mesh, color, at, gloss, line });
+    const neon = (mesh, color, at) => P(mesh, color, at, 2, false);
     const at = (x, y, z) => M4.T(x, y, z);
+    const ball = (rx, ry, rz) => ellipsoid(rx, ry, rz, 0, TAU, 10, 8);
     // туловище и голова: спина (z > 0) и лицо (z < 0) берут свои половины картинки
     const rings = [[0.365, 0.001, 0.001], [0.372, 0.13, 0.085], [0.39, 0.182, 0.117], [0.43, 0.19, 0.123], [0.52, 0.177, 0.113], [0.62, 0.19, 0.123], [0.72, 0.213, 0.133], [0.80, 0.216, 0.127], [0.85, 0.183, 0.108], [0.885, 0.11, 0.078], [0.898, 0.001, 0.001]];
     const clip = (v) => Math.max(0.002, Math.min(0.998, v));
     const uvTorso = (front) => (x, y) => [(front ? 0.5 : 0) + 0.5 * clip(((front ? -x : x) + TW / 2) / TW), (y - 0.36) / 0.54];
     const uvHead = (front) => (x, y) => [(front ? 0.5 : 0) + 0.5 * clip(((front ? -x : x) / HRX + 1) / 2), (y / HRY + 1) / 2];
-    MESH = {
+    const MESH = {
       torso: textured(merge([setUV(lathe(rings, -PI / 2, PI / 2), uvTorso(false)), setUV(lathe(rings, PI / 2, PI * 1.5), uvTorso(true))]), TEX.torso, 0.10),
       head: textured(merge([setUV(ellipsoid(HRX, HRY, HRZ, -PI / 2, PI / 2, 14, 14), uvHead(false)), setUV(ellipsoid(HRX, HRY, HRZ, PI / 2, PI * 1.5, 14, 14), uvHead(true))]), TEX.head, 0.05),
     };
@@ -5574,74 +5621,155 @@ const HERO3D = (() => {
       const uv = (top) => (x, y) => [Math.max(0.004, Math.min(0.996, (s * 0.1 + x - x0) / look.lw)), (top + y) / 0.5];
       MESH['thigh' + side] = textured(setUV(capsule(0.074, 0.056, 0.19), uv(0.45)), TEX['leg' + side], 0.06);
       MESH['shin' + side] = textured(setUV(capsule(0.056, 0.045, 0.18), uv(0.26)), TEX['leg' + side], 0.06);
-      MESH['cargo' + side] = baked([P(blob(0.019, 0.07, 0.047, 0.45, 0.45, 12, 8), '#0d0e11', at(s * 0.066, -0.11, 0.008)), P(blob(0.022, 0.016, 0.05, 0.5, 0.5, 12, 6), '#33343c', at(s * 0.068, -0.048, 0.008))]);
+      if (key === 'original') MESH['cargo' + side] = baked([P(blob(0.019, 0.07, 0.047, 0.45, 0.45, 12, 8), '#0d0e11', at(s * 0.066, -0.11, 0.008)), P(blob(0.022, 0.016, 0.05, 0.5, 0.5, 12, 6), '#33343c', at(s * 0.068, -0.048, 0.008))]);
     }
-    MESH.foot = baked([
-      P(torus(0.042, 0.012, 14, 6), white, chain(at(0, 0.006, 0), M4.RX(PI / 2)), 0.2),
-      P(blob(0.073, 0.05, 0.114, 0.75, 0.75), white, at(0, -0.024, -0.033), 0.2), P(blob(0.069, 0.034, 0.05, 0.8, 0.8, 12, 8), white, at(0, -0.039, -0.108), 0.2),
-      P(blob(0.079, 0.019, 0.123, 0.5, 0.75, 16, 8), red, at(0, -0.062, -0.038), 0.18), P(blob(0.022, 0.028, 0.012, 0.6, 0.6, 10, 6), red, at(0, -0.012, 0.079), 0.18),
-      ...[-0.01, -0.045].map((z) => P(tube([[-0.035, 0.002, z], [0, 0.009, z - 0.004], [0.035, 0.002, z]], 0.006), red, chain(at(0, 0.022, -0.035), M4.RX(-0.2)), 0.18)),
-    ]);
+    const S = D.shoe, up = S.up, sole = S.sole, tab = S.tab || S.sole, foot = [
+      P(torus(0.042, 0.012, 14, 6), up, chain(at(0, 0.006, 0), M4.RX(PI / 2)), 0.2),
+      P(blob(0.073, 0.05, 0.114, 0.75, 0.75), up, at(0, -0.024, -0.033), 0.2), P(blob(0.069, 0.034, 0.05, 0.8, 0.8, 12, 8), up, at(0, -0.039, -0.108), 0.2),
+      P(blob(0.079, 0.019, 0.123, 0.5, 0.75, 16, 8), sole, at(0, -0.062, -0.038), 0.18), P(blob(0.022, 0.028, 0.012, 0.6, 0.6, 10, 6), tab, at(0, -0.012, 0.079), 0.18),
+      ...[-0.01, -0.045].map((z) => P(tube([[-0.035, 0.002, z], [0, 0.009, z - 0.004], [0.035, 0.002, z]], 0.006), sole, chain(at(0, 0.022, -0.035), M4.RX(-0.2)), 0.18)),
+    ];
+    if (key === 'snow_runner' || key === 'shadow_legend') foot.push(P(capsule(0.062, 0.058, 0.06), up, at(0, 0.045, 0), 0.15));    // высокие ботинки
+    if (key === 'snow_runner') foot.push(P(torus(0.058, 0.022, 14, 6), '#efe7d6', chain(at(0, 0.05, 0), M4.RX(PI / 2))));
+    if (key === 'shadow_legend') foot.push(P(torus(0.063, 0.01, 14, 6), tab, chain(at(0, 0.035, 0), M4.RX(PI / 2))));
+    if (key === 'cyber_denver') foot.push(neon(blob(0.084, 0.008, 0.128, 0.5, 0.75, 16, 6), sole, at(0, -0.05, -0.038)));
+    MESH.foot = baked(foot);
+
     // всё, что на груди и спине
-    const strap = (s) => tube([[s * 0.085, 0.82, 0.12], [s * 0.1, 0.875, 0.07], [s * 0.115, 0.885, -0.015], [s * 0.125, 0.845, -0.095], [s * 0.13, 0.76, -0.132], [s * 0.135, 0.66, -0.128], [s * 0.15, 0.57, -0.1], [s * 0.172, 0.53, -0.02], [s * 0.13, 0.52, 0.1]], 0.017);
-    const pull = ellipsoid(0.011, 0.02, 0.008, 0, TAU, 8, 6);
-    MESH.gear = baked([
-      P(capsule(0.052, 0.056, 0.08), hero.skin, at(0, 0.94, 0), 0.05), P(torus(0.074, 0.02), red, chain(at(0, 0.884, 0), M4.RX(PI / 2)), 0.18),
-      P(strap(-1), '#101116'), P(strap(1), '#101116'),
-      P(blob(0.142, 0.178, 0.07, 0.55, 0.55, 20, 12), '#26272e', at(0, 0.672, 0.168), 0.12), P(blob(0.148, 0.057, 0.078, 0.6, 0.55, 20, 8), red, at(0, 0.806, 0.170), 0.18),
-      P(blob(0.103, 0.064, 0.028, 0.5, 0.55, 14, 8), '#17181d', at(0, 0.588, 0.229), 0.12),
-      P(tube([[-0.07, 0, 0], [-0.035, 0.004, 0.002], [0, 0.005, 0.002], [0.035, 0.004, 0.002], [0.07, 0, 0]], 0.006), '#9aa1b5', at(0, 0.628, 0.259), 0.6, false),
-      P(pull, red, at(0.072, 0.610, 0.259), 0.18), P(pull, '#9aa1b5', at(0, 0.772, 0.252), 0.6, false),
-    ]);
-    // лицо, волосы, наушники
-    const hx = HRX + 0.014, hyr = HRY + 0.014, hz = HRZ + 0.014;
-    const hairCap = grid(30, 9, (u, v) => {                   // сзади до шеи, спереди — по линии лба
-      const ph = u * TAU, f = Math.cos(ph), edge = (f > 0 ? lerp(-0.01, -0.1, f) : lerp(-0.01, 0.082, -f)) + 0.007 * Math.sin(ph * 9);
-      const th = v * Math.acos(Math.max(-1, Math.min(1, edge / hyr))), x = hx * Math.sin(th) * Math.sin(ph), y = hyr * Math.cos(th), z = hz * Math.sin(th) * Math.cos(ph);
-      return [x, y, z, x / (hx * hx), y / (hyr * hyr), z / (hz * hz)];
-    });
+    const gear = [P(capsule(0.052, 0.056, 0.08), D.skin, at(0, 0.94, 0), 0.05)];
+    const collar = (color, r, t, gloss) => P(torus(r, t), color, chain(at(0, 0.884, 0), M4.RX(PI / 2)), gloss == null ? 0.18 : gloss);
+    if (key === 'original') {
+      const strap = (s) => tube([[s * 0.085, 0.82, 0.12], [s * 0.1, 0.875, 0.07], [s * 0.115, 0.885, -0.015], [s * 0.125, 0.845, -0.095], [s * 0.13, 0.76, -0.132], [s * 0.135, 0.66, -0.128], [s * 0.15, 0.57, -0.1], [s * 0.172, 0.53, -0.02], [s * 0.13, 0.52, 0.1]], 0.017);
+      const pull = ellipsoid(0.011, 0.02, 0.008, 0, TAU, 8, 6);
+      gear.push(
+        collar(red, 0.074, 0.02), P(strap(-1), '#101116'), P(strap(1), '#101116'),
+        P(blob(0.142, 0.178, 0.07, 0.55, 0.55, 20, 12), '#26272e', at(0, 0.672, 0.168), 0.12), P(blob(0.148, 0.057, 0.078, 0.6, 0.55, 20, 8), red, at(0, 0.806, 0.170), 0.18),
+        P(blob(0.103, 0.064, 0.028, 0.5, 0.55, 14, 8), '#17181d', at(0, 0.588, 0.229), 0.12),
+        P(tube([[-0.07, 0, 0], [-0.035, 0.004, 0.002], [0, 0.005, 0.002], [0.035, 0.004, 0.002], [0.07, 0, 0]], 0.006), '#9aa1b5', at(0, 0.628, 0.259), 0.6, false),
+        P(pull, red, at(0.072, 0.610, 0.259), 0.18), P(pull, '#9aa1b5', at(0, 0.772, 0.252), 0.6, false),
+      );
+    } else if (key === 'street_king') {
+      gear.push(
+        collar('#2a2833', 0.078, 0.024), P(blob(0.15, 0.085, 0.07, 0.8, 0.8, 18, 10), '#2a2833', at(0, 0.815, 0.12)), P(ball(0.105, 0.045, 0.05), '#121117', at(0, 0.858, 0.14)),
+        P(tube([[-0.085, 0.89, -0.075], [-0.06, 0.82, -0.128], [0, 0.775, -0.143], [0.06, 0.82, -0.128], [0.085, 0.89, -0.075]], 0.012), '#f2c14e', null, 0.8), P(ball(0.027, 0.03, 0.014), '#f2c14e', at(0, 0.75, -0.142), 0.8),
+      );
+    } else if (key === 'snow_runner') {
+      gear.push(collar('#d9cfb8', 0.08, 0.026, 0));
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; gear.push(P(ball(0.043, 0.038, 0.043), i % 2 ? '#f4efe4' : '#e6dcc6', at(Math.sin(a) * 0.12, 0.882 - Math.max(0, -Math.cos(a)) * 0.012, Math.cos(a) * 0.092 + 0.008), 0)); }
+    } else if (key === 'cyber_denver') {
+      gear.push(
+        neon(torus(0.076, 0.012), '#19f0ff', chain(at(0, 0.89, 0), M4.RX(PI / 2))), P(ellipsoid(0.1, 0.115, 0.04, 0, TAU, 6, 6), '#39455e', at(0, 0.635, 0.135), 0.6),
+        neon(torus(0.055, 0.009), '#19f0ff', at(0, 0.635, 0.174)), neon(ball(0.028, 0.028, 0.018), '#e8feff', at(0, 0.635, 0.176)),
+      );
+    } else {
+      gear.push(collar('#c1121f', 0.085, 0.032),
+        P(tube([[0.07, 0.89, 0.09], [0.19, 0.875, 0.2], [0.33, 0.79, 0.25]], (q) => 0.026 * (1 - q * 0.55)), '#c1121f'),
+        P(tube([[0.05, 0.87, 0.1], [0.14, 0.81, 0.22], [0.23, 0.68, 0.27]], (q) => 0.022 * (1 - q * 0.55)), '#8d0d17'));
+    }
+    MESH.gear = baked(gear);
+
+    // плащ и мечи Shadow Legend: отдельная деталь, чтобы развеваться на бегу (начало координат — между лопатками у шеи)
+    if (key === 'shadow_legend') {
+      const LEN = 0.7, at2 = (u, v) => {
+        const a = u * 2 - 1, half = lerp(0.19, 0.35, v);
+        return [a * half, -v * (LEN - (v > 0.99 && Math.round(u * 16) % 2 ? 0.07 : 0)), 0.012 + 0.04 * v + 0.022 * Math.cos(a * PI * 2.5) * v - 0.05 * a * a * (1 - v)];
+      };
+      const sheet = grid(16, 8, (u, v) => { const p = at2(u, v); return [p[0], p[1], p[2], -0.35 * Math.sin((u * 2 - 1) * PI * 2.5) * v, 0.1, 1]; });
+      const edge = (u) => tube(Array.from({ length: 9 }, (x, i) => at2(u, i / 8)), 0.011, 6);
+      const cape = [P(sheet, '#161620', null, 0.05, false), P(edge(0), '#c1121f'), P(edge(1), '#c1121f'), P(tube(Array.from({ length: 17 }, (x, i) => at2(i / 16, 1)), 0.01, 6), '#c1121f')];
+      for (const d of [-1, 1]) {
+        const z = 0.095 + d * 0.012;
+        cape.push(
+          P(tube([[-d * 0.17, -0.48, z], [d * 0.005, -0.27, z], [d * 0.13, -0.09, z]], (q) => 0.008 + 0.018 * Math.min(1, q * 4), 6), '#8b90a3', null, 0.7),
+          P(tube([[d * 0.135, -0.082, z], [d * 0.19, -0.005, z], [d * 0.245, 0.07, z]], 0.017, 6), '#b3121d', null, 0.2),
+          P(tube([[d * 0.085, -0.045, z], [d * 0.185, -0.12, z]], 0.014, 6), '#d9a441', null, 0.6), P(ball(0.022, 0.022, 0.022), '#d9a441', at(d * 0.252, 0.08, z), 0.6),
+        );
+      }
+      MESH.cape = baked(cape);
+    }
+
+    // лицо, волосы и то, что на голове
+    const headGear = [P(ellipsoid(0.017, 0.015, 0.016, 0, TAU, 10, 8), '#d99c5c', at(0, -0.036, -HRZ + 0.002), 0.05, false)];
+    const hair = '#1b1519', hairHi = '#3b3440';
     const tuft = (th, ph, len, r, sweep, color) => {          // прядь растёт из головы и загибается в сторону sweep
       const p = [HRX * Math.sin(th) * Math.sin(ph), HRY * Math.cos(th), HRZ * Math.sin(th) * Math.cos(ph)], n = norm([p[0] / (HRX * HRX), p[1] / (HRY * HRY), p[2] / (HRZ * HRZ)]);
       const L = len * 1.3, b = [0, 1, 2].map((q) => p[q] + n[q] * L * 0.75), c = [0, 1, 2].map((q) => p[q] + n[q] * L * 0.55 + sweep[q] * L * 1.25), pts = [];
       for (let i = 0; i <= 5; i++) { const t = i / 5; pts.push([0, 1, 2].map((q) => (1 - t) * (1 - t) * p[q] + 2 * (1 - t) * t * b[q] + t * t * c[q])); }
       return P(tube(pts, (s) => r * Math.pow(1 - s, 0.8) + 0.0016, 6), color, null, 0.16);
     };
-    const hair = '#1b1519', hairHi = '#3b3440', tufts = [];
-    for (let i = 0; i < 9; i++) { const ph = -1.9 + i * 0.475, j = ((i * 37 + 33) % 7) / 6; tufts.push(tuft(0.62 + j * 0.25, ph, 0.075 + 0.035 * j, 0.042, [-0.3 + 0.6 * j, -0.35, 0.5], i % 4 === 1 ? hairHi : hair)); }
-    for (let i = 0; i < 5; i++) tufts.push(tuft(0.22, -2.6 + i * 1.3, 0.07, 0.04, [0.3, -0.2, 0.55], i === 2 ? hairHi : hair));
-    for (let i = 0; i < 6; i++) tufts.push(tuft(1.35 + (i % 2) * 0.18, -1.1 + i * 0.44, 0.05, 0.038, [0.08, -0.85, 0.25], hair));
-    for (let i = 0; i < 4; i++) tufts.push(tuft(0.78, PI - 0.55 + i * 0.36, 0.045, 0.036, [0.75, -0.45, -0.1], hair));
-    const band = []; for (let i = 0; i <= 14; i++) { const a = lerp(0.1, PI - 0.1, i / 14); band.push([(HRX + 0.047) * Math.cos(a), (HRY + 0.06) * Math.sin(a) - 0.008, 0.012]); }
-    const cup = blob(0.033, 0.07, 0.06, 0.75, 0.85, 14, 8), ring = torus(0.037, 0.0085, 14, 6);
-    MESH.headGear = baked([
-      P(ellipsoid(0.017, 0.015, 0.016, 0, TAU, 10, 8), '#d99c5c', at(0, -0.036, -HRZ + 0.002), 0.05, false),
-      P(hairCap, hair, null, 0.12, false), ...tufts, P(tube(band, 0.016), '#101014', null, 0.4),
-      ...[-1, 1].flatMap((s) => [P(cup, '#101014', at(s * (HRX + 0.036), -0.008, 0.012), 0.4), P(ring, red, chain(at(s * (HRX + 0.068), -0.008, 0.012), M4.RY(PI / 2)), 0.18)]),
-    ]);
+    const hairCap = () => P(shell(0.014, (f, ph) => (f > 0 ? lerp(-0.01, -0.1, f) : lerp(-0.01, 0.082, -f)) + 0.007 * Math.sin(ph * 9)), hair, null, 0.12, false);
+    const nape = () => { for (let i = 0; i < 6; i++) headGear.push(tuft(1.35 + (i % 2) * 0.18, -1.1 + i * 0.44, 0.05, 0.038, [0.08, -0.85, 0.25], hair)); };
+    const curls = () => {
+      for (let i = 0; i < 9; i++) { const ph = -1.9 + i * 0.475, j = ((i * 37 + 33) % 7) / 6; headGear.push(tuft(0.62 + j * 0.25, ph, 0.075 + 0.035 * j, 0.042, [-0.3 + 0.6 * j, -0.35, 0.5], i % 4 === 1 ? hairHi : hair)); }
+      for (let i = 0; i < 5; i++) headGear.push(tuft(0.22, -2.6 + i * 1.3, 0.07, 0.04, [0.3, -0.2, 0.55], i === 2 ? hairHi : hair));
+      nape();
+      for (let i = 0; i < 4; i++) headGear.push(tuft(0.78, PI - 0.55 + i * 0.36, 0.045, 0.036, [0.75, -0.45, -0.1], hair));
+    };
+    const level = (y) => () => y;                              // ровный обод на высоте y
+    if (key === 'original') {
+      headGear.push(hairCap()); curls();
+      const band = []; for (let i = 0; i <= 14; i++) { const a = lerp(0.1, PI - 0.1, i / 14); band.push([(HRX + 0.047) * Math.cos(a), (HRY + 0.06) * Math.sin(a) - 0.008, 0.012]); }
+      const cup = blob(0.033, 0.07, 0.06, 0.75, 0.85, 14, 8), ring = torus(0.037, 0.0085, 14, 6);
+      headGear.push(P(tube(band, 0.016), '#101014', null, 0.4),
+        ...[-1, 1].flatMap((s) => [P(cup, '#101014', at(s * (HRX + 0.036), -0.008, 0.012), 0.4), P(ring, red, chain(at(s * (HRX + 0.068), -0.008, 0.012), M4.RY(PI / 2)), 0.18)]));
+    } else if (key === 'street_king') {                       // кепка козырьком назад
+      const edge = slope(0.02, 0.035, 0.085), gold = '#f2c14e';
+      headGear.push(hairCap()); nape();
+      headGear.push(P(shell(0.03, edge), '#24222e', null, 0.15, false), P(rim(0.03, edge, 0.009), gold, null, 0.3),
+        P(ball(0.11, 0.016, 0.085), gold, chain(at(0, 0.012, HRZ + 0.07), M4.RX(0.25)), 0.3),
+        P(ball(0.05, 0.03, 0.012), D.skin, at(0, 0.064, HRZ + 0.028), 0.05), P(blob(0.055, 0.009, 0.012, 0.5, 0.5, 10, 6), gold, at(0, 0.052, HRZ + 0.038), 0.3),
+        P(ball(0.02, 0.014, 0.02), gold, at(0, HRY + 0.031, 0), 0.3));
+    } else if (key === 'snow_runner') {                       // шапка с помпоном и очки на ней
+      const edge = slope(0.01, 0.035, 0.08);
+      headGear.push(hairCap()); nape();
+      headGear.push(P(shell(0.032, edge), '#20304e', null, 0.05, false), P(rim(0.036, edge, 0.031), '#f1f5ff'),
+        P(ball(0.066, 0.062, 0.066), '#d8322f', at(0, HRY + 0.08, 0), 0.05), P(rim(0.038, level(0.098), 0.014), '#d8322f'));
+      for (const d of [-1, 1]) {
+        const a = d * 0.5, m = chain(M4.RY(a), at(0, 0.092, HRZ + 0.038));
+        headGear.push(P(torus(0.04, 0.012, 14, 6), '#f1f5ff', m, 0.3), P(ball(0.032, 0.032, 0.012), '#7fe0ff', m, 0.9, false));
+      }
+    } else if (key === 'cyber_denver') {                      // визор-обруч, блоки на ушах и антенны
+      headGear.push(hairCap()); curls();
+      headGear.push(P(rim(0.036, level(0.052), 0.02), '#39455e', null, 0.6), neon(rim(0.05, level(0.026), 0.008), '#19f0ff'));
+      for (const d of [-1, 1]) headGear.push(
+        P(blob(0.028, 0.062, 0.05, 0.6, 0.7, 12, 8), '#1c2230', at(d * (HRX + 0.04), 0.004, 0.012), 0.5), neon(blob(0.008, 0.042, 0.012, 0.6, 0.6, 8, 6), '#19f0ff', at(d * (HRX + 0.07), 0.004, 0.012)),
+        P(tube([[d * (HRX + 0.045), 0.05, 0.012], [d * (HRX + 0.075), 0.2, 0.04]], 0.009, 6), '#46536e', null, 0.6), neon(ball(0.018, 0.018, 0.018), '#19f0ff', at(d * (HRX + 0.076), 0.21, 0.042)));
+    } else {                                                  // капюшон
+      const edge = slope(-0.128, -0.085, 0.082);
+      headGear.push(P(shell(0.014, slope(-0.06, 0, 0.082)), hair, null, 0.12, false),
+        P(shell(0.045, edge, 30, 12), '#23242f', null, 0.05), P(rim(0.047, edge, 0.012), '#c1121f'),
+        P(tube([[0, HRY + 0.047, -0.01], [0, HRY * 0.75, HRZ * 0.75 + 0.05], [0, 0, HRZ + 0.049], [0, -0.11, HRZ * 0.75 + 0.035]], 0.008, 6), '#0b0b10'));
+    }
+    MESH.headGear = baked(headGear);
+
     // руки: левая и правая одинаковые
-    MESH.upper = baked([P(capsule(0.064, 0.049, 0.165), hero.torso, null, 0.14)]);
-    MESH.fore = baked([
-      P(capsule(0.05, 0.043, 0.085), hero.torso, null, 0.14), P(capsule(0.048, 0.047, 0.018), red, at(0, -0.085, 0), 0.18), P(capsule(0.033, 0.029, 0.05), hero.skin, at(0, -0.11, 0), 0.05),
-      P(ellipsoid(0.038, 0.047, 0.036, 0, TAU, 12, 8), hero.skin, at(0, -0.19, 0), 0.05), P(ellipsoid(0.017, 0.028, 0.017, 0, TAU, 8, 6), hero.skin, at(0, -0.184, -0.036), 0.05),
-    ]);
+    const upper = [P(capsule(0.064, 0.049, 0.165), hero.torso, null, 0.14)], fore = [
+      P(capsule(0.05, 0.043, 0.085), hero.torso, null, 0.14), P(capsule(0.033, 0.029, 0.05), hero.skin, at(0, -0.11, 0), 0.05),
+      P(capsule(0.048, 0.047, 0.018), D.cuff, at(0, -0.085, 0), 0.18),
+      P(ellipsoid(0.038, 0.047, 0.036, 0, TAU, 12, 8), D.glove, at(0, -0.19, 0), 0.05), P(ellipsoid(0.017, 0.028, 0.017, 0, TAU, 8, 6), D.glove, at(0, -0.184, -0.036), 0.05),
+    ];
+    if (key === 'cyber_denver') upper.push(P(ball(0.083, 0.052, 0.083), '#39455e', at(0, -0.008, 0), 0.6), neon(torus(0.08, 0.008), '#19f0ff', chain(at(0, -0.02, 0), M4.RX(PI / 2))));
+    if (key === 'shadow_legend') for (let i = 0; i < 3; i++) fore.push(P(torus(0.049 - i * 0.002, 0.008, 12, 6), '#4a4b59', chain(at(0, -0.012 - i * 0.026, 0), M4.RX(PI / 2))));
+    MESH.upper = baked(upper); MESH.fore = baked(fore);
+    return MESH;
   }
 
   /* ---------- позы и движения ---------- */
   const POSE = {
     idle(t) {
       const b = Math.sin(t * 2.2);
-      return { hip: 0.45, air: 0.006 * (b + 1) * 0.5, lean: -0.02 + 0.008 * b, twist: 0, hx: 0.02, hy: 0, th: [0.015, -0.015], kn: [0.04, 0.04], ax: [0.04, 0.04], az: [-0.11 - 0.02 * b, 0.11 + 0.02 * b], el: [0.22, 0.22], ground: 1, turn: 0 };
+      return { hip: 0.45, air: 0.006 * (b + 1) * 0.5, lean: -0.02 + 0.008 * b, twist: 0, hx: 0.02, hy: 0, th: [0.015, -0.015], kn: [0.04, 0.04], ax: [0.04, 0.04], az: [-0.11 - 0.02 * b, 0.11 + 0.02 * b], el: [0.22, 0.22], ground: 1, turn: 0, cape: -0.07 - 0.02 * b, capeLen: 1 };
     },
     run(t) {
       const p = t * 12.5, s = Math.sin(p), c = Math.cos(p), tw = 0.14 * s;
-      return { hip: 0.45, air: 0.045 * Math.max(0, Math.sin(2 * p)), lean: -0.2, twist: tw, hx: 0.14, hy: -tw * 0.7, th: [0.08 + 0.8 * s, 0.08 - 0.8 * s], kn: [0.2 + 1.35 * Math.max(0, c), 0.2 + 1.35 * Math.max(0, -c)], ax: [-0.85 * s, 0.85 * s], az: [-0.2, 0.2], el: [1.35 - 0.25 * s, 1.35 + 0.25 * s], ground: 1, turn: 0 };
+      return { hip: 0.45, air: 0.045 * Math.max(0, Math.sin(2 * p)), lean: -0.2, twist: tw, hx: 0.14, hy: -tw * 0.7, th: [0.08 + 0.8 * s, 0.08 - 0.8 * s], kn: [0.2 + 1.35 * Math.max(0, c), 0.2 + 1.35 * Math.max(0, -c)], ax: [-0.85 * s, 0.85 * s], az: [-0.2, 0.2], el: [1.35 - 0.25 * s, 1.35 + 0.25 * s], ground: 1, turn: 0, cape: -0.28 - 0.08 * Math.sin(t * 9), capeLen: 1 };
     },
     jump(t) {
       const w = 0.08 * Math.sin(t * 9);
-      return { hip: 0.47, air: 0, lean: -0.1, twist: 0.08, hx: 0.08, hy: -0.05, th: [1.0 + w, 0.15 - w], kn: [1.7, 1.0], ax: [0.9, -0.35], az: [-0.75, 0.85], el: [0.9, 0.7], ground: 0, turn: 0 };
+      return { hip: 0.47, air: 0, lean: -0.1, twist: 0.08, hx: 0.08, hy: -0.05, th: [1.0 + w, 0.15 - w], kn: [1.7, 1.0], ax: [0.9, -0.35], az: [-0.75, 0.85], el: [0.9, 0.7], ground: 0, turn: 0, cape: -0.55 - 0.08 * Math.sin(t * 9), capeLen: 1 };
     },
     slide() {                                                 // не выше подкатного хитбокса; боком, чтобы сзади читалось
-      return { hip: 0.19, air: 0, lean: 1.14, twist: -0.1, hx: -0.82, hy: 0.05, th: [1.62, 1.92], kn: [0.1, 1.12], ax: [-1.3, 0.35], az: [-0.62, 0.7], el: [0.5, 1.0], ground: 0, turn: 0.95 };
+      return { hip: 0.19, air: 0, lean: 1.14, twist: -0.1, hx: -0.82, hy: 0.05, th: [1.62, 1.92], kn: [0.1, 1.12], ax: [-1.3, 0.35], az: [-0.62, 0.7], el: [0.5, 1.0], ground: 0, turn: 0.95, cape: -0.12, capeLen: 0.5 };
     },
   };
   function mix(weights, t) {
@@ -5665,8 +5793,8 @@ const HERO3D = (() => {
     return blend;
   }
   // список «какая сетка и где» для героя в позе P
-  function skeleton(P, rootM) {
-    const out = [], add = (name, m) => out.push([MESH[name], m]);
+  function skeleton(MESH, P, rootM) {
+    const out = [], add = (name, m) => { if (MESH[name]) out.push([MESH[name], m]); };
     let hip = P.hip;
     if (P.ground > 0.01) { const low = Math.min(...[0, 1].map((i) => hip - L1 * Math.cos(P.th[i]) - L2 * Math.cos(P.th[i] - P.kn[i]))); hip += (ANKLE - low + P.air) * P.ground; }   // опорная нога всегда на земле
     const body = chain(rootM, M4.T(0, hip - 0.45, 0));
@@ -5680,6 +5808,8 @@ const HERO3D = (() => {
     }
     const chest = chain(body, M4.T(0, 0.45, 0), M4.RX(P.lean), M4.RY(P.twist), M4.T(0, -0.45, 0));
     add('torso', chest); add('gear', chest);
+    const fall = M4.id(); fall[5] = P.capeLen;
+    add('cape', chain(chest, M4.T(0, 0.875, 0.128), M4.RX(P.cape), fall));
     for (let i = 0; i < 2; i++) {                             // руки
       const sh = chain(chest, M4.T((i ? 1 : -1) * 0.226, 0.795, 0), M4.RZ(P.az[i]), M4.RX(P.ax[i]));
       add('upper', sh); add('fore', chain(sh, M4.T(0, -0.165, 0), M4.RX(P.el[i])));
@@ -5708,11 +5838,11 @@ const HERO3D = (() => {
       gl = cv.getContext('webgl', { alpha: true, antialias: true });
       if (!(gl instanceof WebGLRenderingContext)) throw new Error('нет WebGL');
       cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; });
-      cv.addEventListener('webglcontextrestored', () => { try { initProgram(); build(); dead = false; } catch (err) { failed = true; } });
-      initProgram(); build();
+      cv.addEventListener('webglcontextrestored', () => { try { initProgram(); KITS = {}; dead = false; } catch (err) { failed = true; } });
+      initProgram();
     } catch (err) { failed = true; }
   }
-  const wants = (o) => !!o && o.id === HERO_ID && !o.style;
+  const wants = (o) => !!o && o.id === HERO_ID && (!o.style || Object.prototype.hasOwnProperty.call(TORSO, o.style));
 
   /* Рисует героя на холсте g: (x, fy) — точка между стопами, u — пикселей на единицу игры.
      view: live — это забег (позы переходят плавно); lat — смещение героя от центра экрана и camH — высота камеры над стопами
@@ -5721,6 +5851,8 @@ const HERO3D = (() => {
     if (failed || !wants(o) || !(u > 0)) return false;
     if (!gl) start();
     if (failed || dead || gl.isContextLost()) return false;
+    const key = o.style || 'original';
+    if (!KITS[key]) { try { KITS[key] = build(key); } catch (err) { failed = true; return false; } }
     const v = view || {}, low = typeof envQ === 'number' && envQ === 0;
     // плотность картинки: в забеге хватает 1.5 (низкая графика — 1), крутящаяся сцена меню — 2, неподвижные карточки — 3
     const cap = v.live ? (low ? 1 : 1.5) : v.spin ? 2 : 3;
@@ -5738,7 +5870,7 @@ const HERO3D = (() => {
     gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
     gl.uniformMatrix4fv(loc.uVP, false, M4.mul(proj, M4.T(-camX, -camH, -DIST)));
     gl.uniform3f(loc.uEye, camX, camH, DIST); gl.uniform1i(loc.uTex, 0);
-    const list = skeleton(P, M4.RY(yaw));
+    const list = skeleton(KITS[key], P, M4.RY(yaw));
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); pass(list, true);
     gl.disable(gl.CULL_FACE); pass(list, false);
     g.drawImage(cv, 0, cv.height - ph, pw, ph, x + B.x0 * u, fy - B.y1 * u, (B.x1 - B.x0) * u, (B.y1 - B.y0) * u);
