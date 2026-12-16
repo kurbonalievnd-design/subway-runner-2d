@@ -75,7 +75,7 @@
   .msum .mt b { font-size: 11px; letter-spacing: .24em; color: var(--amber); font-weight: 800; }
   .msum .mt b em { font-style: normal; font-size: 15px; letter-spacing: .06em; color: #fff; margin-left: 8px; }
   .msum .mt span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: #b6bedc; }
-  .msum .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .msum .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 10px; }
   .msum .seg i { height: 8px; border-radius: 4px; background: #3a3f57; }
   .msum .seg i.on { background: #6be27d; box-shadow: 0 0 8px rgba(107,226,125,.45); }
   .btn .bdg { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 2px 10px; border-radius: 999px; background: rgba(255,211,77,.16); color: var(--amber); }
@@ -302,7 +302,7 @@
       <div class="ph"><h2>ЗАДАНИЯ</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div class="msum" id="missSum"></div>
       <div id="missionList"></div>
-      <div class="help">Три задания на день, награда сразу попадает в кошелёк после забега. Осталось невыполненных: <b id="missLeft">3</b>. Новые задания появятся завтра (в полночь по твоему времени).<span class="kb"> <kbd>Esc</kbd> назад</span></div>
+      <div class="help">Шесть заданий на день, награда сразу попадает в кошелёк после забега. Осталось невыполненных: <b id="missLeft">6</b>. Новые задания появятся завтра утром — они меняются в полночь по твоему времени.<span class="kb"> <kbd>Esc</kbd> назад</span></div>
     </div>
   </section>
 
@@ -5532,7 +5532,7 @@ function drawOverlays() {
     label('Счёт: ' + finalScore, cx, H * 0.40, s * 1.2, '#fff');
     label('Монеты: ' + coinGain, cx, H * 0.47, s * 0.9, '#ffd34d');
     label(newBest ? 'Новый рекорд!' : 'Рекорд: ' + best, cx, H * 0.54, s * 0.9, newBest ? '#7dff9a' : '#cfd6ee');
-    for (let i = 0; i < missionFresh.length && i < 3; i++) label('✔ Миссия: ' + missionFresh[i], cx, H * (0.085 + 0.037 * i), s * 0.6, '#7dff9a');
+    for (let i = 0; i < missionFresh.length && i < 4; i++) label('✔ Миссия: ' + missionFresh[i], cx, H * (0.085 + 0.037 * i), s * 0.6, '#7dff9a');
     button = { w: Math.min(W * 0.8, s * 9), h: s * 2, x: 0, y: H * 0.62 };
     button.x = cx - button.w / 2;
     rr(button.x, button.y, button.w, button.h, button.h / 2, '#ff8a1f');
@@ -5666,7 +5666,7 @@ function drawFarTrain() {
   ctx.globalAlpha = 1;
 }
 
-/* ---- Ежедневные миссии: три задания на день (по дате, без случайных чисел игры); награда зачисляется в кошелёк после забега ---- */
+/* ---- Ежедневные миссии: шесть заданий на день (по дате, без случайных чисел игры); награда зачисляется в кошелёк после забега ---- */
 const MISSION_POOL = [
   { id: 'coinsRun', cum: false, m: 'coins', goals: [20, 35, 50], text: (n) => 'Собери ' + n + ' монет за один забег' },
   { id: 'distRun', cum: false, m: 'dist', goals: [600, 1200, 2000], text: (n) => 'Пробеги ' + n + ' м за один забег' },
@@ -5674,21 +5674,28 @@ const MISSION_POOL = [
   { id: 'coinsDay', cum: true, m: 'coins', goals: [60, 120, 200], text: (n) => 'Собери ' + n + ' монет за день' },
   { id: 'runsDay', cum: true, m: 'runs', goals: [3, 5, 8], text: (n) => 'Сыграй ' + n + ' забегов за день' },
   { id: 'powDay', cum: true, m: 'pow', goals: [2, 4, 6], text: (n) => 'Подбери ' + n + ' способностей за день', needs: 'power' },
+  { id: 'distDay', cum: true, m: 'dist', goals: [1500, 3000, 5000], text: (n) => 'Пробеги ' + n + ' м за день' },
+  { id: 'scoreDay', cum: true, m: 'score', goals: [2500, 6000, 10000], text: (n) => 'Набери ' + n + ' очков за день' },
 ];
-const MISSION_REWARD = [100, 200, 350];
+const MISSION_COUNT = 6, MISSION_TIER = [0, 0, 1, 1, 2, 2], MISSION_REWARD = [50, 100, 150, 200, 300, 400];   // место в списке → уровень цели и награда
 function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function makeMissions(key) {
   let seed = 0; for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) % 100003;
   const anyPow = POWERS.some((d) => profile.powers[d.id].unlocked);
   const pool = MISSION_POOL.filter((q) => !q.needs || anyPow);
-  const pick = pool.map((q, i) => ({ q, k: hash(seed * 7 + i * 977 + 13) })).sort((a, b) => a.k - b.k).slice(0, 3);
-  return { day: key, list: pick.map((o, t) => ({ id: o.q.id, goal: o.q.goals[t], reward: MISSION_REWARD[t], prog: 0, done: false })) };
+  const pick = pool.map((q, i) => ({ q, k: hash(seed * 7 + i * 977 + 13) })).sort((a, b) => a.k - b.k).slice(0, MISSION_COUNT);
+  return { day: key, list: pick.map((o, t) => ({ id: o.q.id, goal: o.q.goals[MISSION_TIER[t]], reward: MISSION_REWARD[t], prog: 0, done: false })) };
 }
 function ensureMissions() {
   const key = dayKey(), M = profile.missions;
-  const ok = M && typeof M === 'object' && M.day === key && Array.isArray(M.list) && M.list.length === 3 &&
-    M.list.every((e) => e && MISSION_POOL.some((q) => q.id === e.id) && Number.isFinite(e.goal) && Number.isFinite(e.prog) && Number.isFinite(e.reward));
-  if (!ok) { profile.missions = makeMissions(key); saveProfile(); }
+  const valid = (e) => e && MISSION_POOL.some((q) => q.id === e.id) && Number.isFinite(e.goal) && Number.isFinite(e.prog) && Number.isFinite(e.reward);
+  const ok = M && typeof M === 'object' && M.day === key && Array.isArray(M.list) && M.list.length === MISSION_COUNT && M.list.every(valid);
+  if (!ok) {
+    const old = M && typeof M === 'object' && M.day === key && Array.isArray(M.list) && M.list.length === 3 && M.list.every(valid) ? M.list : null;   // у сохранения со старыми тремя заданиями на сегодня прогресс остаётся, добавляются ещё три
+    const fresh = makeMissions(key);
+    if (old) { const rest = fresh.list.filter((e) => !old.some((o) => o.id === e.id)); fresh.list = old.concat(rest.slice(0, MISSION_COUNT - old.length)); }
+    profile.missions = fresh; saveProfile();
+  }
   return profile.missions;
 }
 // Итоги забега → прогресс заданий. Возвращает строки о только что выполненных заданиях.
@@ -5709,7 +5716,7 @@ function missionTick() {                                          // из гла
   if (state === 'gameover') { if (!missionRunDone) { missionRunDone = true; missionFresh = missionsOnRun(); } }
   else { missionRunDone = false; if (state === 'playing') missionFresh = []; }
 }
-function updateMissBadge() { const M = ensureMissions(); $('missBadge').textContent = M.list.filter((e) => e.done).length + '/3'; }
+function updateMissBadge() { const M = ensureMissions(); $('missBadge').textContent = M.list.filter((e) => e.done).length + '/' + M.list.length; }
 function renderMissions() {
   const M = ensureMissions(), box = $('missionList'); box.innerHTML = '';
   for (const e of M.list) {
