@@ -3130,10 +3130,12 @@ function drawCoin(c) {
     }
     ctx.globalAlpha = a;
   }
-  ctx.fillStyle = c.gold ? '#e07b00' : '#d99a00';
-  ctx.beginPath(); ctx.ellipse(p.x, p.y, rx + r * 0.1, r * 1.1, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = c.gold ? '#ffc526' : '#ffd34d';
-  ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, r, 0, 0, Math.PI * 2); ctx.fill();
+  if (!HERO3D.item(ctx, c.gold ? 'rainCoin' : 'coin', p.x, p.y, r * 2.5, runTime * 5 + c.z)) {   // 3D-монета; без 3D — плоская
+    ctx.fillStyle = c.gold ? '#e07b00' : '#d99a00';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, rx + r * 0.1, r * 1.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c.gold ? '#ffc526' : '#ffd34d';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, r, 0, 0, Math.PI * 2); ctx.fill();
+  }
   if (c.gold) {                                                  // блик-звёздочка
     const q = r * (0.55 + 0.25 * Math.sin(runTime * 9 + c.z * 2)), sx = p.x + rx * 0.35, sy = p.y - r * 0.4;
     ctx.fillStyle = '#fff8d8'; ctx.beginPath(); ctx.moveTo(sx, sy - q); ctx.lineTo(sx + q * 0.25, sy); ctx.lineTo(sx, sy + q); ctx.lineTo(sx - q * 0.25, sy); ctx.closePath();
@@ -5456,7 +5458,7 @@ const HERO3D = (() => {
     const FS = `
       precision mediump float;
       varying vec3 vN; varying vec3 vW; varying vec2 vUv; varying vec4 vCol;
-      uniform sampler2D uTex; uniform float uUseTex; uniform float uLine; uniform vec3 uEye;
+      uniform sampler2D uTex; uniform float uUseTex; uniform float uLine; uniform vec3 uEye; uniform float uLift;
       void main() {
         if (uLine > 0.5) { gl_FragColor = vec4(0.07, 0.06, 0.11, 1.0); return; }
         if (vCol.a > 1.5) { gl_FragColor = vec4(vCol.rgb, 1.0); return; }   // неон светится сам
@@ -5468,6 +5470,7 @@ const HERO3D = (() => {
         float rim = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.6);
         col += vec3(0.50, 0.66, 1.0) * rim * (0.20 + 0.22 * clamp(N.y + 0.4, 0.0, 1.0));
         col += vec3(1.0) * pow(max(dot(N, normalize(L + V)), 0.0), 28.0) * vCol.a;
+        col = mix(col, max(col, base * 1.08), uLift);   // монеты не тускнеют в тени: их должно быть видно издалека
         gl_FragColor = vec4(col, 1.0);
       }`;
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -5476,7 +5479,7 @@ const HERO3D = (() => {
     gl.useProgram(prog);
     loc = {};
     for (const n of ['aPos', 'aNrm', 'aUv', 'aCol']) { loc[n] = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(loc[n]); }
-    for (const n of ['uVP', 'uM', 'uGrow', 'uTex', 'uUseTex', 'uLine', 'uEye']) loc[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uVP', 'uM', 'uGrow', 'uTex', 'uUseTex', 'uLine', 'uEye', 'uLift']) loc[n] = gl.getUniformLocation(prog, n);
   }
   function upload(m, col, lineCount) {
     const buf = (data, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
@@ -7059,7 +7062,9 @@ const HERO3D = (() => {
   const dome = { parts: domeParts, model: 'dome', hw: 0.68, hh: 0.9, w: 240, h: 318, n: 12, turn: PI / 4, tilt: 0.12 };
   const ITEMS = {
     magnet: flat(magnetParts), shield: flat(shieldParts), gold: flat(goldParts), double: flat(doubleParts), phantom: flat(phantomParts),
-    coin: { parts: () => coinParts(0.3, M4.id(), '#ffd34d', '#e89a00'), hw: 0.34, hh: 0.34, w: 96, h: 96, n: 18, turn: PI, tilt: 0.15, half: 0 },
+    // монета на дороге и она же в эффекте дождя; rainCoin — та, что сыплется при золотом дожде (теплее)
+    coin: { parts: () => coinParts(0.3, M4.id(), '#ffd94a', '#f2a900'), hw: 0.34, hh: 0.34, w: 128, h: 128, n: 18, turn: PI, tilt: 0.15, half: 0, lift: 0.7 },
+    rainCoin: { parts: () => coinParts(0.3, M4.id(), '#ffc92e', '#ea8400'), hw: 0.34, hh: 0.34, w: 128, h: 128, n: 18, turn: PI, tilt: 0.15, half: 0, lift: 0.7 },
     domeBack: Object.assign({ half: -1 }, dome), domeFront: Object.assign({ half: 1 }, dome),
   };
   let meshes = {}, spoiled = {}, shots = {};                  // модели предметов, несобравшиеся и готовые картинки
@@ -7075,10 +7080,11 @@ const HERO3D = (() => {
     const near = d.half < 0 ? DIST : 1, far = d.half > 0 ? DIST : DIST + 3, s = near / DIST;
     gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
     gl.uniformMatrix4fv(loc.uVP, false, M4.mul(M4.frustum(-d.hw * s, d.hw * s, -d.hh * s, d.hh * s, near, far), M4.T(0, 0, -DIST)));
-    gl.uniform3f(loc.uEye, 0, 0, DIST); gl.uniform1i(loc.uTex, 0);
+    gl.uniform3f(loc.uEye, 0, 0, DIST); gl.uniform1i(loc.uTex, 0); gl.uniform1f(loc.uLift, d.lift || 0);
     const list = [[meshes[name], M4.mul(M4.RX(d.tilt), M4.RY(yaw))]];
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); pass(list, true);
     gl.disable(gl.CULL_FACE); pass(list, false);
+    gl.uniform1f(loc.uLift, 0);                                // героя и Гарри подсветка не касается
     const c = document.createElement('canvas'); c.width = d.w; c.height = d.h;
     c.getContext('2d').drawImage(cv, 0, cv.height - d.h, d.w, d.h, 0, 0, d.w, d.h);
     return (shots[key] = c);
