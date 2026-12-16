@@ -3254,6 +3254,8 @@ function drawGuard() {
   g.save();
   g.translate(p.x, p.y);
   g.fillStyle = 'rgba(0,0,0,0.32)'; g.beginPath(); g.ellipse(0, 0, 0.4 * u, 0.09 * u, 0, 0, Math.PI * 2); g.fill();
+  // Гарри в 3D; если трёхмерной картинки нет — прежний плоский рисунок ниже
+  if (HERO3D.guard(g, 0, 0, u, { ph: HARRY.ph, turn, reach, lean, tired, side }, { lat: (p.x - cx) / u, camH: eyeH / 1.05, floor: H - p.y + 16 })) { g.restore(); return; }
   // наклон вперёд при рывке/захвате (вид сзади: фигура «сплющивается»), сутулость при усталости, покачивание при беге
   const bob = Math.abs(sw) * 0.014 * (1 - 0.5 * tired);
   g.scale(1 + 0.05 * lean, 1 - 0.07 * lean - 0.03 * tired);
@@ -5678,15 +5680,16 @@ const HERO3D = (() => {
     return { id, key, skin: hero.skin, top: Lk.top || hero.torso, legs: Lk.legs || hero.pants, cuff: Lk.cuff === null ? '#ffffff' : Lk.cuff || base.cuff, glove: Lk.glove || hero.skin, shoe: Lk.shoe, slv: Lk.slv || base.slv, look };
   }
 
+  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const texture = (canvas) => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+
   function textures(D) {
-    const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-    const texture = (canvas) => {
-      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      return t;
-    };
     const look = D.look, H = HEROES[D.id], gap = look.gap != null ? look.gap : 0.04;
     const tw = look.tw, TB = { l: -tw / 2, r: tw / 2, bot: H.bot, top: 0.88 };
     // туловище: левая половина картинки — спина, правая — грудь
@@ -5728,6 +5731,16 @@ const HERO3D = (() => {
   }
 
   /* ---------- сборка модели ---------- */
+  // туловище и голова: спина (z > 0) и лицо (z < 0) берут свои половины картинки
+  function trunk(H, tw, TEX) {
+    const clip = (v) => Math.max(0.002, Math.min(0.998, v));
+    const uvTorso = (front) => (x, y) => [(front ? 0.5 : 0) + 0.5 * clip(((front ? -x : x) + tw / 2) / tw), (y - H.texY) / H.texH];
+    const uvHead = (front) => (x, y) => [(front ? 0.5 : 0) + 0.5 * clip(((front ? -x : x) / HRX + 1) / 2), (y / HRY + 1) / 2];
+    return {
+      torso: textured(merge([setUV(lathe(H.rings, -PI / 2, PI / 2), uvTorso(false)), setUV(lathe(H.rings, PI / 2, PI * 1.5), uvTorso(true))]), TEX.torso, 0.10),
+      head: textured(merge([setUV(ellipsoid(HRX, HRY, HRZ, -PI / 2, PI / 2, 14, 14), uvHead(false)), setUV(ellipsoid(HRX, HRY, HRZ, PI / 2, PI * 1.5, 14, 14), uvHead(true))]), TEX.head, 0.05),
+    };
+  }
   // оболочка на голове (волосы, кепка, шапка, капюшон): r — насколько шире головы, edge(f, ph) — где кончается (f: 1 сзади, −1 спереди)
   const shellPoint = (r, edge, ph, v) => {
     const hx = HRX + r, hy = HRY + r, hz = HRZ + r, th = v * Math.acos(Math.max(-1, Math.min(1, edge(Math.cos(ph), ph) / hy)));
@@ -6487,15 +6500,7 @@ const HERO3D = (() => {
     const ball = (rx, ry, rz) => ellipsoid(rx, ry, rz, 0, TAU, 10, 8);
     const flat = (m) => chain(m, M4.RX(PI / 2));               // кольцо, лежащее горизонтально
     const wear = WARDROBE[id], box = { key, H, P, neon, at, ball, flat, skin: D.skin, D, tw: TW, paint: TEX.paint };   // чьи вещи описаны в гардеробе
-    // туловище и голова: спина (z > 0) и лицо (z < 0) берут свои половины картинки
-    const rings = H.rings;
-    const clip = (v) => Math.max(0.002, Math.min(0.998, v));
-    const uvTorso = (front) => (x, y) => [(front ? 0.5 : 0) + 0.5 * clip(((front ? -x : x) + TW / 2) / TW), (y - H.texY) / H.texH];
-    const uvHead = (front) => (x, y) => [(front ? 0.5 : 0) + 0.5 * clip(((front ? -x : x) / HRX + 1) / 2), (y / HRY + 1) / 2];
-    const MESH = {
-      torso: textured(merge([setUV(lathe(rings, -PI / 2, PI / 2), uvTorso(false)), setUV(lathe(rings, PI / 2, PI * 1.5), uvTorso(true))]), TEX.torso, 0.10),
-      head: textured(merge([setUV(ellipsoid(HRX, HRY, HRZ, -PI / 2, PI / 2, 14, 14), uvHead(false)), setUV(ellipsoid(HRX, HRY, HRZ, PI / 2, PI * 1.5, 14, 14), uvHead(true))]), TEX.head, 0.05),
-    };
+    const MESH = trunk(H, TW, TEX);
     MESH.hips = baked([P(ellipsoid(H.hips[0], H.hips[1], H.hips[2]), hero.pants)]);
     // штанины: картинка натянута по высоте и ширине, как у плоского героя
     const gap = look.gap != null ? look.gap : 0.04;
@@ -6816,6 +6821,123 @@ const HERO3D = (() => {
     return out;
   }
 
+  /* ---------- Гарри: сторож, который бежит за героем. Те же вещи и цвета, что на плоском рисунке ---------- */
+  const GUARD = like('mark', { shoulder: 0.252, limb: 1.14, footS: 1.1, hair: '#26262b', nose: '#b9805c', capeZ: 0.15 });
+  const GUARD_BOX = { x0: -0.8, x1: 0.8, y0: -0.25, y1: 1.7 };   // шире и выше окна героя: он крупнее и тянет руки вверх
+
+  function guardTextures() {
+    const COAT = '#1b2a52', COAT_D = '#121c3b', COAT_L = '#2b3f7a', tw = 0.48, TB = { l: -tw / 2, r: tw / 2, bot: GUARD.bot, top: 0.88 };
+    const [tc, tg] = sheet(512, 256);                          // куртка: слева спина, справа грудь
+    tg.fillStyle = COAT; tg.fillRect(0, 0, 512, 256);
+    for (let side = 0; side < 2; side++) {
+      const k = painter(tg, side * 256, 0, 256, 256, -tw / 2, GUARD.texY, tw, GUARD.texH, TB, 0.15, {});
+      for (const d of [-1, 1]) k.P([d * 0.24, 0.9, d * 0.15, 0.9, d * 0.175, 0.34, d * 0.24, 0.34], 'rgba(0,0,0,0.18)');
+      for (const y of [0.78, 0.71, 0.58]) k.ln([-0.24, y, 0.24, y], 'rgba(255,255,255,0.09)', 0.011);              // стёжка
+      for (const d of [-1, 1]) k.ln([d * 0.22, 0.835, d * 0.08, 0.868], COAT_L, 0.022);
+      if (!side) { k.P([-0.012, 0.6, 0.012, 0.6, 0.02, 0.34, -0.02, 0.34], COAT_D); continue; }                      // шлица сзади
+      k.ln([0, 0.86, 0, 0.36], COAT_D, 0.018); k.ln([0, 0.86, 0, 0.36], '#8a909a', 0.005);                           // молния
+      for (const x of [-0.16, 0.05]) k.R(x, 0.6, 0.11, 0.014, 0.004, COAT_D);
+      k.P([-0.13, 0.8, -0.075, 0.8, -0.075, 0.75, -0.1025, 0.72, -0.13, 0.75], '#e0b83a');                           // значок охраны
+    }
+    const legs = [-1, 1].map((s) => {
+      const [c, g] = sheet(128, 256); g.fillStyle = '#262a33'; g.fillRect(0, 0, 128, 256);
+      const x0 = s < 0 ? -0.19 : 0.04, k = painter(g, 0, 0, 128, 256, x0, 0, 0.15, 0.5, TB, 0.15, {});
+      k.R(s < 0 ? x0 + 0.12 : x0, 0.5, 0.03, 0.5, 0, 'rgba(0,0,0,0.25)'); k.R(x0, 0.27, 0.15, 0.016, 0, 'rgba(255,255,255,0.08)');
+      return texture(c);
+    });
+    const [hc, g] = sheet(512, 256);                           // голова: слева затылок, справа лицо
+    g.fillStyle = '#c98d62'; g.fillRect(0, 0, 512, 256);
+    const sx = 256 / (2 * HRX), sy = 256 / (2 * HRY), X = (x) => 384 + x * sx, Y = (y) => 128 - y * sy;
+    const el = (x, y, rx, ry, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(X(x), Y(y), rx * sx, ry * sy, 0, 0, TAU); g.fill(); };
+    const ln = (p, color, w) => { g.strokeStyle = color; g.lineWidth = w * sx; g.lineCap = 'round'; g.beginPath(); g.moveTo(X(p[0]), Y(p[1])); for (let i = 2; i < p.length; i += 2) g.lineTo(X(p[i]), Y(p[i + 1])); g.stroke(); };
+    el(0, -0.088, 0.1, 0.055, 'rgba(70,56,50,0.45)');                                                               // щетина
+    for (let i = 0; i < 40; i++) el(((i * 37) % 19 - 9) * 0.0098, -0.062 - ((i * 23) % 11) * 0.0056, 0.0028, 0.0028, 'rgba(40,32,30,0.55)');
+    for (const d of [-1, 1]) {
+      el(d * 0.052, 0.004, 0.027, 0.018, '#eef1f3'); el(d * 0.049, 0.004, 0.0135, 0.015, '#7e97ad'); el(d * 0.049, 0.003, 0.0065, 0.0075, '#0b0e14');   // холодный взгляд
+      ln([d * 0.024, 0.022, d * 0.082, 0.026], '#8f5b42', 0.011);                                                    // тяжёлое веко
+      ln([d * 0.016, 0.027, d * 0.092, 0.056], '#1c1a1a', 0.022);                                                    // нахмуренные брови
+      ln([d * 0.024, -0.03, d * 0.052, -0.066], 'rgba(90,56,44,0.55)', 0.006);
+    }
+    ln([-0.042, -0.076, -0.014, -0.066, 0.014, -0.066, 0.042, -0.076], '#4a2a22', 0.012);                            // сжатый рот
+    ln([-0.07, 0.092, -0.048, 0.03], '#f6dccb', 0.012);                                                                // шрам над бровью и следы швов
+    for (const q of [0, 1]) ln([-0.072 + q * 0.008, 0.074 - q * 0.02, -0.048 + q * 0.008, 0.07 - q * 0.02], '#e8c3b0', 0.005);
+    return { torso: texture(tc), head: texture(hc), legL: legs[0], legR: legs[1] };
+  }
+
+  function buildGuard() {
+    const H = GUARD, L = H.limb, SK = '#c98d62', COAT = '#1b2a52', RED = '#c8282c', GLOVE = '#0d0d10', REFL = '#aab5c8';
+    const P = (mesh, color, at, gloss, line) => ({ mesh, color, at, gloss, line });
+    const at = (x, y, z) => M4.T(x, y, z), ball = (rx, ry, rz) => ellipsoid(rx, ry, rz, 0, TAU, 10, 8), flat = (m) => chain(m, M4.RX(PI / 2));
+    const TEX = guardTextures(), MESH = trunk(H, 0.48, TEX);
+    MESH.hips = baked([P(ellipsoid(H.hips[0], H.hips[1], H.hips[2]), '#262a33')]);
+    for (const s of [-1, 1]) {
+      const side = s < 0 ? 'L' : 'R', x0 = s < 0 ? -0.19 : 0.04;
+      const uv = (top) => (x, y) => [Math.max(0.004, Math.min(0.996, (s * H.hipX + x - x0) / 0.15)), (top + y) / 0.5];
+      MESH['thigh' + side] = textured(setUV(capsule(0.078 * L, 0.06 * L, 0.19), uv(0.45)), TEX['leg' + side], 0.04);
+      MESH['shin' + side] = textured(setUV(capsule(0.06 * L, 0.05 * L, 0.18), uv(0.26)), TEX['leg' + side], 0.04);
+    }
+    MESH.foot = baked([                                          // тяжёлые ботинки с толстой подошвой
+      P(capsule(0.066, 0.064, 0.085), '#1d1d24', at(0, 0.07, 0), 0.25), P(torus(0.067, 0.01, 14, 6), '#3a3a44', flat(at(0, 0.03, 0)), 0.3),
+      P(blob(0.082, 0.056, 0.122, 0.75, 0.75), '#17171c', at(0, -0.022, -0.033), 0.3), P(blob(0.078, 0.04, 0.056, 0.8, 0.8, 12, 8), '#17171c', at(0, -0.036, -0.112), 0.3),
+      P(blob(0.09, 0.024, 0.134, 0.45, 0.7, 16, 8), '#0a0a0d', at(0, -0.064, -0.04), 0.1),
+      ...[-0.1, -0.04, 0.02, 0.08].map((z) => P(blob(0.093, 0.007, 0.014, 0.4, 0.4, 8, 6), '#2b2b32', at(0, -0.078, z), 0.05, false)),
+    ]);
+    const cord = Array.from({ length: 17 }, (x, i) => { const t = i / 16; return [lerp(0.14, 0.2, t) + 0.012 * Math.sin(i * 2.1), lerp(0.85, 0.66, t), 0.15 + 0.018 * Math.sin(PI * t) + 0.01 * Math.cos(i * 2.1)]; });
+    MESH.gear = baked([                                          // шарф, капюшон, ремень, фонарик, рация
+      P(capsule(0.06, 0.066, 0.08), SK, at(0, 0.94, 0), 0.05),
+      P(torus(0.088, 0.036, 18, 8), RED, flat(at(0, 0.882, 0.004)), 0.1), P(torus(0.098, 0.012, 18, 6), '#8e1b1f', flat(at(0, 0.852, 0.004)), 0.1), P(torus(0.074, 0.012, 18, 6), '#e5555a', flat(at(0, 0.916, 0)), 0.1),
+      P(blob(0.165, 0.056, 0.07, 0.8, 0.8, 18, 10), '#14204a', at(0, 0.815, 0.118), 0.08),
+      P(hoop3(0.222, 0.148, 0.645, 0.026), '#0d0d11', null, 0.35), P(blob(0.036, 0.03, 0.012, 0.4, 0.4, 10, 6), '#8a909a', at(0, 0.645, -0.172), 0.8),
+      P(blob(0.047, 0.052, 0.03, 0.5, 0.5, 10, 8), '#17171c', at(-0.11, 0.625, 0.148), 0.3),
+      P(capsule(0.028, 0.028, 0.17), '#25252c', at(0.155, 0.665, 0.152), 0.3), P(torus(0.03, 0.009, 12, 6), '#e0b83a', flat(at(0.155, 0.55, 0.152)), 0.5), P(capsule(0.039, 0.037, 0.034), '#8c929e', at(0.155, 0.492, 0.152), 0.6),
+      P(blob(0.045, 0.062, 0.028, 0.45, 0.45, 12, 8), '#17171c', at(0.1, 0.74, -0.146), 0.3), P(blob(0.04, 0.03, 0.032, 0.5, 0.5, 10, 6), '#17171c', at(0.14, 0.862, 0.082), 0.3),
+      P(tube([[0.14, 0.87, 0.085], [0.158, 1.02, 0.11], [0.17, 1.13, 0.115]], 0.009, 6), '#101014', null, 0.3), P(ball(0.017, 0.017, 0.017), '#d83a3a', at(0.17, 1.136, 0.115), 0.4),
+      P(tube(cord, 0.0065, 5), '#26262c', null, 0.3, false),
+    ]);
+    // свободный конец шарфа — на спине, развевается на бегу
+    const end = (u, v) => [0.015 + 0.125 * u + 0.02 * v, -0.035 - 0.3 * v, 0.055 + 0.035 * v + 0.022 * Math.sin(v * PI * 1.8)];
+    const across = (v, color, r) => P(tube(Array.from({ length: 7 }, (x, i) => { const p = end(i / 6, v); return [p[0], p[1], p[2] + 0.006]; }), r, 5), color, null, 0.1, false);
+    MESH.cape = baked([
+      P(grid(6, 10, (u, v) => { const p = end(u, v); return [p[0], p[1], p[2], 0, 0.1, 1]; }), RED, null, 0.08),
+      across(0.74, '#8e1b1f', 0.009), across(0.87, '#e5555a', 0.007),
+      ...[0.08, 0.36, 0.64, 0.92].map((u) => { const p = end(u, 1); return P(capsule(0.011, 0.007, 0.05), RED, at(p[0], p[1], p[2]), 0.08); }),
+    ]);
+    // полы куртки с разрезом сзади и светоотражающими полосами
+    const coat = (u, v, out = 0) => { const a = lerp(0.1, TAU - 0.1, u), rx = lerp(0.246, 0.214, v) + out, rz = lerp(0.188, 0.142, v) + out; return [rx * Math.sin(a), lerp(0.335, 0.525, v), rz * Math.cos(a), Math.sin(a), 0.35, Math.cos(a)]; };
+    const band = (v, color, r) => P(tube(Array.from({ length: 29 }, (x, i) => coat(i / 28, v, 0.004).slice(0, 3)), r, 5), color, null, 0.4);
+    MESH.skirt = baked([P(grid(28, 3, (u, v) => coat(u, v)), COAT, null, 0.1, false), band(0, '#121c3b', 0.012), band(0.63, REFL, 0.01), band(0.87, REFL, 0.012)]);
+    // голова: уши, короткие волосы с проседью, вязаная шапка с отворотом
+    const hairEdge = (f, ph) => (f > 0 ? lerp(0, -0.095, f) : lerp(0, 0.055, -f)) + 0.004 * Math.sin(ph * 11), capEdge = slope(0.014, 0.052, 0.106);
+    const head = [P(ellipsoid(0.024, 0.027, 0.026, 0, TAU, 10, 8), H.nose, at(0, -0.028, -HRZ + 0.004), 0.05, false), P(shell(0.012, hairEdge), H.hair, null, 0.1, false)];
+    for (const d of [-1, 1]) head.push(P(ellipsoid(0.021, 0.042, 0.032, 0, TAU, 10, 8), SK, at(d * (HRX + 0.008), -0.022, 0.008), 0.05), P(ball(0.008, 0.022, 0.016), '#a8694a', at(d * (HRX + 0.026), -0.022, 0.006), 0.05, false));
+    for (const i of [-2, -1, 1, 2]) head.push(P(tube([0.72, 0.85, 0.96].map((v) => shellPoint(0.017, hairEdge, i * 0.24 + (v - 0.8) * 0.25, v).slice(0, 3)), 0.0055, 5), '#9aa1ad', null, 0.1, false));
+    head.push(P(shell(0.03, capEdge), '#2c303c', null, 0.05, false), P(rim(0.034, capEdge, 0.027), '#1e2029', null, 0.1),
+      P(blob(0.047, 0.017, 0.01, 0.4, 0.4, 10, 6), REFL, at(0, 0.016, HRZ + 0.06), 0.7));
+    for (let i = -3; i <= 3; i++) head.push(P(tube([0.3, 0.55, 0.8].map((v) => shellPoint(0.034, capEdge, i * 0.4, v).slice(0, 3)), 0.0045, 5), '#22252f', null, 0.05, false));
+    MESH.headGear = baked(head);
+    MESH.upper = baked([P(capsule(0.07 * L, 0.056 * L, 0.165), COAT, null, 0.14), P(ball(0.076, 0.056, 0.076), COAT, at(0, -0.006, 0), 0.14)]);
+    MESH.fore = baked([                                          // рукав, манжета и чёрные кожаные перчатки
+      P(capsule(0.058 * L, 0.052 * L, 0.095), COAT, null, 0.14), P(torus(0.052 * L, 0.015, 14, 6), '#0f1733', flat(at(0, -0.108, 0)), 0.1), P(capsule(0.038 * L, 0.034 * L, 0.05), GLOVE, at(0, -0.11, 0), 0.3),
+      P(ellipsoid(0.05 * L, 0.058 * L, 0.046 * L, 0, TAU, 12, 8), GLOVE, at(0, -0.196, 0), 0.35), P(ellipsoid(0.021, 0.035, 0.021, 0, TAU, 8, 6), GLOVE, at(0, -0.182, -0.05), 0.35),
+    ]);
+    return MESH;
+  }
+
+  // движения Гарри: бег по фазе ph, руки вперёд (reach), наклон (lean), усталость (tired), оборот через плечо (turn, side)
+  function guardPose(s) {
+    const run = POSE.run(s.ph / 12.5), k = 1 - 0.35 * s.tired, sway = 0.1 * Math.sin(s.ph);
+    return Object.assign({}, run, {
+      th: run.th.map((a) => 0.08 + (a - 0.08) * k), kn: run.kn.map((a) => 0.2 + (a - 0.2) * k),
+      ax: [0, 1].map((i) => lerp(run.ax[i] * k, 2.3 + (i ? sway : -sway), s.reach)),
+      az: [0, 1].map((i) => lerp(run.az[i], i ? -0.5 : 0.5, s.reach)),      // поднятые руки разведены, чтобы кисти было видно из-за головы
+      el: [0, 1].map((i) => lerp(run.el[i], 0.3, s.reach)),
+      lean: run.lean - 0.24 * s.lean - 0.16 * s.tired,
+      hx: run.hx + 0.14 * s.lean - 0.24 * s.tired + 0.16 * s.turn,   // при обороте подбородок выше: камера смотрит сверху
+      twist: run.twist * 0.6 - s.side * 0.34 * s.turn,
+      hy: -run.twist * 0.6 - s.side * 2.3 * s.turn,          // голова смотрит вперёд, а при обороте — назад через плечо
+    });
+  }
+
   /* ---------- кадр ---------- */
   function pass(list, line) {
     gl.uniform1f(loc.uLine, line ? 1 : 0); gl.uniform1f(loc.uGrow, line ? 0.0065 : 0);
@@ -6835,7 +6957,7 @@ const HERO3D = (() => {
       gl = cv.getContext('webgl', { alpha: true, antialias: true });
       if (!(gl instanceof WebGLRenderingContext)) throw new Error('нет WebGL');
       cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; });
-      cv.addEventListener('webglcontextrestored', () => { try { initProgram(); KITS = {}; dead = false; } catch (err) { failed = true; } });
+      cv.addEventListener('webglcontextrestored', () => { try { initProgram(); KITS = {}; guardModel = null; dead = false; } catch (err) { failed = true; } });
       initProgram();
     } catch (err) { failed = true; }
   }
@@ -6845,6 +6967,45 @@ const HERO3D = (() => {
   }
   const own = (map, k) => Object.prototype.hasOwnProperty.call(map, k);
   const wants = (o) => !!o && own(TORSO, o.id) && own(TORSO[o.id], o.style || 'original');
+
+  // Рисует сетки в общий 3D-холст и возвращает размер картинки (она лежит в левом нижнем углу холста)
+  const sizes = {};                                             // последние размеры картинок героя и Гарри
+  function snapshot(list, who, B, px, camX, camH, live) {
+    const pw = Math.max(2, Math.round((B.x1 - B.x0) * px)), ph = Math.max(2, Math.round((B.y1 - B.y0) * px));
+    // холст подгоняется под забег; пока рядом рисует меню, он не уменьшается, чтобы не пересоздавать его дважды за кадр
+    const now = performance.now(); if (!live) menuAt = now;
+    sizes[who] = { pw, ph, at: now };
+    if (cv.width < pw || cv.height < ph) { cv.width = Math.max(cv.width, pw); cv.height = Math.max(cv.height, ph); }
+    else if (live && now - menuAt > 500) {
+      let w = pw, h = ph;
+      for (const n in sizes) if (now - sizes[n].at < 500) { w = Math.max(w, sizes[n].pw); h = Math.max(h, sizes[n].ph); }
+      if (cv.width * cv.height > w * h * 1.3) { cv.width = w; cv.height = h; }
+    }
+    const near = 1, k = near / DIST;
+    const proj = M4.frustum((B.x0 - camX) * k, (B.x1 - camX) * k, (B.y0 - camH) * k, (B.y1 - camH) * k, near, 40);
+    gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    gl.uniformMatrix4fv(loc.uVP, false, M4.mul(proj, M4.T(-camX, -camH, -DIST)));
+    gl.uniform3f(loc.uEye, camX, camH, DIST); gl.uniform1i(loc.uTex, 0);
+    gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); pass(list, true);
+    gl.disable(gl.CULL_FACE); pass(list, false);
+    return [pw, ph];
+  }
+
+  // Гарри в точке (x, fy): s — состояние его анимации; view.lat и view.camH — как у героя, view.floor — нижний край экрана
+  let guardModel = null, guardBroken = false;
+  function guard(g, x, fy, u, s, view) {
+    if (failed || guardBroken || !(u > 0)) return false;
+    if (!gl) start();
+    if (failed || dead || gl.isContextLost()) return false;
+    if (!guardModel) { try { guardModel = buildGuard(); } catch (err) { guardBroken = true; return false; } }
+    const B = Object.assign({}, GUARD_BOX, { y0: Math.max(GUARD_BOX.y0, (fy - view.floor) / u) });   // то, что за краем экрана, не рисуется
+    if (B.y0 >= B.y1 - 0.05) return true;
+    const low = typeof envQ === 'number' && envQ === 0;
+    const px = Math.min(420, u * 0.75 * Math.min(window.devicePixelRatio || 1, low ? 1 : 1.5));   // он крупнее героя: плотность чуть ниже, чтобы холст не разрастался
+    const [pw, ph] = snapshot(skeleton(guardModel, GUARD, guardPose(s), M4.id()), 'guard', B, px, -view.lat, Math.max(0.9, view.camH), true);
+    g.drawImage(cv, 0, cv.height - ph, pw, ph, x + B.x0 * u, fy - B.y1 * u, (B.x1 - B.x0) * u, (B.y1 - B.y0) * u);
+    return true;
+  }
 
   /* Рисует героя на холсте g: (x, fy) — точка между стопами, u — пикселей на единицу игры.
      view: live — это забег (позы переходят плавно); lat — смещение героя от центра экрана и camH — высота камеры над стопами
@@ -6865,21 +7026,10 @@ const HERO3D = (() => {
     const cap = v.live ? (low ? 1 : 1.5) : v.spin ? 2 : 3;
     const px = Math.min(420, u * Math.min(window.devicePixelRatio || 1, cap));      // пикселей 3D-картинки на единицу
     const weights = weightsFor(pose, v), B = weights.slide < 0.01 ? BOXES.run : weights.slide > 0.99 ? BOXES.slide : BOXES.full;
-    const pw = Math.max(2, Math.round((B.x1 - B.x0) * px)), ph = Math.max(2, Math.round((B.y1 - B.y0) * px));
-    // холст подгоняется под забег; пока рядом рисует меню, он не уменьшается, чтобы не пересоздавать его дважды за кадр
-    const now = performance.now(); if (!v.live) menuAt = now;
-    if (cv.width < pw || cv.height < ph) { cv.width = Math.max(cv.width, pw); cv.height = Math.max(cv.height, ph); }
-    else if (v.live && now - menuAt > 500 && cv.width * cv.height > pw * ph * 1.3) { cv.width = pw; cv.height = ph; }
     const P = mix(weights, pose.t || 0);
     const yaw = (v.spin ? (pose.t || 0) * 0.9 : v.yaw || 0) + (v.spin ? 0 : P.turn);
-    const camX = -(v.lat || 0), camH = Math.max(0.9, v.camH == null ? 1.5 : v.camH), near = 1, k = near / DIST;
-    const proj = M4.frustum((B.x0 - camX) * k, (B.x1 - camX) * k, (B.y0 - camH) * k, (B.y1 - camH) * k, near, 40);
-    gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
-    gl.uniformMatrix4fv(loc.uVP, false, M4.mul(proj, M4.T(-camX, -camH, -DIST)));
-    gl.uniform3f(loc.uEye, camX, camH, DIST); gl.uniform1i(loc.uTex, 0);
-    const list = skeleton(KITS[kit], HEROES[o.id], P, M4.RY(yaw));
-    gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); pass(list, true);
-    gl.disable(gl.CULL_FACE); pass(list, false);
+    const camX = -(v.lat || 0), camH = Math.max(0.9, v.camH == null ? 1.5 : v.camH);
+    const [pw, ph] = snapshot(skeleton(KITS[kit], HEROES[o.id], P, M4.RY(yaw)), 'hero', B, px, camX, camH, !!v.live);
     const look = key === 'original' ? LOOKS[o.id] : STYLE_LOOKS[o.id][key];   // свечение легендарного образа — позади героя
     const live = LIVE[kit];
     let brush = null;
@@ -6895,7 +7045,7 @@ const HERO3D = (() => {
     return true;
   }
 
-  return { draw, wants, boxes: BOXES, blend, get ready() { return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
+  return { draw, wants, guard, guardPose, boxes: BOXES, blend, get ready() { return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
 })();
 
 // Герой на холсте: 3D, где он уже есть, иначе прежний плоский рисунок
