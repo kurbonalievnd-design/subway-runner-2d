@@ -341,6 +341,8 @@ const Z_MIN = -2.5;              // ближе этого z не проецир�
 const NEAR_B = -6;               // для домов по бокам: дальше за камеру, чтобы их торец уезжал за край экрана, а не «прилипал» к нему
 let nearZ = Z_MIN;               // текущая ближняя плоскость проекции
 const GRAVITY = 26, JUMP_VELOCITY = 9.1, DIVE_VELOCITY = 18, SLIDE_TIME = 0.6;
+const SLIDE_COOLDOWN = 0.8;      // пауза после подката: следующий можно начать через SLIDE_TIME + SLIDE_COOLDOWN после начала предыдущего (бесконечно приседать нельзя)
+const TRAIN_FADE_T = 0.45, TRAIN_FADE_DONE = 0.05, TRAIN_FADE_MAX = 0.7;   // высокий поезд рядом бледнеет за 0.45 с до того, как его нос поравняется с героем (до 30% непрозрачности)
 const START_SPEED = 14, MAX_SPEED = 34, ACCEL = 0.2;
 const BARRIER_H = 0.6;           // высота низкого барьера
 // Перекладина — «ворота»: пролезть можно только в подкате (спрайт в подкате ниже 0.70, нижняя балка с 0.78),
@@ -422,6 +424,7 @@ function project(lane, z, y = 0) {
 let state = 'menu';              // 'menu' | 'playing' | 'gameover'
 let paused = false;
 let speed = START_SPEED, distance = 0, coinCount = 0, scroll = 0, runTime = 0;
+let slideCd = 0, slideDeny = -99, phantomFade = 0;          // перезарядка подката, момент отказа (для вспышки значка), плавность «прохода сквозь» поезда фантомом (только вид)
 let spawnTimer = 0, pendingSlide = false, nextRow = null;   // nextRow — заранее выбранный следующий ряд препятствий
 let guardActive = true, guardTime = GUARD_START_TIME, guardZ = GUARD_OFF, guardX = 0, invuln = 0, shake = 0;
 let magnetLeft = 0, magnetMax = 10, magnetUses = 0;   // Магнит монет: сколько секунд осталось / полная длительность этого включения / сколько раз включался за забег
@@ -678,7 +681,7 @@ let outfit = outfitFor(profile.skin);   // спрайт игрока
 
 function reset() {
   player.lane = 0; player.x = 0; player.y = 0; player.vy = 0;
-  player.sliding = 0; player.onGround = true; pendingSlide = false;
+  player.sliding = 0; player.onGround = true; pendingSlide = false; slideCd = 0; slideDeny = -99; phantomFade = 0;
   player.onTrain = null; player.floor = 0; player.prevY = 0; player.landT = -99; landFx.length = 0; coinFx.length = 0;
   obstacles.length = 0; coins.length = 0; pickups.length = 0;
   speed = START_SPEED; distance = 0; coinCount = 0; spawnTimer = 0; nextRow = null;
@@ -840,8 +843,10 @@ function jump() {
   player.vy = JUMP_VELOCITY; player.onGround = false; player.onTrain = null;   // прыжок с крыши — тот же прыжок, только от высоты крыши
 }
 function slide() {
-  if (player.onGround) { player.sliding = SLIDE_TIME; }
-  else { player.vy = -DIVE_VELOCITY; pendingSlide = true; }   // в воздухе: резко вниз, подкат при приземлении
+  if (player.onGround) {
+    if (slideCd > 0) { slideDeny = runTime; return; }          // подкат ещё перезаряжается
+    player.sliding = SLIDE_TIME; slideCd = SLIDE_TIME + SLIDE_COOLDOWN;
+  } else { player.vy = -DIVE_VELOCITY; pendingSlide = true; }   // в воздухе: резко вниз, подкат при приземлении (если успеет перезарядиться)
 }
 
 /* ================= Препятствия ================= */
@@ -908,7 +913,7 @@ function resolveFloor() {
   if (player.vy <= 0 && player.y <= fh + 1e-6 && (player.prevY >= fh - 1e-6 || player.y >= fh - ROOF_TOL)) {
     const hard = -player.vy;                           // скорость удара: от неё зависит пыль
     player.y = fh; player.vy = 0; player.onGround = true; player.onTrain = fh > 0 ? f : null; player.landT = runTime;
-    if (pendingSlide) { player.sliding = SLIDE_TIME; pendingSlide = false; }
+    if (pendingSlide) { pendingSlide = false; if (slideCd <= 0) { player.sliding = SLIDE_TIME; slideCd = SLIDE_TIME + SLIDE_COOLDOWN; } }
     landFx.push({ t0: runTime, h: fh, x: player.x, k: Math.min(1, 0.35 + hard / 16), roof: fh > 0 });
     playLand();                                        // приземление
   }
@@ -1208,6 +1213,8 @@ function update(dt) {
     player.y += player.vy * dt;
   }
   if (player.sliding > 0) player.sliding = Math.max(0, player.sliding - dt);
+  if (slideCd > 0) slideCd = Math.max(0, slideCd - dt);
+  phantomFade += ((phantomLeft > 0 ? 1 : 0) - phantomFade) * (1 - Math.exp(-dt / 0.18));
 
   // мир
   for (const o of obstacles) { o.z -= dz; if (o.knock !== undefined) o.knock += dt; }
@@ -3061,6 +3068,12 @@ function drawHighBarrier(o, id) {
 function drawObstacle(o) {
   ctx.globalAlpha = gA = clamp01((FAR - (o.type === 'train' ? trainZ(o.z) : o.z)) / 12);   // затухание по ближнему краю (порядок рисования у крыши другой, см. drawZ)
   const knocked = o.knock !== undefined;
+  if (o.type === 'train' && !o.roof && !knocked && state !== 'menu') {   // высокий поезд, мимо которого проезжает герой, плавно становится полупрозрачным: не закрывает обзор
+    const tt = o.z / Math.max(speed, 1), f0 = clamp01((TRAIN_FADE_T - tt) / (TRAIN_FADE_T - TRAIN_FADE_DONE)), f = f0 * f0 * (3 - 2 * f0);
+    const threat = clamp01((0.85 - Math.abs(o.lane - player.x)) / 0.35);         // поезд на дорожке героя (или рядом с ней) остаётся непрозрачным — он опасен; с фантомом (проходит сквозь) бледнеет и он
+    gA *= 1 - TRAIN_FADE_MAX * f * (1 - threat * (1 - phantomFade));
+    ctx.globalAlpha = gA;
+  }
   if (knocked) {                                   // сбитый барьер/перекладина: подпрыгивает, кувыркается в сторону и тает
     const k = o.knock, pv = project(o.lane, Math.max(o.z, 0), 0.3), us = unit * pv.s;
     ctx.save();
@@ -5438,6 +5451,18 @@ function drawHUD() {
     label(txt, cx, y, fs, '#ff8a7e');
   }
   if (state === 'playing') drawPowerHUD(20, 28 + s * 2.35, s);
+  if (state === 'playing' && slideCd > 0) {            // значок перезарядки подката: кольцо наполняется, пока подкат недоступен
+    const r = Math.max(15, H * 0.03), x = 20 + r, y = H - 20 - r, p = 1 - slideCd / (SLIDE_TIME + SLIDE_COOLDOWN), denied = runTime - slideDeny < 0.3;
+    const col = denied ? '#ff6b5e' : '#7dd3ff';
+    ctx.save(); ctx.globalAlpha = 0.9;
+    circle(x, y, r, 'rgba(12,16,34,0.72)');
+    ctx.lineWidth = Math.max(3, r * 0.22); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath(); ctx.arc(x, y, r * 0.78, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(x, y, r * 0.78, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
+    ctx.lineWidth = Math.max(2, r * 0.16); ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y - r * 0.28); ctx.lineTo(x, y + r * 0.26); ctx.moveTo(x - r * 0.24, y + r * 0.02); ctx.lineTo(x, y + r * 0.28); ctx.lineTo(x + r * 0.24, y + r * 0.02); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 // Индикаторы способностей под счётом: строка только для действующей способности — иконка, оставшиеся секунды и шкала.
@@ -6317,7 +6342,7 @@ window.__game = {
   get audioState() { return actx ? actx.state : 'none'; }, get muted() { return muted; }, get best() { return best; },
   get guardActive() { return guardActive; }, get guardTime() { return guardTime; },
   get guardZ() { return guardZ; }, get invuln() { return invuln; }, get stumble() { return stumble; }, get slowLeft() { return slowLeft; }, get guardRush() { return guardRush; }, STUMBLE_TIME, SLOW_MUL, SLOW_HOLD, SLOW_RECOVER,
-  get guardX() { return guardX; }, get guardDrop() { return guardDrop; }, GUARD_DROP, GUARD_MAX_Z,
+  get slideCd() { return slideCd; }, get phantomFade() { return phantomFade; }, SLIDE_COOLDOWN, SLIDE_TIME, get guardX() { return guardX; }, get guardDrop() { return guardDrop; }, GUARD_DROP, GUARD_MAX_Z,
   get goldLeft() { return goldLeft; }, get doubleLeft() { return doubleLeft; }, get phantomLeft() { return phantomLeft; }, get shieldEvent() { return shieldEvent; }, get shieldLeft() { return shieldLeft; }, get coinGain() { return coinGain; }, get nextPickupAt() { return nextPickupAt; }, powerUses, SHIELD_EVENT, GOLD_SPAWN_Z, GOLD_LAND_Z, BARRIER_H, PICKUP_REACH, PICKUP_H, PICKUP_FIRST, PICKUP_GAP, PICKUP_GAP_RND,
   get magnetLeft() { return magnetLeft; }, get magnetUses() { return magnetUses; }, MAGNET_RANGE, COIN_PICK_H, COIN_REACH,
   get state() { return state; }, get speed() { return speed; }, get score() { return score(); },
