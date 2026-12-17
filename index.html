@@ -5340,7 +5340,7 @@ function paintHero(g, x, fy, u, o, pose) {
   if (Lk.alpha) g.restore();
 }
 
-/* ================= 3D: герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом и Аксель: все их образы),
+/* ================= 3D: герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом, Аксель, Амара, Монарх и Рейна: все их образы),
    сторож Гарри и пять усилений =================
    Свой маленький 3D на встроенном WebGL, без библиотек: модель рисуется на отдельный холст и картинкой кладётся туда же, где раньше
    был плоский спрайт, поэтому порядок объектов, спотыкание, приземление и прозрачность фантома работают как прежде.
@@ -5551,6 +5551,9 @@ const HERO3D = (() => {
     zara: like('kira', { hair: '#ff4fa3', hairHi: '#ff9ccf', nose: '#6e4228', capeZ: 0.13 }),
     phantom2: like('kira', { female: false, hipX: 0.094, shoulder: 0.2, limb: 0.92, hair: '#d7dde8', hairHi: '#ffffff', nose: '#b4a49c', capeZ: 0.13 }),
     axel: like('denver', { hair: '#14161c', hairHi: '#3b3f4a', nose: '#cf9a55' }),
+    amara: like('kira', { hair: '#1a0f12', hairHi: '#5a2f3a', nose: '#5a3320', capeZ: 0.135, mane: 0.6 }),
+    monarch: like('denver', { hair: '#0e0e14', hairHi: '#4a4a5c', nose: '#d9a878', capeZ: 0.138 }),
+    reina: like('kira', { hair: '#1c1210', hairHi: '#4a3430', nose: '#dcab85', capeZ: 0.13 }),
   });
   // спина и грудь образов (штанины рисуют те же функции, что и у плоского героя)
   const TORSO = {
@@ -6061,6 +6064,10 @@ const HERO3D = (() => {
     const q = Math.sqrt(Math.max(0.05, 1 - (y / (HRY + off)) ** 2));
     B.out.head.push(B.P(hoop3((HRX + off) * q, (HRZ + off) * q, y, rad), color, null, gloss == null ? 0.25 : gloss));
   };
+  const sway = (B, parts) => {                                // качается на бегу, как хвост Киры: координаты — от центра головы
+    const back = M4.T(0, -(HRY - 0.016), -0.062);
+    for (const p of parts) B.out.tail.push(Object.assign({}, p, { at: p.at ? chain(back, p.at) : back }));
+  };
   const spike = (B, th, ph, len, r, up, color) => {           // прядь-шип: растёт из головы и тянется вверх (up < 0 — вниз)
     const p = [HRX * Math.sin(th) * Math.sin(ph), HRY * Math.cos(th), HRZ * Math.sin(th) * Math.cos(ph)], n = norm([p[0] / (HRX * HRX), p[1] / (HRY * HRY), p[2] / (HRZ * HRZ)]);
     const d = norm([n[0], n[1] + up, n[2] * 0.75]), pts = [0, 0.35, 0.7, 1].map((t) => [p[0] + d[0] * len * t, p[1] + d[1] * len * t, p[2] + d[2] * len * t + 0.2 * len * t * t]);
@@ -6115,6 +6122,25 @@ const HERO3D = (() => {
         cap(H.hair, slope(-0.035, 0.012, 0.09));
         head.push(B.P(B.ball(0.128, 0.066, 0.122), H.hair, B.at(0, 0.103, 0.004), 0.2));
         for (let i = 0; i < 5; i++) spike(B, 0.35, -1.4 + i * 0.7, 0.035, 0.03, 0.1, i % 2 ? H.hairHi : H.hair);
+      } else if (kind === 'amara') {                           // длинные волосы с прямым пробором
+        const z = extra || 0.115;
+        cap(H.hair);
+        head.push(B.P(tube([[0, HRY + 0.017, -0.06], [0, HRY * 0.8, HRZ * 0.6 + 0.017], [0, 0.05, HRZ + 0.012]], 0.007, 6), '#3a1c25', null, 0.2, false));
+        const mane = [B.P(lathe([[-0.43, 0.004, 0.004], [-0.41, 0.11, 0.02], [-0.34, 0.182, 0.036], [-0.23, 0.182, 0.046], [-0.12, 0.158, 0.052], [-0.02, 0.138, 0.05], [0.05, 0.1, 0.032], [0.07, 0.002, 0.002]], 0, TAU, 20), H.hair, B.at(0, 0, z), 0.14)];
+        for (let i = 0; i < 5; i++) { const x = -0.13 + i * 0.066, end = -0.46 + (i % 2) * 0.035; mane.push(B.P(tube([[x * 0.85, -0.27, z + 0.004], [x * 1.05, -0.36, z + 0.012], [x * 1.12, end, z + 0.002]], (q) => 0.044 * (1 - q * 0.82), 6), H.hair, null, 0.14)); }
+        for (const d of [-1, 1]) mane.push(B.P(tube([[d * 0.055, -0.03, z + 0.05], [d * 0.095, -0.17, z + 0.054], [d * 0.115, -0.35, z + 0.04]], 0.009, 6), d < 0 ? H.hairHi : '#4a2630', null, 0.35, false));
+        sway(B, mane);
+      } else if (kind === 'monarch') {                         // гладкая укладка назад и короткий хвост с зажимом
+        cap(H.hair);
+        head.push(B.P(B.ball(0.112, 0.062, 0.115), H.hair, B.at(0, 0.112, -0.012), 0.2), B.P(tube([[-0.095, 0.1, 0.092], [-0.035, 0.162, 0.055], [0.055, 0.163, 0.048]], 0.009, 6), H.hairHi, null, 0.4, false));
+        for (const d of [-1, 1]) head.push(B.P(tube([[d * (HRX + 0.008), -0.004, 0.048], [d * (HRX - 0.004), 0.048, 0.076]], 0.008, 5), '#aeb2c0', null, 0.4, false));
+        head.push(B.P(tube([[0, -0.03, HRZ], [0, -0.1, HRZ + 0.038], [0, -0.21, HRZ + 0.028]], (q) => 0.038 * (1 - q * 0.65), 8), H.hair, null, 0.2),
+          B.P(torus(0.031, 0.013, 14, 6), extra || '#f2c14e', B.flat(B.at(0, -0.055, HRZ + 0.016)), 0.6));
+      } else if (kind === 'reina' || kind === 'reinaFlow') {   // каре до плеч; reinaFlow — только низ, под шлемом
+        if (kind === 'reina') { cap(H.hair); head.push(B.P(tube([[-0.07, 0.152, 0.062], [-0.02, 0.168, 0.02]], 0.008, 5), H.hairHi, null, 0.4, false)); }
+        head.push(B.P(blob(0.162, 0.1, 0.082, 0.75, 0.75, 18, 12), H.hair, B.at(0, -0.07, 0.066), 0.14));
+        for (const d of [-1, 1]) head.push(B.P(tube([[d * 0.14, 0.03, 0.02], [d * 0.162, -0.08, 0.04], [d * 0.142, -0.195, 0.07]], (q) => 0.034 * (1 - q * 0.5), 6), H.hair, null, 0.14),
+          B.P(tube([[d * 0.06, -0.01, 0.148], [d * 0.082, -0.09, 0.152], [d * 0.07, -0.15, 0.14]], 0.007, 5), H.hairHi, null, 0.3, false));
       }
     },
     /* головные уборы и то, что на лице */
@@ -6176,12 +6202,15 @@ const HERO3D = (() => {
       for (const d of [-1, 1]) B.out.head.push(B.P(blob(0.032, 0.085, 0.048, 0.6, 0.7, 10, 8), color, B.at(d * (HRX + 0.022), -0.012, 0.014), 0.05), B.P(tuftBall, fur, B.at(d * (HRX + 0.022), -0.11, 0.016), 0));
     },
     crown(B, color, stone, h, w) { goldCrown(B, B.out.head, 0.1, w * 1.1, h, stone, 6, color); },
-    veil(B, color, trim, coin, wide) {
-      const at2 = (u, v) => { const a = u * 2 - 1; return [a * lerp(0.085, wide || 0.23, v), lerp(HRY + 0.022, -0.33, v) - 0.03 * a * a * (1 - v), lerp(0.02, 0.205, Math.sqrt(Math.min(1, v * 3.2))) - 0.065 * a * a * (1 - v * 0.7)]; };
-      const sheet = grid(12, 8, (u, v) => { const p = at2(u, v); return [p[0], p[1], p[2], (u - 0.5) * 0.8, 0.3, 1]; });
-      B.out.head.push(B.P(sheet, color, null, 0.08, false), B.P(tube(Array.from({ length: 13 }, (x, i) => at2(i / 12, 1)), 0.009, 6), trim, null, 0.5),
-        B.P(tube(Array.from({ length: 9 }, (x, i) => at2(0, i / 8)), 0.008, 5), trim, null, 0.5), B.P(tube(Array.from({ length: 9 }, (x, i) => at2(1, i / 8)), 0.008, 5), trim, null, 0.5));
-      for (let i = 0; i < 7; i++) { const p = at2(i / 6, 1); B.out.head.push(B.P(B.ball(0.016, 0.02, 0.01), coin, B.at(p[0], p[1] - 0.022, p[2]), 0.8)); }
+    veil(B, color, trim, coin, wide, swing, jag) {
+      const hem = (a) => { if (!jag) return -0.33; const k = Math.abs(a); return k < 0.4 ? lerp(-0.39, -0.265, k / 0.4) : lerp(-0.265, -0.35, (k - 0.4) / 0.6); };
+      const at2 = (u, v) => { const a = u * 2 - 1; return [a * lerp(0.085, wide || 0.23, v), lerp(HRY + 0.022, hem(a), v) - 0.03 * a * a * (1 - v), lerp(0.02, 0.205, Math.sqrt(Math.min(1, v * 3.2))) - 0.065 * a * a * (1 - v * 0.7)]; };
+      const nu = jag ? 20 : 12, sheet = grid(nu, 8, (u, v) => { const p = at2(u, v); return [p[0], p[1], p[2], (u - 0.5) * 0.8, 0.3, 1]; });
+      const cloth = [B.P(sheet, color, null, 0.08, false), B.P(tube(Array.from({ length: nu + 1 }, (x, i) => at2(i / nu, 1)), 0.009, 6), trim, null, 0.5),
+        B.P(tube(Array.from({ length: 9 }, (x, i) => at2(0, i / 8)), 0.008, 5), trim, null, 0.5), B.P(tube(Array.from({ length: 9 }, (x, i) => at2(1, i / 8)), 0.008, 5), trim, null, 0.5)];
+      if (coin) for (let i = 0; i < 7; i++) { const p = at2(i / 6, 1); cloth.push(B.P(B.ball(0.016, 0.02, 0.01), coin, B.at(p[0], p[1] - 0.022, p[2]), 0.8)); }
+      if (jag) for (const u of [0.22, 0.4, 0.6, 0.78]) cloth.push(B.P(tube([0.3, 0.55, 0.8, 0.97].map((v) => { const p = at2(u, v); return [p[0], p[1], p[2] + 0.004]; }), 0.005, 5), jag, null, 0.1, false));
+      if (swing) sway(B, cloth); else B.out.head.push(...cloth);
       headHoop(B, 0.07, 0.03, 0.012, trim, 0.6);
     },
     hood(B, color, seam, trim) {
@@ -6236,6 +6265,127 @@ const HERO3D = (() => {
         const x = d * (HRX - 0.004), y = 0.055, len = 0.12 - i * 0.022, a = PI / 2 - d * (0.78 + i * 0.4), dx = Math.cos(a), dy = Math.sin(a);
         plateOf(B, B.out.head, [[x, y], [x + dx * len * 0.5 - dy * len * 0.28, y + dy * len * 0.5 + dx * len * 0.28], [x + dx * len, y + dy * len], [x + dx * len * 0.5 + dy * len * 0.28, y + dy * len * 0.5 - dx * len * 0.28]], 0.04 + i * 0.006, i % 2 ? c2 : c1, 0.4);
       }
+    },
+
+    /* Амара */
+    amaraScarf(B) {                                            // золотой шарф: кольцо на шее, конец лежит поверх волос и качается с ними
+      B.out.gear.push(B.P(torus(0.088, 0.036), '#e8a317', B.flat(B.at(0, 0.886, 0)), 0.08), B.P(torus(0.097, 0.009, 16, 6), '#b97f0a', B.flat(B.at(0, 0.862, 0)), 0.08));
+      const end = [B.P(blob(0.042, 0.15, 0.014, 0.4, 0.4, 10, 10), '#e8a317', B.at(-0.12, -0.23, 0.178), 0.08)];
+      for (const y of [-0.3, -0.345]) end.push(B.P(blob(0.044, 0.008, 0.018, 0.4, 0.4, 8, 4), '#8b1d3a', B.at(-0.12, y, 0.178), 0.08, false));
+      end.push(B.P(tube([[-0.155, -0.088, 0.132], [-0.1, -0.104, 0.17], [0, -0.112, 0.183], [0.1, -0.104, 0.17], [0.155, -0.088, 0.132]], 0.029, 8), '#e8a317', null, 0.08));   // оборот поверх волос
+      sway(B, end);
+    },
+    overHair(B, color, edge, stone, z) {                       // накладка поверх длинных волос (z — насколько они отодвинуты назад)
+      const bend = (y, out) => [[-0.135, y + 0.022, z + 0.02], [-0.09, y + 0.006, z + 0.056 + out], [0, y, z + 0.068 + out], [0.09, y + 0.006, z + 0.056 + out], [0.135, y + 0.022, z + 0.02]];
+      const d = [B.P(tube(bend(-0.1, 0), 0.031, 8), color, null, 0.15), B.P(tube(bend(-0.072, 0.008), 0.009, 6), edge, null, 0.6, false)];
+      if (stone) d.push(B.P(B.ball(0.022, 0.03, 0.014), stone, B.at(0, -0.108, z + 0.1), 0.9));
+      sway(B, d);
+    },
+    backChain(B, color) {                                      // цепь по спине от плеч
+      const z = (y) => ringAt(B.H, y)[1] + 0.022;
+      B.out.gear.push(B.P(tube([[-0.11, 0.87, z(0.87) * 0.8], [-0.066, 0.795, z(0.795)], [0, 0.762, z(0.762)], [0.066, 0.795, z(0.795)], [0.11, 0.87, z(0.87) * 0.8]], 0.011, 6), color, null, 0.8),
+        B.P(B.ball(0.022, 0.024, 0.012), color, B.at(0, 0.743, z(0.743)), 0.8));
+    },
+    waist(B, color) {                                          // подол куртки поверх пояса штанов
+      const H = B.H, ring = (y) => { const r = ringAt(H, y); return [y, r[0] + 0.014, r[1] + 0.014]; };
+      B.out.skirt.push(B.P(lathe([ring(H.bot - 0.04), ring(H.bot), ring(H.bot + 0.045)], 0, TAU, 24), color, null, 0.1));
+    },
+    epaulFringe(B, color) {                                    // бахрома эполет
+      const r = 0.086 * B.H.limb;
+      for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, x = Math.sin(a) * r, z = Math.cos(a) * r; B.out.upper.push(B.P(tube([[x, -0.024, z], [x * 1.1, -0.074, z * 1.1]], 0.0085, 5), color, null, 0.5)); }
+    },
+    headLeaf(B, x, y, len, a, color) {
+      const dx = Math.cos(a), dy = Math.sin(a), w = len * 0.28;
+      plateOf(B, B.out.head, [[x, y], [x + dx * len * 0.5 - dy * w, y + dy * len * 0.5 + dx * w], [x + dx * len, y + dy * len], [x + dx * len * 0.5 + dy * w, y + dy * len * 0.5 - dx * w]], backZ(x, y) + 0.055, color, 0.2);
+    },
+    headFlower(B, x, y, r, petal, core) {
+      const z = backZ(x, y) + 0.066, leafBall = ellipsoid(r * 0.74, r * 0.74, r * 0.45, 0, TAU, 8, 6);
+      for (let i = 0; i < 5; i++) { const a = i * PI * 0.4 + 0.3; B.out.head.push(B.P(leafBall, petal, B.at(x + Math.cos(a) * r, y + Math.sin(a) * r, z), 0.2)); }
+      B.out.head.push(B.P(ellipsoid(r * 0.6, r * 0.6, r * 0.5, 0, TAU, 8, 6), core, B.at(x, y, z + r * 0.3), 0.4));
+    },
+    flowerCrown(B, colors) {                                   // венок из цветов вокруг головы
+      headHoop(B, 0.086, 0.026, 0.012, '#3f8f4a');
+      const petal = ellipsoid(0.022, 0.022, 0.014, 0, TAU, 7, 5), core = ellipsoid(0.012, 0.012, 0.01, 0, TAU, 6, 4), q = Math.sqrt(1 - (0.092 / (HRY + 0.04)) ** 2);
+      for (let i = 0; i < 9; i++) {
+        const a = i / 9 * TAU, spot = chain(B.at((HRX + 0.04) * q * Math.sin(a), 0.092, (HRZ + 0.04) * q * Math.cos(a)), M4.RY(a));
+        for (let j = 0; j < 4; j++) { const b = j * PI / 2 + 0.4; B.out.head.push(B.P(petal, colors[i % colors.length], chain(spot, M4.T(Math.cos(b) * 0.02, Math.sin(b) * 0.02, 0)), 0.2, false)); }
+        B.out.head.push(B.P(core, '#ffd34d', chain(spot, M4.T(0, 0, 0.014)), 0.3, false));
+      }
+    },
+    ribbons(B, list) {                                         // цветные ленты в волосах: [цвет, x, длина]
+      sway(B, list.map(([color, x, len]) => B.P(tube([[x, 0.05, 0.14], [x * 1.45, -0.14, 0.188], [x * 1.2, -len, 0.18]], 0.012, 6), color, null, 0.2)));
+    },
+    fringe(B, colors) {                                        // бахрома по низу куртки
+      const H = B.H, R = ringAt(H, H.bot + 0.03);
+      for (let i = 0; i < 18; i++) {
+        const a = i / 18 * TAU, x = Math.sin(a), z = Math.cos(a), rx = R[0] + 0.032, rz = R[1] + 0.032, color = colors[i % colors.length], end = H.bot - 0.08 - (i % 3) * 0.015;
+        B.out.skirt.push(B.P(tube([[x * rx, H.bot + 0.035, z * rz], [x * (rx + 0.022), end, z * (rz + 0.022)]], 0.01, 5), color, null, 0.2), B.P(B.ball(0.015, 0.015, 0.015), color, B.at(x * (rx + 0.022), end, z * (rz + 0.022)), 0.3));
+      }
+    },
+    coinChain(B, color) {                                      // монетки поверх платка
+      const coins = [];
+      for (let i = -2; i <= 2; i++) coins.push(B.P(B.ball(0.02, 0.022, 0.009), color, B.at(i * 0.05, 0.045 - i * i * 0.006, 0.19 - i * i * 0.01), 0.8));
+      sway(B, coins);
+    },
+
+    /* Монарх */
+    spikeCrown(B, color) {                                     // пять зубцов венца
+      for (let i = -2; i <= 2; i++) {
+        const a = i * 0.45, q = Math.sqrt(1 - (0.1 / (HRY + 0.024)) ** 2), x = (HRX + 0.024) * q * Math.sin(a), z = (HRZ + 0.024) * q * Math.cos(a), h = i === 0 ? 0.14 : Math.abs(i) === 1 ? 0.085 : 0.11;
+        cone(B, B.out.head, [x, 0.1, z], [x * 1.18, 0.1 + h, z * 1.1], 0.025, color, 0.8);
+      }
+    },
+    holoCrown(B) {                                             // светящаяся корона, парящая над головой
+      const y = HRY + 0.095;
+      B.out.head.push(B.P(torus(0.095, 0.01, 24, 6), '#ffcf33', B.flat(B.at(0, y, 0)), 2, false));
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = Math.sin(a) * 0.095, z = Math.cos(a) * 0.095; B.out.head.push(B.P(tube([[x, y, z], [x * 1.14, y + 0.06, z * 1.14]], (q) => 0.019 * (1 - q) + 0.002, 6), '#fff1a8', null, 2, false)); }
+    },
+    imperial(B, velvet, gold) {                                // бархат внутри короны, дуга и жемчужина
+      B.out.head.push(B.P(B.ball(0.112, 0.085, 0.112), velvet, B.at(0, HRY + 0.03, 0), 0.1),
+        B.P(tube(Array.from({ length: 13 }, (x, i) => { const a = lerp(-1.35, 1.35, i / 12); return [0, HRY + 0.035 + 0.102 * Math.cos(a), 0.12 * Math.sin(a)]; }), 0.012, 6), gold, null, 0.7),
+        B.P(B.ball(0.025, 0.025, 0.025), '#fff1a8', B.at(0, HRY + 0.155, 0), 0.9));
+    },
+    bigCollar(B, color, edge) {                                // высокий остроконечный воротник
+      for (const d of [-1, 1]) {
+        plateOf(B, B.out.gear, [[d * 0.045, 0.87], [d * 0.275, 1.085], [d * 0.235, 0.915], [d * 0.31, 0.885], [d * 0.17, 0.815]], 0.158, color, 0.2);
+        B.out.gear.push(B.P(tube([[d * 0.055, 0.877, 0.172], [d * 0.27, 1.08, 0.164]], 0.01, 5), edge, null, 0.4, false));
+      }
+    },
+    medals(B, color, stone) {                                  // наплечные медали, которые держат плащ
+      for (const d of [-1, 1]) B.out.gear.push(B.P(B.ball(0.042, 0.042, 0.02), color, B.at(d * 0.19, 0.852, 0.15), 0.7), B.P(B.ball(0.022, 0.022, 0.016), stone, B.at(d * 0.19, 0.852, 0.167), 0.8));
+    },
+    capeChain(B, color) {                                      // цепь поперёк плаща, качается вместе с ним
+      B.out.cape.push(B.P(tube([[-0.19, -0.03, 0.03], [-0.1, -0.088, 0.054], [0, -0.066, 0.058], [0.1, -0.088, 0.054], [0.19, -0.03, 0.03]], 0.009, 6), color, null, 0.8));
+    },
+    ermine(B) {                                                // горностаевые хвостики на меховом воротнике
+      for (const x of [-0.1, -0.035, 0.035, 0.1]) B.out.gear.push(B.P(B.ball(0.012, 0.024, 0.012), '#1a1a20', B.at(x, 0.862, Math.sqrt(1 - (x / 0.135) ** 2) * 0.098 + 0.052), 0.1));
+    },
+
+    /* Рейна */
+    sideLenses(B, strap, stripe, lens) {                       // гоночные очки: ремешок и линзы у висков
+      headHoop(B, 0.066, 0.022, 0.02, strap); headHoop(B, 0.045, 0.028, 0.007, stripe, 0.4);
+      for (const d of [-1, 1]) B.out.head.push(B.P(blob(0.028, 0.052, 0.042, 0.6, 0.6, 10, 8), lens, B.at(d * (HRX + 0.032), 0.075, 0.035), 0.9), B.P(blob(0.012, 0.042, 0.024, 0.6, 0.6, 8, 6), strap, B.at(d * (HRX + 0.06), 0.075, 0.035), 0.3));
+    },
+    hoops(B, color) { for (const d of [-1, 1]) B.out.head.push(B.P(torus(0.034, 0.008, 14, 6), color, B.at(d * (HRX + 0.038), -0.09, 0.085), 0.7)); },
+    spikeCollar(B, color, color2, tip, band) {                 // королевский воротник из пиков
+      for (let i = -4; i <= 4; i++) {
+        if (!i) continue;
+        const x = i * 0.048, top = 0.942 + Math.abs(i) * 0.022, z = 0.148 + Math.abs(i) * 0.002;
+        plateOf(B, B.out.gear, [[x - 0.03, 0.865], [x + 0.03, 0.865], [x * 1.22, top]], z, i % 2 ? color : color2, 0.25);
+        B.out.gear.push(B.P(B.ball(0.013, 0.013, 0.013), tip, B.at(x * 1.22, top, z + 0.012), 0.6));
+      }
+      B.out.gear.push(B.P(tube([[-0.17, 0.866, 0.13], [0, 0.872, 0.168], [0.17, 0.866, 0.13]], 0.016, 6), band, null, 0.7));
+    },
+    roboArm(B, metal, dot) {                                   // левая рука-протез: три сегмента с огоньками
+      const L = B.H.limb;
+      for (const h of [0.025, 0.105, 0.2]) {
+        const up = h < 0.14, list = up ? B.out.armL.upper : B.out.armL.fore, y = up ? -h : -(h - 0.165), r = (up ? 0.064 : 0.05) * L;
+        list.push(B.P(capsule(r + 0.008, r + 0.004, 0.045), metal, B.at(0, y, 0), 0.65), B.P(B.ball(0.014, 0.014, 0.011), dot, B.at(0, y - 0.022, r + 0.01), 2, false));
+      }
+    },
+    pauldronR(B, color, hi) {                                  // наплечник только на правой руке
+      const L = B.H.limb;
+      B.out.armR.upper.push(B.P(B.ball(0.092 * L, 0.054, 0.092 * L), color, B.at(0, -0.004, 0), 0.65), B.P(torus(0.085 * L, 0.01, 16, 6), hi, B.flat(B.at(0, -0.024, 0)), 0.6));
     },
 
     /* спина, грудь и пояс */
@@ -6353,6 +6503,10 @@ const HERO3D = (() => {
       B.out.art = textured(sheet, tex, 0.06);
       const trim = o.trim || color, edge = (u) => tube(Array.from({ length: 9 }, (x, i) => at2(u, i / 8)), 0.011, 6);
       B.out.cape.push(B.P(edge(0), trim), B.P(edge(1), trim), B.P(tube(Array.from({ length: 17 }, (x, i) => at2(i / 16, 1)), 0.01, 6), trim));
+      if (o.hem) {
+        B.out.cape.push(B.P(grid(16, 1, (u, v) => { const p = at2(u, lerp(0.86, 1, v)); return [p[0], p[1], p[2] + 0.006, 0, 0.1, 1]; }), o.hem, null, 0.06, false));
+        for (let i = 0; i < 9; i++) { const p = at2((i + 0.5) / 9, 0.93); B.out.cape.push(B.P(B.ball(0.009, 0.018, 0.007), o.dots, B.at(p[0], p[1], p[2] + 0.014), 0.1)); }
+      }
     },
 
     /* руки (одна сетка на обе) */
@@ -6458,6 +6612,27 @@ const HERO3D = (() => {
     'axel:street_mechanic': [['hair', 'nape', '#14161c'], ['capBack', '#2f5a8f', '#ffd34d'], ['goggles', '#17171c', '#c98a3a', '#bfe8ff', 0.11], ['pouches', '#7a5a32', '#5a4022'], ['wrench', '#c9cdd8', '#d6322a']],
     'axel:turbo_legend': [['hair', 'axel'], ['visor', '#ffb020', '#ff7a14', '#ffb020'], ['sideFins', ['0.01,0.085,0.13,0.19,0.06,0.035', '0.012,0.035,0.095,0.085,0.05,-0.005'].map((p) => p.split(',').map(Number)), ['#e3e8f0', '#ff7a14']],
       ['jetpack', '#3a3f4d', '#c9d0de', '#ff6e14', '#ffe678'], ['collarHigh', '#3a3f4d', '#ff7a14'], ['pauldron', '#e3e8f0', '#ff7a14'], ['armBand', 0.18, '#8a92a5', 0.07], ['armBand', 0.262, '#ff7a14', 0.014], ['greave', '#e3e8f0', '#ff7a14', '#8a92a5'], ['glowSole', '#ff7a14']],
+
+    'amara:original': [['hair', 'amara'], ['amaraScarf']],
+    'amara:jungle_street': [['hair', 'amara'], ['headBand', '#8a5a2a', 0.072], ['headLeaf', -0.12, 0.075, 0.14, 2.0, '#3f8f3a'], ['headLeaf', -0.12, 0.075, 0.11, 2.7, '#8ac43f'], ['headFlower', -0.12, 0.075, 0.028, '#ff6a4a', '#ffd34d'],
+      ['cargo', '#776a3e', '#55491f'], ['armBand', 0.25, '#e8d3a0', 0.018], ['armBand', 0.29, '#d6622a', 0.014], ['bootTrim', '#3f5522']],
+    'amara:festival_amara': [['hair', 'amara'], ['flowerCrown', ['#ff4fa3', '#27c4ff', '#ffffff', '#f2562b']], ['ribbons', [['#27c4ff', -0.11, 0.33], ['#ff4fa3', 0.11, 0.36], ['#7ad63a', 0.05, 0.39]]],
+      ['fringe', ['#ffd23f', '#ff4fa3', '#27c4ff', '#7ad63a', '#8e5ad6']], ['armBand', 0.19, '#ffd23f', 0.018], ['armBand', 0.217, '#27c4ff', 0.018], ['armBand', 0.244, '#ff4fa3', 0.018], ['armBand', 0.271, '#7ad63a', 0.018], ['bootRing', '#27c4ff']],
+    'amara:golden_desert': [['hair', 'amara', 0.105], ['veil', '#e8c480', '#b07a34', null, 0.2, true, '#c9a25e'], ['coinChain', '#ffd76a'], ['skirt', '#d9a85c', '#f2c14e', 0.55, 1.4], ['armBand', 0.09, '#f2c14e', 0.045], ['armBand', 0.2, '#f2c14e', 0.022], ['bootRing', '#f2c14e']],
+    'amara:emerald_legend': [['hair', 'amara', 0.175], ['crown', '#f2c14e', '#2fd08a', 0.12, 0.1], ['headDiamond', 0, 0.215, 0.028, 0.048, '#2fd08a'], ['cape', '#0e5c42', { len: 0.6, top: 1.05, bot: 1.6, trim: '#f2c14e' }], ['collarHigh', '#0f7a55', '#f2c14e'], ['overHair', '#12a56e', '#f2c14e', '#7dffc4', 0.175], ['pauldron', '#12a56e', '#f2c14e'], ['bootRing', '#f2c14e'], ['footGem', '#7dffc4']],
+
+    'monarch:original': [['hair', 'monarch', '#f2c14e'], ['cape', '#15151d', { len: 0.65, top: 1.1, bot: 1.5, trim: '#f2c14e' }], ['capeChain', '#f2c14e'], ['collarHigh', '#15151d', '#f2c14e'], ['medals', '#f2c14e', '#c0392b'], ['bootRing', '#f2c14e']],
+    'monarch:royal_street': [['hair', 'monarch', '#f2c14e'], ['phones', '#17161d', '#f2c14e', 1], ['chain', '#f2c14e'], ['backChain', '#f2c14e'], ['cuffAnkle', '#6e1423'], ['armBand', 0.11, '#f2c14e', 0.02], ['bootRing', '#6e1423']],
+    'monarch:dark_prince': [['hair', 'monarch', '#aeb2c0'], ['headBand', '#cfd2de', 0.112, 0.026], ['spikeCrown', '#cfd2de'], ['headDiamond', 0, 0.098, 0.019, 0.032, '#e0252d'], ['cape', '#4a0f4e', { len: 0.66, top: 1.1, bot: 1.6, jag: true }], ['bigCollar', '#170c26', '#c1121f'], ['greave', '#2e2640', '#aeb2c0', '#6c6880'], ['pauldron', '#6c6880', '#cfd2de', '#aeb2c0']],
+    'monarch:cyber_monarch': [['hair', 'monarch', '#1ee0c8'], ['holoCrown'], ['headBand', '#1ee0c8', 0.078, 0.028, true], ['cape', '#10262e', { len: 0.56, top: 1, bot: 1.5, trim: '#1ee0c8' }], ['wingPads', '#14262f', '#ffcf33'], ['pauldron', '#1c3a45', '#ffcf33'], ['glowSole', '#ffcf33']],
+    'monarch:emperor': [['hair', 'monarch', '#ffcf33'], ['imperial', '#9c0f1c', '#ffcf33'], ['crown', '#ffcf33', '#2a4bbd', 0.15, 0.135], ['cape', '#b3121f', { len: 0.72, top: 1.15, bot: 1.75, trim: '#f7f4ee', hem: '#f7f4ee', dots: '#1a1a20' }], ['furCollar', '#f7f4ee', '#e4ded0', 0.05], ['ermine'], ['pauldron', '#ffcf33', '#fff1a8'], ['epaulFringe', '#ffcf33'], ['bootTrim', '#f7f4ee']],
+
+    'reina:original': [['hair', 'reina'], ['sideLenses', '#14141a', '#d81f2a', '#ffb347'], ['waist', '#14141a'], ['armBand', 0.04, '#ffffff', 0.03], ['armBand', 0.09, '#ffffff', 0.02], ['armBand', 0.26, '#d81f2a', 0.02]],
+    'reina:red_street': [['hair', 'reina'], ['capBack', '#1b1b21', '#e02431'], ['hoops', '#ffd34d'], ['hoodDown', '#b81a26', '#7d0f18', 0.95], ['cuffAnkle', '#0e0e12'], ['bootRing', '#e02431']],
+    'reina:night_racer': [['hair', 'reinaFlow'], ['helmet', '#141519', '#e02431', '#4a4d58'], ['headBand', '#e6ff3a', 0.08, 0.022, false, 0.055], ['collarHigh', '#141519', '#e6ff3a'], ['armBand', 0.11, '#e6ff3a', 0.02], ['armBand', 0.22, '#c9d0de', 0.014], ['kneePad', '#23252d', '#4a4d58'], ['bootRing', '#e6ff3a']],
+    'reina:cyber_reyna': [['hair', 'reina'], ['headBand', '#2b2d36', 0.115, 0.05], ['headBand', '#ff2440', 0.063, 0.016, true], ['sideFins', ['-0.02,0.085,0.075,0.115,0.065,0.005,-0.02,-0.015'.split(',').map(Number)], ['#a5abbd'], '#ff2440'],
+      ['headDiamond', -0.185, 0.048, 0.022, 0.022, '#ff2440', 0.08], ['headDiamond', 0.185, 0.048, 0.022, 0.022, '#ff2440', 0.08], ['greave', '#4a4d5c', '#ff2440', '#8a8fa3'], ['roboArm', '#a5abbd', '#ff2440'], ['pauldronR', '#4a4d5c', '#ff2440'], ['glowSole', '#ff2440']],
+    'reina:crimson_queen': [['hair', 'reina'], ['crown', '#f2c14e', '#e0103a', 0.16, 0.11], ['headDiamond', 0, 0.225, 0.025, 0.042, '#e0103a'], ['cape', '#5c0517', { len: 0.62, top: 1.05, bot: 1.6, trim: '#f2c14e' }], ['spikeCollar', '#17090d', '#3a0a14', '#b3122e', '#f2c14e'], ['puff', '#b3122e'], ['armBand', 0.08, '#f2c14e', 0.02], ['bootRing', '#b3122e']],
   };
 
   // то, что в плоском образе мигает и торчит за силуэт: рисуется поверх 3D-картинки той же «кисточкой»
@@ -6472,7 +6647,7 @@ const HERO3D = (() => {
   const specKit = (id) => {                                    // детали одного героя в виде гардероба
     const made = (B) => {
       if (B.out) return B.out;
-      B.out = { head: [], gear: [], cape: [], skirt: [], art: null, upper: [], fore: [], foot: [], cargoL: [], cargoR: [], greaveL: [], greaveR: [] };
+      B.out = { head: [], gear: [], cape: [], skirt: [], art: null, upper: [], fore: [], foot: [], cargoL: [], cargoR: [], greaveL: [], greaveR: [], tail: [], armL: { upper: [], fore: [] }, armR: { upper: [], fore: [] } };
       for (const [name, ...args] of LOOK3D[id + ':' + B.key]) KIT[name](B, ...args);
       return B.out;
     };
@@ -6486,6 +6661,8 @@ const HERO3D = (() => {
       skirt: (B) => some(made(B).skirt),
       head(B, head) { head.push(...made(B).head); },
       arms(B, upper, fore) { upper.push(...made(B).upper); fore.push(...made(B).fore); },
+      tail: (B) => some(made(B).tail),
+      armOf: (B, s) => made(B)[s < 0 ? 'armL' : 'armR'],       // то, что есть только на одной руке
     };
   };
   // спина и грудь: рисунок берётся прямо из плоского образа (объёмные вещи плоские функции пропускают сами)
@@ -6754,7 +6931,8 @@ const HERO3D = (() => {
     if (wear) wear.arms(box, upper, fore);
     if (look.sleeve) for (const [side, s] of [['L', -1], ['R', 1]]) {          // у образа свои цвета рукавов
       const color = look.sleeve({ o: D }, s), dye = (list) => baked(list.map((p) => (p.color === hero.torso ? Object.assign({}, p, { color }) : p)));
-      MESH['upper' + side] = dye(upper); MESH['fore' + side] = dye(fore);
+      const own = wear && wear.armOf ? wear.armOf(box, s) : { upper: [], fore: [] };
+      MESH['upper' + side] = dye(upper.concat(own.upper)); MESH['fore' + side] = dye(fore.concat(own.fore));
     } else { MESH.upper = baked(upper); MESH.fore = baked(fore); }
     return MESH;
   }
@@ -6825,7 +7003,7 @@ const HERO3D = (() => {
     }
     const head = chain(chest, M4.T(0, 0.91, 0), M4.RY(P.hy), M4.RX(P.hx), M4.T(0, 0.118, 0));
     add('head', head); add('headGear', head);
-    add('tail', chain(head, M4.T(0, HRY - 0.016, 0.062), M4.RZ(P.twist * 1.6), M4.RX(P.cape * 0.9)));
+    add('tail', chain(head, M4.T(0, HRY - 0.016, 0.062), M4.RZ(P.twist * 1.6), M4.RX(P.cape * 0.9 + (H.mane || 0) * Math.max(0, -P.hx - 0.1))));   // длинные волосы в подкате ложатся на спину
     add('skirt', chain(body, M4.T(0, 0.485, 0), M4.RX(P.lean * 0.35), fall, M4.T(0, -0.485, 0)));
     return out;
   }
