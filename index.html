@@ -4485,6 +4485,7 @@ const STYLE_LOOKS = (() => {
     x_summit: { tw: 0.5, lw: 0.14, slv: 0.29, cuff: '#1f4a3a', glove: '#5a4634', shoe: boot('#6b4a2c', '#2a1f14', '#e0a020', '#8a6a44'),
       pants(k, x0, s, y) { cargo(k, x0, s, y, '#4a4636', '#6a634c'); k.R(x0 - 0.006, y + 0.2, k.lw + 0.012, 0.04, 0.012, '#b8432a'); },
       body(k) { yoke(k, '#1f4a3a', 0.82); hem(k, '#1f4a3a', 0.1); const s = k.sl ? 0.62 : 1, top = k.sl ? 0.42 : 0.92;
+        if (k.solid) return;                                         // рюкзак в 3D объёмный
         k.R(-0.17 * s, top, 0.34 * s, 0.5 * s, 0.05, '#c9542c'); k.R(-0.17 * s, top, 0.34 * s, 0.1 * s, 0.03, '#a53e1c'); k.R(-0.12 * s, top - 0.27 * s, 0.24 * s, 0.16 * s, 0.03, '#a53e1c'); k.R(-0.2 * s, top + 0.075 * s, 0.4 * s, 0.085 * s, 0.04, '#5f7d3a'); for (const d of [-1, 1]) { k.R(d * 0.1 * s - 0.012, top + 0.075 * s, 0.024, 0.085 * s, 0.004, '#2a1f14'); k.R(d * 0.09 * s - 0.012, top - 0.03, 0.024, 0.22 * s, 0.006, '#2a1f14'); } k.arc(0.17 * s, top - 0.33 * s, 0.055 * s, 0.08 * s, -1.4, 1.6, '#e8c04a', 0.02); },
       head(k) { short(k, '#8a5a30', '#b07e4a'); specs(k, '#e8601f', '#7fe3ff'); headBand(k, '#2a2a30', null, 0.04); } },
     x_wave: { tw: 0.44, slv: 0.13, cuff: null, shoe: sneaker('#f2ead8', '#e0b25a', '#1aa7e0', '#1aa7e0'),
@@ -5341,7 +5342,7 @@ function paintHero(g, x, fy, u, o, pose) {
   if (Lk.alpha) g.restore();
 }
 
-/* ================= 3D: герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом, Аксель, Амара, Монарх, Рейна, Rex, Lexi, Jax, Pixie, Neo и Vixen: все их образы),
+/* ================= 3D: герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом, Аксель, Амара, Монарх, Рейна, Rex, Lexi, Jax, Pixie, Neo, Vixen, Tony, Blaze, Knox, Luna, Rider, Storm, Flip, Roller, Turbo и Summit: все их образы),
    сторож Гарри и пять усилений =================
    Свой маленький 3D на встроенном WebGL, без библиотек: модель рисуется на отдельный холст и картинкой кладётся туда же, где раньше
    был плоский спрайт, поэтому порядок объектов, спотыкание, приземление и прозрачность фантома работают как прежде.
@@ -5565,6 +5566,12 @@ const HERO3D = (() => {
     x_blaze: like('denver', { hair: '#c9520f', hairHi: '#ff9a50', nose: '#c3855a', capeZ: 0.138 }),
     x_knox: like('mark', { shoulder: 0.246, hair: '#3a2a1c', hairHi: '#5a4330', nose: '#8f5630', capeZ: 0.155 }),
     x_luna: like('kira', { hair: '#cfd8ea', hairHi: '#ffffff', nose: '#e6b99e', capeZ: 0.13 }),
+    x_rider: like('mark', { shoulder: 0.238, limb: 1.06, hair: '#1b1519', hairHi: '#4a3a30', nose: '#c48f55', capeZ: 0.152 }),
+    x_storm: like('mark', { shoulder: 0.25, limb: 1.14, hair: '#4a3020', hairHi: '#6a5a50', nose: '#dcb092', capeZ: 0.16 }),
+    x_flip: like('kira', { female: false, hipX: 0.094, shoulder: 0.2, limb: 0.92, hair: '#2b1c14', hairHi: '#6a4a36', nose: '#8f5630' }),
+    x_roller: like('kira', { hair: '#5a2e1c', hairHi: '#a35c3a', nose: '#a96f38', capeZ: 0.132 }),
+    x_turbo: like('denver', { hair: '#2a1c14', hairHi: '#6a5a50', nose: '#cf9a70' }),
+    x_summit: like('mark', { shoulder: 0.238, limb: 1.05, hair: '#8a5a30', hairHi: '#b07e4a', nose: '#c3855a', capeZ: 0.155 }),
   });
   // спина и грудь образов (штанины рисуют те же функции, что и у плоского героя)
   const TORSO = {
@@ -6092,7 +6099,7 @@ const HERO3D = (() => {
 
   const KIT = {
     /* волосы */
-    hair(B, kind, extra, push, tie) {
+    hair(B, kind, extra, push, tie, hat) {
       const H = B.H, head = B.out.head;
       const cap = (color, edge) => head.push(B.P(shell(0.015, edge || ((f, ph) => (f > 0 ? lerp(-0.01, -0.1, f) : lerp(-0.01, 0.082, -f)) + 0.007 * Math.sin(ph * 9))), color, null, 0.12, false));
       const nape = (color) => { for (let i = 0; i < 6; i++) spike(B, 1.72, -0.95 + i * 0.38, 0.055, 0.036, -1.6, color); };
@@ -6150,6 +6157,23 @@ const HERO3D = (() => {
         const mane = [B.P(lathe([[-0.345, 0.004, 0.004], [-0.33, 0.112, 0.022], [-0.27, 0.158, 0.038], [-0.16, 0.164, 0.048], [-0.06, 0.15, 0.05], [0.02, 0.128, 0.044], [0.07, 0.002, 0.002]], 0, TAU, 20), c, B.at(0, 0, z), 0.16)];
         for (let i = 0; i < 5; i++) { const x = -0.12 + i * 0.06, end = -0.358 + (i % 2) * 0.012; mane.push(B.P(tube([[x * 0.86, -0.22, z + 0.004], [x * 1.0, -0.29, z + 0.008], [x * 1.05, end, z + 0.002]], (q) => 0.044 * (1 - q * 0.5), 8), c, null, 0.16)); }
         for (const d of [-1, 1]) mane.push(B.P(tube([[d * 0.06, -0.02, z + 0.05], [d * 0.1, -0.13, z + 0.054], [d * 0.105, -0.25, z + 0.042]], 0.009, 6), hi, null, 0.35, false));
+        sway(B, mane);
+      } else if (kind === 'knot') {                            // пучок на макушке с резинкой
+        const c = extra || H.hair, hi = push || H.hairHi;
+        cap(c);
+        head.push(B.P(B.ball(0.066, 0.062, 0.066), c, B.at(0, HRY + 0.05, 0.018), 0.16),
+          B.P(tube([[-0.038, HRY + 0.062, 0.07], [0, HRY + 0.092, 0.066], [0.038, HRY + 0.062, 0.07]], 0.008, 5), hi, null, 0.35, false),
+          B.P(torus(0.045, 0.015, 14, 6), tie || hi, B.flat(B.at(0, HRY + 0.012, 0.018)), 0.3));
+        nape(c);
+      } else if (kind === 'curls') {                           // кудри с хвостом; hat — под шлемом хвост начинается ниже
+        const c = extra || H.hair, hi = push || H.hairHi, curl = B.ball(0.044, 0.042, 0.042), mane = [];
+        cap(c);
+        for (let i = 0; i < 9; i++) { const a = -1.4 + i * 0.35; mane.push(B.P(curl, i % 3 === 1 ? hi : c, B.at(Math.sin(a) * 0.132, -0.082 - (i % 2) * 0.018, 0.02 + Math.cos(a) * 0.112), 0.16)); }
+        for (let i = 0; i < 6; i++) { const a = -0.95 + i * 0.38; mane.push(B.P(curl, i % 3 === 2 ? hi : c, B.at(Math.sin(a) * 0.11, -0.132 - (i % 2) * 0.012, 0.035 + Math.cos(a) * 0.092), 0.16)); }
+        const top = hat ? [0, -0.035, HRZ + 0.03] : [0, HRY - 0.006, 0.09];
+        const path = hat ? bez4(top, [0.005, -0.06, HRZ + 0.09], [0.02, -0.16, 0.22], [0.05, -0.27, 0.17]) : bez4(top, [0.01, HRY + 0.07, 0.22], [0.02, 0, 0.25], [0.06, -0.2, 0.19]);
+        mane.push(B.P(tube(path, (q) => 0.022 + 0.034 * Math.sin(PI * Math.pow(q, 0.8)) - 0.018 * q, 9), c, null, 0.18),
+          B.P(torus(0.03, 0.015, 14, 6), tie, chain(B.at(top[0], top[1], top[2]), M4.RX(hat ? 0.9 : -0.5)), 0.3));
         sway(B, mane);
       } else if (kind === 'vega') {
         cap(H.hair);
@@ -6450,6 +6474,50 @@ const HERO3D = (() => {
     surfBoard(B, color, stripe) {                              // доска без колёс наискосок на спине
       const turn = chain(B.at(0, 0.58, spine(B, 0.6, 0.064)), M4.RZ(-0.5));
       B.out.gear.push(B.P(blob(0.068, 0.32, 0.016, 0.85, 0.7, 20, 14), color, turn, 0.4), B.P(blob(0.019, 0.19, 0.006, 0.8, 0.6, 10, 10), stripe, chain(turn, B.at(0, 0, 0.016)), 0.4, false));
+    },
+
+    /* Extreme Team: Rider, Storm, Flip, Roller, Turbo и Summit */
+    helmFin(B, color) { B.out.head.push(B.P(blob(0.017, 0.062, 0.052, 0.7, 0.9, 10, 8), color, B.at(0, HRY + 0.078, 0.005), 0.4)); },
+    armStripe(B, color) {                                      // лампас по внешней стороне каждого рукава
+      const L = B.H.limb;
+      for (const [list, d] of [[B.out.armL, -1], [B.out.armR, 1]]) {
+        const at2 = (r, y) => [d * r * L * 0.94, y, r * L * 0.36];
+        list.upper.push(B.P(tube([at2(0.068, -0.004), at2(0.061, -0.085), at2(0.054, -0.165)], 0.012, 6), color, null, 0.2, false));
+        list.fore.push(B.P(tube([at2(0.053, -0.005), at2(0.051, -0.09)], 0.012, 6), color, null, 0.2, false));
+      }
+    },
+    swords(B, steel, grip, guard) {                            // два клинка крест-накрест за спиной
+      const z = spine(B, 0.66, 0.03);
+      for (const d of [-1, 1]) {
+        const q = z + (d > 0 ? 0.024 : 0);
+        B.out.gear.push(B.P(tube([[-d * 0.17, 0.4, q], [d * 0.13, 0.88, q]], 0.018, 6), steel, null, 0.8),
+          B.P(tube([[d * 0.13, 0.88, q], [d * 0.232, 1.05, q]], 0.021, 6), grip, null, 0.1),
+          B.P(tube([[d * 0.085, 0.908, q], [d * 0.178, 0.848, q]], 0.014, 6), guard, null, 0.4),
+          B.P(B.ball(0.023, 0.023, 0.023), guard, B.at(d * 0.236, 1.057, q), 0.4));
+      }
+    },
+    miniWings(B, color, edge) {                                // маленькие крылья между лопатками
+      const z = spine(B, 0.72, 0.034);
+      for (const d of [-1, 1]) {
+        plateOf(B, B.out.gear, [[d * 0.06, 0.77], [d * 0.33, 0.9], [d * 0.285, 0.78], [d * 0.06, 0.65]], z, color, 0.6);
+        B.out.gear.push(B.P(tube([[d * 0.08, 0.73, z + 0.012], [d * 0.3, 0.865, z + 0.012]], 0.009, 5), edge, null, 2, false));
+      }
+    },
+    hikePack(B, body, flap, roll, strap, loop) {               // большой рюкзак со скаткой сверху
+      const z = spine(B, 0.62, 0.06);
+      B.out.gear.push(B.P(blob(0.145, 0.19, 0.076, 0.5, 0.55, 20, 12), body, B.at(0, 0.595, z), 0.15),
+        B.P(blob(0.152, 0.048, 0.083, 0.6, 0.55, 18, 8), flap, B.at(0, 0.752, z), 0.2),
+        B.P(blob(0.098, 0.072, 0.03, 0.5, 0.5, 14, 8), flap, B.at(0, 0.52, z + 0.072), 0.15),
+        B.P(capsule(0.05, 0.05, 0.33), roll, chain(B.at(-0.165, 0.852, z + 0.004), M4.RZ(PI / 2)), 0.1),
+        ...[-1, 1].map((d) => B.P(torus(0.052, 0.012, 14, 6), strap, chain(B.at(d * 0.095, 0.852, z + 0.004), M4.RY(PI / 2)), 0.2)),
+        ...[-1, 1].map((d) => B.P(tube([[d * 0.09, 0.79, z + 0.07], [d * 0.09, 0.6, z + 0.082]], 0.012, 5), strap, null, 0.2)),
+        ...[-1, 1].map((d) => B.P(tube([[d * 0.1, 0.76, z], [d * 0.136, 0.868, z - 0.06], [d * 0.142, 0.884, -0.02]], 0.019, 6), strap, null, 0.2)));
+      if (loop) B.out.gear.push(B.P(torus(0.044, 0.01, 16, 6), loop, B.at(0.11, 0.455, z + 0.08), 0.7));
+    },
+    specs(B, color, lens) {                                    // спортивные очки: дужки и стёкла у висков
+      for (const d of [-1, 1]) B.out.head.push(B.P(blob(0.018, 0.042, 0.042, 0.7, 0.7, 10, 8), color, B.at(d * (HRX + 0.028), 0.012, 0.035), 0.3),
+        B.P(blob(0.012, 0.028, 0.028, 0.7, 0.7, 8, 6), lens, B.at(d * (HRX + 0.044), 0.012, 0.035), 0.9, false),
+        B.P(tube([[d * (HRX + 0.02), 0.03, 0.05], [d * (HRX - 0.03), 0.04, 0.095]], 0.009, 5), color, null, 0.3));
     },
 
     /* Амара */
@@ -6870,6 +6938,36 @@ const HERO3D = (() => {
     'x_luna:moon_rider': [['hair', 'long', '#cfd8ea', '#aab6d6'], ['headBand', '#8a7cff', 0.055, 0.042], ['bandTails', '#8a7cff'], ['surfBoard', '#8a7cff', '#e9ecf6'], ['glowSole', '#4de1ff']],
     'x_luna:galaxy_princess': [['hair', 'long', '#cfd8ea', '#aab6d6'], ['tiara', '#d9c8ff', '#4de1ff'], ['skirt', '#3a2a8a', '#b48cff', 0.5, 1.35], ['glowSole', '#b48cff']],
     'x_luna:lunar_legend': [['hair', 'long', '#cfd8ea', '#aab6d6'], ['halo', '#e9ecf6'], ['wings', '#e9ecf6', '#b8c4ff', '#ffffff'], ['bootRing', '#b8c4ff']],
+    'x_rider:original': [['hair', 'nape', '#1b1519'], ['helmet', '#1d1f27', '#ff6a1f', '#3b3f4c'], ['headBox', 0, 0.035, 0.12, 0.03, '#ff6a1f'], ['armBand', 0.165, '#2b2e39', 0.06], ['armBand', 0.155, '#ff6a1f', 0.012], ['pauldron', '#2b2e39', '#ff6a1f'], ['kneePad', '#ff6a1f', '#2a2c35'], ['bootRing', '#2c2f3a']],
+    'x_rider:street_biker': [['hair', 'nape', '#1b1519'], ['headScarf', '#e8ecf4', '#14141a'], ['backpack', '#4a3328', '#d9b04a', '#33261f', '#d9b04a'], ['armBand', 0.165, '#14141a', 0.06], ['armBand', 0.155, '#d9b04a', 0.012], ['kneePad', '#14141a', '#d9b04a'], ['chain', '#d9b04a'], ['bootRing', '#5a4030']],
+    'x_rider:speed_demon': [['hair', 'short', '#1b1519', '#4a3a30'], ['horns', '#14141a', '#ff7a1a'], ['bootRing', '#ff7a1a']],
+    'x_rider:cyber_rider': [['helmet', '#252d40', '#ff7a1a', '#ff7a1a'], ['helmPods', '#ff7a1a', '#ffd65a'], ['jetpack', '#252d40', '#3a4560', '#ff7a1a', '#ffd65a'], ['glowSole', '#ff7a1a']],
+    'x_rider:extreme_legend': [['hair', 'nape', '#1b1519'], ['helmet', '#14141a', '#ffd23a', '#ff7a1a'], ['cape', '#b3121c', { len: 0.5, top: 1.05, bot: 1.45, trim: '#ffd23a' }], ['pauldron', '#ffd23a', '#fff0b8'], ['bootRing', '#ffd23a']],
+    'x_storm:original': [['hair', 'nape', '#4a3020'], ['beanie', '#1d6fd1', '#e8f4ff', '#ffffff'], ['goggles', '#10141f', '#ff8a1f', '#ffd36b', 0.1], ['surfBoard', '#ff4f5e', '#ffffff'], ['collarHigh', '#0f2a55', '#35c6ff'], ['armBand', 0.08, '#0f3f80', 0.012], ['armBand', 0.16, '#0f3f80', 0.012], ['bootRing', '#48526e']],
+    'x_storm:snow_rider': [['hair', 'short', '#4a3020', '#6a5a50'], ['goggles', '#2a2f3a', '#dfeaff', '#4aa8ff'], ['surfBoard', '#4a8cff', '#ffffff'], ['bootRing', '#e8f2ff']],
+    'x_storm:arctic_beast': [['hair', 'nape', '#4a3020'], ['furHat', '#8a9ab0', '#ffffff', '#cdd8e6'], ['furCollar', '#ffffff', '#cdd8e6', 0.05], ['bootRing', '#ffffff']],
+    'x_storm:ice_storm': [['hair', 'short', '#4a3020', '#6a5a50'], ['icePeaks', '#bfeaff', '#ffffff'], ['cape', '#8fd3ff', { len: 0.4, top: 1, bot: 1.4, trim: '#ffffff' }], ['glowSole', '#9ee0ff']],
+    'x_storm:blizzard_king': [['hair', 'short', '#4a3020', '#6a5a50'], ['crown', '#cfeaff', '#4aa8ff', 0.18, 0.12], ['cape', '#e8f2ff', { len: 0.7, top: 1.1, bot: 1.6, trim: '#9ee0ff' }], ['furCollar', '#ffffff', '#cdd8e6', 0.05], ['pauldron', '#cfeaff', '#ffffff'], ['bootRing', '#cfeaff']],
+    'x_flip:original': [['hair', 'knot', '#2b1c14', '#6a4a36', '#2ec4b6'], ['headBand', '#2ec4b6', 0.055, 0.042], ['armBand', 0.228, '#e8e2d2', 0.016], ['armBand', 0.254, '#e8e2d2', 0.016], ['kneePad', '#2c313c', '#2ec4b6'], ['cuffAnkle', '#4b5262']],
+    'x_flip:parkour_pro': [['hair', 'knot', '#2b1c14', '#6a4a36', '#2ec4b6'], ['headBand', '#2ec4b6', 0.055, 0.042], ['bandTails', '#2ec4b6'], ['armBand', 0.09, '#2ec4b6', 0.028], ['armBand', 0.14, '#2ec4b6', 0.028], ['cuffAnkle', '#2ec4b6']],
+    'x_flip:urban_ninja': [['hood', '#17171d', '#08080b', '#2a2a34'], ['maskTies', '#2a2a34', '#ff3b3b'], ['swords', '#c9ced8', '#2a2a34', '#ff3b3b']],
+    'x_flip:shadow_jumper': [['hood', '#2a1f4a', '#191030', '#a58cff'], ['miniWings', '#6a4cff', '#a58cff'], ['glowSole', '#a58cff']],
+    'x_flip:gravity_master': [['hair', 'knot', '#2b1c14', '#6a4a36', '#2ec4b6'], ['visor', '#4de1ff', '#3a4a70', '#bef0ff'], ['jetpack', '#222c48', '#3a4a70', '#4de1ff', '#bef0ff'], ['pauldron', '#3a4a70', '#4de1ff'], ['glowSole', '#4de1ff']],
+    'x_roller:original': [['hair', 'curls', '#5a2e1c', '#a35c3a', '#ffe14a', true], ['helmet', '#e81e8c', '#ffe14a', '#9c1260'], ['armBand', 0.165, '#19d3da', 0.06], ['armBand', 0.155, '#ffffff', 0.012], ['kneePad', '#19d3da', '#ffffff'], ['skates', '#ffe14a', '#c9ced8']],
+    'x_roller:disco_skater': [['hair', 'curls', '#5a2e1c', '#a35c3a', '#ffe14a'], ['headBand', '#ffd84a', 0.055, 0.042], ['bandTails', '#ffd84a'], ['armBand', 0.205, '#ff4fa8', 0.016], ['armBand', 0.232, '#ffd84a', 0.016], ['armBand', 0.259, '#4de1ff', 0.016], ['skates', '#ffd84a', '#ffffff']],
+    'x_roller:neon_wheels': [['hair', 'curls', '#5a2e1c', '#a35c3a', '#ffe14a'], ['phones', '#14102a', '#4dffc8', 1.1], ['skates', '#ff4fd0', '#4dffc8']],
+    'x_roller:cyber_roller': [['helmet', '#38405a', '#4de1ff', '#4de1ff'], ['helmPods', '#4de1ff', '#bef0ff'], ['jetpack', '#38405a', '#4a5578', '#4de1ff', '#bef0ff'], ['armBand', 0.165, '#4de1ff', 0.06], ['armBand', 0.155, '#ffffff', 0.012], ['pauldron', '#4a5578', '#4de1ff'], ['kneePad', '#4de1ff', '#ffffff'], ['skates', '#ffffff', '#4de1ff']],
+    'x_roller:speed_legend': [['hair', 'curls', '#5a2e1c', '#a35c3a', '#ffe14a'], ['laurel', '#ffd84a', '#fff0b8'], ['miniWings', '#ffffff', '#ffd84a'], ['skates', '#ff4fa8', '#14102a']],
+    'x_turbo:original': [['hair', 'nape', '#2a1c14'], ['helmet', '#f5f7fb', '#1746c9', '#10131c'], ['helmFin', '#d91e28'], ['headBand', '#d91e28', 0.006, 0.026, false, 0.046], ['armStripe', '#d91e28']],
+    'x_turbo:racing_rookie': [['hair', 'nape', '#2a1c14'], ['helmet', '#e8ecf4', '#d6232b', '#2a2d36'], ['bootRing', '#e8ecf4']],
+    'x_turbo:street_racer': [['hair', 'short', '#2a1c14', '#6a5a50'], ['capBack', '#2a52c0', '#ffd23a'], ['armStripe', '#ffd23a'], ['bootRing', '#ffd23a']],
+    'x_turbo:nitro_beast': [['hair', 'short', '#2a1c14', '#6a5a50'], ['horns', '#1a1030', '#4de1ff'], ['jetpack', '#3a2660', '#5a4090', '#4de1ff', '#bef0ff'], ['glowSole', '#4de1ff']],
+    'x_turbo:turbo_champion': [['hair', 'nape', '#2a1c14'], ['capBack', '#14141a', '#ffd23a'], ['laurel', '#ffd23a', '#fff0b8'], ['cape', '#d6232b', { len: 0.4, top: 1.02, bot: 1.4, trim: '#ffd23a' }], ['bootRing', '#ffd23a']],
+    'x_summit:original': [['hair', 'short', '#8a5a30', '#b07e4a'], ['headBand', '#2a2a30', 0.061, 0.042], ['specs', '#e8601f', '#7fe3ff'], ['hikePack', '#c9542c', '#a53e1c', '#5f7d3a', '#2a1f14', '#e8c04a'], ['cargo', '#4a4636', '#6a634c'], ['cuffAnkle', '#b8432a'], ['bootRing', '#8a6a44']],
+    'x_summit:mountain_scout': [['hair', 'nape', '#8a5a30'], ['capFront', '#3f7a4a', '#d9b04a'], ['hikePack', '#5a4a30', '#3f7a4a', '#d9b04a', '#3a2f1f', null], ['cargo', '#4a3f2a', '#d9b04a'], ['bootRing', '#8a7448']],
+    'x_summit:ice_explorer': [['hair', 'nape', '#8a5a30'], ['beanie', '#e8f4ff', '#8fc4f0', '#ffffff'], ['goggles', '#1c3a66', '#e8f4ff', '#4aa8ff', 0.1], ['hikePack', '#1c3a66', '#8fc4f0', '#e8f4ff', '#2a4a80', null], ['bootRing', '#e8f4ff']],
+    'x_summit:arctic_ranger': [['hair', 'nape', '#8a5a30'], ['furHat', '#e8eef4', '#ffffff', '#cdd8e6'], ['scarf', '#d6232b', '#ffffff', 0.2], ['kneePad', '#2a3a4a', '#9ec5ff'], ['bootRing', '#ffffff']],
+    'x_summit:summit_legend': [['hair', 'nape', '#8a5a30'], ['helmet', '#f2f6fb', '#d6232b', '#27406e'], ['headStar', 0, 0.03, 0.05, '#ffd23a', false, 0.076], ['cape', '#d6232b', { len: 0.55, top: 1.05, bot: 1.5, trim: '#ffffff' }], ['pauldron', '#ffd23a', '#fff0b8'], ['bootRing', '#ffd23a']],
   };
 
   // то, что в плоском образе мигает и торчит за силуэт: рисуется поверх 3D-картинки той же «кисточкой»
@@ -7166,9 +7264,10 @@ const HERO3D = (() => {
     if (tag === 'kira:skate_kira') upper.push(P(torus(0.047, 0.022, 12, 8), '#3a3d48', flat(at(0, -0.158, 0))), P(torus(0.05, 0.006, 12, 6), '#c9cdd8', flat(at(0, -0.135, 0)), 0.5));
     if (tag === 'kira:neon_girl') ['#c6ff1a', '#27e8ff', '#ff2d9b'].forEach((c, i) => fore.push(neon(torus(0.037 - i * 0.002, 0.008, 12, 6), c, flat(at(0, -0.07 - i * 0.022, 0)))));
     if (wear) wear.arms(box, upper, fore);
-    if (look.sleeve) for (const [side, s] of [['L', -1], ['R', 1]]) {          // у образа свои цвета рукавов
-      const color = look.sleeve({ o: D }, s), dye = (list) => baked(list.map((p) => (p.color === hero.torso ? Object.assign({}, p, { color }) : p)));
-      const own = wear && wear.armOf ? wear.armOf(box, s) : { upper: [], fore: [] };
+    const oneArm = (s) => (wear && wear.armOf ? wear.armOf(box, s) : { upper: [], fore: [] });
+    if (look.sleeve || [-1, 1].some((s) => oneArm(s).upper.length || oneArm(s).fore.length)) for (const [side, s] of [['L', -1], ['R', 1]]) {          // свои цвета рукавов или вещь на одной руке
+      const color = look.sleeve ? look.sleeve({ o: D }, s) : hero.torso, dye = (list) => baked(list.map((p) => (p.color === hero.torso ? Object.assign({}, p, { color }) : p)));
+      const own = oneArm(s);
       MESH['upper' + side] = dye(upper.concat(own.upper)); MESH['fore' + side] = dye(fore.concat(own.fore));
     } else { MESH.upper = baked(upper); MESH.fore = baked(fore); }
     return MESH;
