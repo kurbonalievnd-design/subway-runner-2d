@@ -4398,7 +4398,7 @@ const STYLE_LOOKS = (() => {
   const chunky = (up, sole, tab, stripe) => ({ up, sole, tab, h: 0.12, ex: 0.032, x: (k, x0, lift) => { k.R(x0 - 0.032, lift + 0.05, k.lw + 0.064, 0.03, 0.01, sole); k.R(x0 - 0.02, lift + 0.09, k.lw + 0.04, 0.014, 0.006, stripe); } });
   const skates = (up, frame, wheel) => ({ up, sole: frame, tab: wheel, h: 0.12, ex: 0.012, x: (k, x0, lift) => { for (let i = 0; i < 3; i++) { const x = x0 + 0.012 + i * (k.lw - 0.024) / 2; k.C(x, lift - 0.004, 0.03, wheel); k.C(x, lift - 0.004, 0.012, '#2a2a33'); } k.R(x0 - 0.016, lift + 0.026, k.lw + 0.032, 0.014, 0.005, frame); } });
   // доска за спиной
-  const board = (k, c, c2, w) => { const y0 = k.sl ? 0.1 : 0.3, y1 = k.sl ? 0.42 : 0.92; k.ln([-0.15, y0, 0.15, y1], c, w); k.ln([-0.09, y0 + (y1 - y0) * 0.2, 0.09, y0 + (y1 - y0) * 0.8], c2, w * 0.28); };
+  const board = (k, c, c2, w) => { if (k.solid) return; const y0 = k.sl ? 0.1 : 0.3, y1 = k.sl ? 0.42 : 0.92; k.ln([-0.15, y0, 0.15, y1], c, w); k.ln([-0.09, y0 + (y1 - y0) * 0.2, 0.09, y0 + (y1 - y0) * 0.8], c2, w * 0.28); };
   const sock = (k, x0, y, c, c2) => { k.R(x0 + 0.01, y + 0.27, k.lw - 0.02, 0.15, 0.012, c); k.R(x0 + 0.01, y + 0.27, k.lw - 0.02, 0.028, 0.006, c2); };
   const planet = (k, x, y, r, c, ring) => { k.C(x, y, r, c); k.C(x - r * 0.3, y + r * 0.25, r * 0.35, 'rgba(255,255,255,0.35)'); k.arc(x, y, r * 1.8, r * 0.55, -0.35, PI + 0.35, ring, 0.014); };
   const wingsSmall = (k, c, c2) => { if (k.solid) return; const y = k.sl ? 0.3 : 0.7, s = k.sl ? 0.6 : 1; for (const d of [-1, 1]) { k.P([d * 0.07, y + 0.05 * s, d * 0.3 * s, y + 0.14 * s, d * 0.26 * s, y + 0.06 * s, d * 0.07, y - 0.04 * s], c); k.ln([d * 0.08, y + 0.02 * s, d * 0.27 * s, y + 0.12 * s], c2, 0.012); } };
@@ -4439,7 +4439,7 @@ const STYLE_LOOKS = (() => {
       head(k) { k.cap('#2a1733', 0.09, 0.008); pony(k, '#8a3ffc', '#c79bff', '#141016', 0.34, 0.07); for (let i = 0; i < 3; i++) k.ln([-0.13, k.hy + 0.02 - i * 0.035, -0.06, k.hy + 0.05 - i * 0.035], '#a45cff', 0.01); rings(k, '#cfd6e0'); } },
     x_tony: { tw: 0.47, slv: 0.28, cuff: '#365f8f', shoe: sneaker('#b23a2e', '#f2ead8', '#f2ead8', '#f2ead8'),
       pants(k, x0, s, y) { k.R(x0 + 0.015, y + 0.3, k.lw - 0.03, 0.014, 0, '#8a7a5c'); cargo(k, x0, s, y, '#6e6048', '#837256'); cuffAnkle(k, x0, y, '#5a4e3a'); },
-      body(k) { k.TR(-0.96, -0.09, 0.96, 0.08, 0.02, '#f1efe8'); hem(k, '#365f8f', 0.11); yoke(k, '#5b88bd', 0.76); k.ln([k.tx(-1), k.ty(0.76), k.tx(1), k.ty(0.76)], '#e6c46a', 0.008); for (const a of [-0.55, 0.55]) k.ln([k.tx(a), k.ty(0.74), k.tx(a * 0.65), k.ty(0.14)], '#365f8f', 0.012); board(k, '#e8b14a', '#b23a2e', 0.13); const y0 = k.sl ? 0.1 : 0.3, y1 = k.sl ? 0.42 : 0.92; for (const f of [0.12, 0.88]) { const x = -0.15 + 0.3 * f, y = y0 + (y1 - y0) * f; k.C(x - 0.085, y + 0.03, 0.03, '#f4f4f6'); k.C(x + 0.085, y - 0.03, 0.03, '#f4f4f6'); } },
+      body(k) { k.TR(-0.96, -0.09, 0.96, 0.08, 0.02, '#f1efe8'); hem(k, '#365f8f', 0.11); yoke(k, '#5b88bd', 0.76); k.ln([k.tx(-1), k.ty(0.76), k.tx(1), k.ty(0.76)], '#e6c46a', 0.008); for (const a of [-0.55, 0.55]) k.ln([k.tx(a), k.ty(0.74), k.tx(a * 0.65), k.ty(0.14)], '#365f8f', 0.012); board(k, '#e8b14a', '#b23a2e', 0.13); const y0 = k.sl ? 0.1 : 0.3, y1 = k.sl ? 0.42 : 0.92; if (!k.solid) for (const f of [0.12, 0.88]) { const x = -0.15 + 0.3 * f, y = y0 + (y1 - y0) * f; k.C(x - 0.085, y + 0.03, 0.03, '#f4f4f6'); k.C(x + 0.085, y - 0.03, 0.03, '#f4f4f6'); } },
       head(k) { shaggy(k, '#6a4326', '#9a6a40'); beanie(k, '#d99a14', '#b37d0c'); } },
     x_blaze: { tw: 0.44, slv: 0.28, cuff: '#ffffff', shoe: sneaker('#ffffff', '#1e4fd6', '#d6232b', '#d6232b'),
       pants(k, x0, s, y) { k.R(x0, y + 0.5, k.lw, 0.45, 0.04, s < 0 ? '#d6232b' : '#1e4fd6'); side(k, x0, s, y, '#ffffff', 0.022); cuffAnkle(k, x0, y, '#1b1e2a'); },
@@ -4810,7 +4810,7 @@ const STYLE_LOOKS = (() => {
     shield: (b, r, m) => (k) => shield(k, b, r, m),
     quiver: () => (k) => quiver(k),
     tanks: (c, cap, hose) => (k) => tanks(k, c, cap, hose),
-    pack: (w, h, b, f, p, big) => (k) => k.pack(w, h, b, f, p, big),
+    pack: (w, h, b, f, p, big) => (k) => { if (!k.solid) k.pack(w, h, b, f, p, big); },
     tailF: (c, c2) => (k) => { if (k.solid) return; const s = k.sl ? 0.5 : 1, a = k.sway * 0.06; k.P([-0.04, k.ty(0.1), 0.04, k.ty(0.1), 0.2 * s + a, k.ty(-0.2) , 0.35 * s + a * 1.6, k.ty(-0.12), 0.18 * s + a, k.ty(-0.36 * s)], c); k.P([0.2 * s + a, k.ty(-0.2), 0.35 * s + a * 1.6, k.ty(-0.12), 0.3 * s + a * 1.4, k.ty(-0.2)], c2); },
     fins: (c, c2) => (k) => { const s = sz(k); for (let i = 0; i < 3; i++) k.P([-0.025 * s, k.ty(0.9 - i * 0.2), 0.025 * s, k.ty(0.9 - i * 0.2), 0, k.ty(0.9 - i * 0.2) + (0.16 - i * 0.03) * s], i % 2 ? c2 : c); },
     banner: (c, c2) => (k) => { const s = sz(k), a = k.sway * 0.02; k.R(-0.012, k.ty(1.0) + 0.06 * s, 0.024, 0.46 * s, 0.01, c2); k.P([-0.012, k.ty(1.0) + 0.04 * s, 0.14 * s + a, k.ty(1.0) + 0.02 * s, 0.12 * s + a, k.ty(1.0) - 0.06 * s, -0.012, k.ty(1.0) - 0.02 * s], c); },
@@ -5561,6 +5561,10 @@ const HERO3D = (() => {
     x_pixie: like('kira', { hipX: 0.088, shoulder: 0.176, limb: 0.83, footS: 0.89, hair: '#ff5fa8', hairHi: '#ff9ccf', nose: '#efbd94', capeZ: 0.128 }),
     x_neo: like('denver', { hair: '#14110f', hairHi: '#2b231d', nose: '#a96f38' }),
     x_vixen: like('kira', { hair: '#8a3ffc', hairHi: '#c79bff', nose: '#e3b08e', capeZ: 0.13 }),
+    x_tony: like('denver', { hair: '#6a4326', hairHi: '#9a6a40', nose: '#dba560' }),
+    x_blaze: like('denver', { hair: '#c9520f', hairHi: '#ff9a50', nose: '#c3855a', capeZ: 0.138 }),
+    x_knox: like('mark', { shoulder: 0.246, hair: '#3a2a1c', hairHi: '#5a4330', nose: '#8f5630', capeZ: 0.155 }),
+    x_luna: like('kira', { hair: '#cfd8ea', hairHi: '#ffffff', nose: '#e6b99e', capeZ: 0.13 }),
   });
   // спина и грудь образов (штанины рисуют те же функции, что и у плоского героя)
   const TORSO = {
@@ -6124,6 +6128,29 @@ const HERO3D = (() => {
           B.P(torus(0.033, 0.016, 14, 6), tie, chain(B.at(0, 0.182, 0.112), M4.RX(-0.3)), 0.3)];
         for (const d of [-1, 1]) tail.push(B.P(tube(path.map((p, i) => [p[0] + d * 0.05 * Math.sin(PI * i / 8), p[1] - 0.02 * i / 8, p[2] - 0.014]), (q) => rad(q * 0.9) * 0.55, 7), d < 0 ? c : hi, null, 0.18));
         sway(B, tail);
+      } else if (kind === 'shaggy') {                          // лохматая стрижка: прядки по бокам и на затылке
+        const c = extra || H.hair, hi = push || H.hairHi;
+        cap(c, slope(-0.075, -0.012, 0.09));
+        for (let i = 0; i < 11; i++) spike(B, 1.45 + (i % 2) * 0.18, -2.25 + i * 0.45, 0.064, 0.042, -0.9, i % 4 === 1 ? hi : c);
+        if (tie !== 'hat') for (let i = 0; i < 6; i++) spike(B, 0.75, -2.4 + i * 0.96, 0.056, 0.04, -0.15, i % 3 === 1 ? hi : c);
+      } else if (kind === 'spiky') {                           // короткий задорный ёжик
+        const c = extra || H.hair, hi = push || H.hairHi;
+        cap(c);
+        for (let i = 0; i < 9; i++) spike(B, 0.42 + (i % 3) * 0.26, -2.2 + i * 0.55, 0.062, 0.04, 0.45, i % 3 === 1 ? hi : c);
+        for (let i = 0; i < 4; i++) spike(B, 0.16, -2.3 + i * 1.55, 0.062, 0.038, 0.7, c);
+        nape(c);
+      } else if (kind === 'short') {                           // короткая стрижка с двумя бликами
+        const c = extra || H.hair, hi = push || H.hairHi;
+        cap(c);
+        for (const pts of [[[-0.072, 0.092], [-0.05, 0.122], [-0.018, 0.138]], [[0.035, 0.1], [0.064, 0.085], [0.088, 0.058]]]) head.push(B.P(tube(pts.map(([x, y]) => [x, y, onShell(x, y, 0.016) + 0.003]), 0.008, 5), hi, null, 0.3, false));
+        nape(c);
+      } else if (kind === 'long') {                            // распущенные волосы до лопаток, качаются на бегу
+        const c = extra || H.hair, hi = push || H.hairHi, z = 0.108;
+        cap(c);
+        const mane = [B.P(lathe([[-0.345, 0.004, 0.004], [-0.33, 0.112, 0.022], [-0.27, 0.158, 0.038], [-0.16, 0.164, 0.048], [-0.06, 0.15, 0.05], [0.02, 0.128, 0.044], [0.07, 0.002, 0.002]], 0, TAU, 20), c, B.at(0, 0, z), 0.16)];
+        for (let i = 0; i < 5; i++) { const x = -0.12 + i * 0.06, end = -0.358 + (i % 2) * 0.012; mane.push(B.P(tube([[x * 0.86, -0.22, z + 0.004], [x * 1.0, -0.29, z + 0.008], [x * 1.05, end, z + 0.002]], (q) => 0.044 * (1 - q * 0.5), 8), c, null, 0.16)); }
+        for (const d of [-1, 1]) mane.push(B.P(tube([[d * 0.06, -0.02, z + 0.05], [d * 0.1, -0.13, z + 0.054], [d * 0.105, -0.25, z + 0.042]], 0.009, 6), hi, null, 0.35, false));
+        sway(B, mane);
       } else if (kind === 'vega') {
         cap(H.hair);
         for (let i = 0; i < 9; i++) spike(B, 0.45 + (i % 3) * 0.28, -2.2 + i * 0.55, 0.055, 0.04, 0.25, i % 4 === 1 ? H.hairHi : H.hair);
@@ -6400,6 +6427,31 @@ const HERO3D = (() => {
       for (const y of [0.05, 0.012]) B.out.foot.push(B.P(torus(0.064, 0.009, 14, 6), color, B.flat(B.at(0, y, 0)), 0.3), B.P(blob(0.019, 0.014, 0.008, 0.4, 0.4, 8, 6), buckle, B.at(0, y, 0.07), 0.8));
     },
 
+    /* Street Crew: Tony, Blaze, Knox и Luna */
+    shirtTail(B, color) {                                      // край футболки из-под короткой куртки
+      const H = B.H, r = ringAt(H, H.bot + 0.045), ring = (y, out) => [y, r[0] + out, r[1] + out];
+      B.out.skirt.push(B.P(lathe([ring(H.bot - 0.05, 0.002), ring(H.bot - 0.012, 0.01), ring(H.bot + 0.02, 0.004)], 0, TAU, 24), color, null, 0.1));
+    },
+    topHat(B, color, band) {                                   // цилиндр с лентой
+      B.out.head.push(B.P(B.ball(0.218, 0.017, 0.212), color, B.at(0, 0.108, 0), 0.35),
+        B.P(lathe([[0.108, 0.124, 0.12], [0.18, 0.119, 0.115], [0.32, 0.13, 0.126], [0.342, 0.112, 0.108], [0.345, 0.002, 0.002]], 0, TAU, 24), color, null, 0.35),
+        B.P(lathe([[0.128, 0.128, 0.124], [0.152, 0.128, 0.124], [0.178, 0.125, 0.121]], 0, TAU, 24), band, null, 0.5, false));
+    },
+    turban(B, color, wrap, stone, light) {                     // тюрбан: купол, витки ткани и камень
+      const r = 0.034, edge = slope(-0.03, -0.006, 0.082);
+      B.out.head.push(B.P(shell(r, edge), color, null, 0.06, false), B.P(rim(r + 0.002, edge, 0.022), wrap, null, 0.06), B.P(B.ball(0.108, 0.072, 0.106), color, B.at(0, 0.128, 0.004), 0.06));
+      for (let i = 0; i < 3; i++) headHoop(B, 0.042 + i * 0.047, 0.044 - i * 0.007, 0.021, i % 2 ? wrap : light, 0.06);
+      B.out.head.push(B.P(gem(0.028, 0.036, 0.018), stone, B.at(0, 0.075, onShell(0, 0.075, 0.066) + 0.004), 0.9));
+    },
+    horns(B, color, tip) {                                     // изогнутые рога
+      for (const d of [-1, 1]) B.out.head.push(B.P(tube(bez4([d * 0.085, 0.11, 0.02], [d * 0.19, 0.13, 0.03], [d * 0.225, 0.19, 0.03], [d * 0.205, 0.272, 0.022], 7), (q) => 0.04 * (1 - q * 0.62), 8), color, null, 0.3),
+        B.P(tube([[d * 0.207, 0.255, 0.023], [d * 0.199, 0.305, 0.02], [d * 0.182, 0.345, 0.018]], (q) => 0.018 * (1 - q) + 0.002, 6), tip, null, 0.4));
+    },
+    surfBoard(B, color, stripe) {                              // доска без колёс наискосок на спине
+      const turn = chain(B.at(0, 0.58, spine(B, 0.6, 0.064)), M4.RZ(-0.5));
+      B.out.gear.push(B.P(blob(0.068, 0.32, 0.016, 0.85, 0.7, 20, 14), color, turn, 0.4), B.P(blob(0.019, 0.19, 0.006, 0.8, 0.6, 10, 10), stripe, chain(turn, B.at(0, 0, 0.016)), 0.4, false));
+    },
+
     /* Амара */
     amaraScarf(B) {                                            // золотой шарф: кольцо на шее, конец лежит поверх волос и качается с ними
       B.out.gear.push(B.P(torus(0.088, 0.036), '#e8a317', B.flat(B.at(0, 0.886, 0)), 0.08), B.P(torus(0.097, 0.009, 16, 6), '#b97f0a', B.flat(B.at(0, 0.862, 0)), 0.08));
@@ -6578,10 +6630,11 @@ const HERO3D = (() => {
         plateOf(B, B.out.gear, [[top[0] - 0.022, top[1] - 0.012], [top[0] + 0.004, top[1] + 0.028], [top[0] + 0.018, top[1] - 0.022]], top[2] + 0.01, '#d6322a');
       }
     },
-    shield(B, base, edge, mark) {
+    shield(B, base, edge, mark, star) {
       const z = spine(B, 0.64, 0.035), y = 0.62, outline = (k) => [[-0.18, 0.17], [0.18, 0.17], [0.17, -0.04], [0, -0.23], [-0.17, -0.04]].map(([px, py]) => [px * k, y + py * k]);
       B.out.gear.push(B.P(plate(outline(1), z, 0.02), edge, null, 0.6, false), B.P(plate(outline(0.8), z + 0.016, 0.022), base, null, 0.5, false));
-      for (let i = 0; i < 3; i++) { const q = i * PI / 3, dx = Math.cos(q) * 0.085, dy = Math.sin(q) * 0.085; B.out.gear.push(B.P(tube([[-dx, y - dy, z + 0.044], [0, y, z + 0.05], [dx, y + dy, z + 0.044]], 0.01, 5), mark, null, 0.8, false)); }
+      if (star) plateOf(B, B.out.gear, starPts(0, y, 0.085, 0.036), z + 0.048, mark, 0.8);
+      else for (let i = 0; i < 3; i++) { const q = i * PI / 3, dx = Math.cos(q) * 0.085, dy = Math.sin(q) * 0.085; B.out.gear.push(B.P(tube([[-dx, y - dy, z + 0.044], [0, y, z + 0.05], [dx, y + dy, z + 0.044]], 0.01, 5), mark, null, 0.8, false)); }
     },
     satchel(B, color, flap, x, y) {
       const z = spine(B, y, 0.026);
@@ -6797,6 +6850,26 @@ const HERO3D = (() => {
     'x_vixen:dark_angel': [['hair', 'pony', '#8a3ffc', '#c79bff', '#141016'], ['halo', '#a45cff'], ['wings', '#2a1a38', '#3a2450', '#a45cff'], ['bootRing', '#a45cff']],
     'x_vixen:neon_vixen': [['hair', 'pony', '#ff4fd0', '#ffd0f4', '#141016'], ['catEars', '#2a0f3a', '#ff4fd0'], ['foxTail', '#ff4fd0', '#ffffff'], ['glowSole', '#ff4fd0']],
     'x_vixen:queen_of_night': [['hair', 'pony', '#8a3ffc', '#c79bff', '#141016'], ['tiara', '#c9b6ff', '#ff4fd0'], ['cape', '#1a0f2e', { len: 0.75, top: 1.1, bot: 1.6, trim: '#c79bff', jag: true }], ['bootRing', '#c79bff']],
+    'x_tony:original': [['hair', 'shaggy', '#6a4326', '#9a6a40', 'hat'], ['beanie', '#d99a14', '#b37d0c'], ['skateboard', '#e8b14a', '#b23a2e', '#f4f4f6'], ['shirtTail', '#f1efe8'], ['cargo', '#6e6048', '#837256'], ['cuffAnkle', '#5a4e3a']],
+    'x_tony:denim_rider': [['hair', 'shaggy', '#6a4326', '#9a6a40', 'hat'], ['capFront', '#2c4d78', '#d99a14'], ['scarf', '#d99a14', '#b23a2e', 0.2], ['bootRing', '#8a6a44']],
+    'x_tony:street_boss': [['hair', 'shaggy', '#6a4326', '#9a6a40', 'hat'], ['topHat', '#1c1c22', '#d9b04a'], ['skirt', '#2b2b33', '#d9b04a', 0.4, 1.2], ['chain', '#d9b04a'], ['backChain', '#d9b04a']],
+    'x_tony:retro_legend': [['hair', 'shaggy', '#6a4326', '#9a6a40'], ['headBand', '#d6422f', 0.055, 0.042], ['bandTails', '#d6422f'], ['bootRing', '#2f6bb8']],
+    'x_tony:skate_king': [['hair', 'shaggy', '#6a4326', '#9a6a40'], ['crown', '#d99a14', '#d6232b', 0.15, 0.12], ['skateboard', '#d99a14', '#14141a', '#f2ead8'], ['armBand', 0.165, '#d99a14', 0.06], ['armBand', 0.155, '#fff0b8', 0.012], ['kneePad', '#d99a14', '#fff0b8'], ['bootRing', '#d99a14']],
+    'x_blaze:original': [['hair', 'spiky', '#c9520f', '#ff9a50'], ['headBand', '#ffffff', 0.055, 0.042], ['bandTails', '#d6232b'], ['cuffAnkle', '#1b1e2a']],
+    'x_blaze:fire_runner': [['hair', 'spiky', '#c9520f', '#ff9a50'], ['headBand', '#ffffff', 0.055, 0.042], ['bandTails', '#e0631a'], ['bootRing', '#ffb02a']],
+    'x_blaze:blue_thunder': [['hair', 'spiky', '#2f6bff', '#8db6ff'], ['headBand', '#ffe14a', 0.04, 0.042], ['bandTails', '#ffe14a'], ['glowSole', '#4fa3ff']],
+    'x_blaze:flame_beast': [['hair', 'spiky', '#c9520f', '#ff9a50'], ['horns', '#2a0a06', '#ff6a1a'], ['foxTail', '#c9520f', '#ffb02a'], ['bootRing', '#ff6a1a']],
+    'x_blaze:inferno_champion': [['hair', 'spiky', '#c9520f', '#ff9a50'], ['headFlame', -0.1, 0.06, 0.034, 0.12, '#ff6a1a', '#ffd23a'], ['headFlame', -0.05, 0.095, 0.036, 0.14, '#ff6a1a', '#ffd23a'], ['headFlame', 0, 0.105, 0.04, 0.18, '#ff6a1a', '#ffd23a'], ['headFlame', 0.05, 0.095, 0.036, 0.14, '#ff6a1a', '#ffd23a'], ['headFlame', 0.1, 0.06, 0.034, 0.12, '#ff6a1a', '#ffd23a'], ['cape', '#b3200c', { len: 0.6, top: 1, bot: 1.5, trim: '#ffd23a', jag: true }], ['pauldron', '#e8a21f', '#fff0b8', '#ff6a1a'], ['bootRing', '#ffd23a']],
+    'x_knox:original': [['hair', 'short', '#3a2a1c', '#5a4330'], ['sideLenses', '#2a2b30', '#ffd21f', '#7fe3ff'], ['armBand', 0.165, '#2a2b30', 0.06], ['armBand', 0.155, '#dfe3ea', 0.012], ['cargo', '#1f2026', '#ffd21f'], ['kneePad', '#31323b', '#ffd21f'], ['bootRing', '#57493a']],
+    'x_knox:yellow_storm': [['hair', 'nape', '#3a2a1c'], ['helmet', '#ffd21f', '#2a2b30', '#8a6f10'], ['backpack', '#2a2b30', '#ffd21f', '#3a3b42', '#ffd21f'], ['bootRing', '#57493a']],
+    'x_knox:desert_fighter': [['turban', '#e8d6a8', '#c9a066', '#2a2b30', '#f5ead0'], ['scarf', '#e8d6a8', '#9a7a4a', 0.22], ['cargo', '#8a6a3c', '#b08a56'], ['bootRing', '#9a7a4a']],
+    'x_knox:cyber_soldier': [['hair', 'nape', '#3a2a1c'], ['helmet', '#3a4152', '#27e8ff', '#232733'], ['backpack', '#232733', '#27e8ff', '#3a4152', '#27e8ff'], ['greave', '#3a4152', '#27e8ff', '#27e8ff'], ['bootRing', '#27e8ff']],
+    'x_knox:golden_guardian': [['knightHelm', '#d9a72e', '#fff0b8', '#7a5a10'], ['shield', '#f2c14e', '#b3841f', '#fff0b8', true], ['pauldron', '#f2c14e', '#fff0b8'], ['bootRing', '#fff0b8']],
+    'x_luna:original': [['hair', 'long', '#cfd8ea', '#aab6d6'], ['headStar', 0.1, 0.095, 0.056, '#ffffff', true, 0.062], ['bootRing', '#4de1ff']],
+    'x_luna:silver_star': [['hair', 'long', '#cfd8ea', '#aab6d6'], ['tiara', '#c9d2ea', '#8a7cff'], ['bootRing', '#c9d2ea']],
+    'x_luna:moon_rider': [['hair', 'long', '#cfd8ea', '#aab6d6'], ['headBand', '#8a7cff', 0.055, 0.042], ['bandTails', '#8a7cff'], ['surfBoard', '#8a7cff', '#e9ecf6'], ['glowSole', '#4de1ff']],
+    'x_luna:galaxy_princess': [['hair', 'long', '#cfd8ea', '#aab6d6'], ['tiara', '#d9c8ff', '#4de1ff'], ['skirt', '#3a2a8a', '#b48cff', 0.5, 1.35], ['glowSole', '#b48cff']],
+    'x_luna:lunar_legend': [['hair', 'long', '#cfd8ea', '#aab6d6'], ['halo', '#e9ecf6'], ['wings', '#e9ecf6', '#b8c4ff', '#ffffff'], ['bootRing', '#b8c4ff']],
   };
 
   // то, что в плоском образе мигает и торчит за силуэт: рисуется поверх 3D-картинки той же «кисточкой»
