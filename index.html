@@ -155,6 +155,42 @@
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
   #toast.bad { border-color: #ff6b5e; color: #ffb3ab; }
 
+  /* ===== ЗНАЧКИ И РАСКЛАДКА: Задания и Настройки ===== */
+  .ic { display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 0; font-style: normal; }
+  .ic canvas { display: block; }
+  .row > .ic { width: 40px; height: 40px; }
+  .mrow .rw .ic { width: 22px; height: 22px; }
+  .wallet .ic { width: 20px; height: 20px; }
+  .msum .mt .ic { width: 18px; height: 18px; }
+  .msum .mt .tr { display: inline-flex; width: 34px; height: 34px; margin: -8px 0 -8px 8px; vertical-align: middle; }
+  .mk { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+  .mrow .rw .mk { min-width: 26px; font-size: 16px; }                      /* без 3D вместо медали остаётся прежняя галочка-текст */
+  .ic:empty, .mk:empty, .msum .mt .tr:empty { display: none; }
+  #scr-missions .panel { display: flex; flex-direction: column; overflow: hidden; }
+  #scr-missions .ph, #scr-missions .msum, #scr-missions .help { flex: none; }
+  #missionList { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 4px 14px 0; margin-right: -4px; scrollbar-width: thin; scrollbar-color: rgba(255,211,77,.5) transparent;
+                 -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent); }   /* шапка и сводка стоят на месте, прокручивается только список */
+  #missionList::-webkit-scrollbar { width: 8px; } #missionList::-webkit-scrollbar-thumb { background: rgba(255,211,77,.45); border-radius: 4px; }
+  @media (max-height: 760px) { #scr-missions .row { padding: 9px 14px; margin-bottom: 7px; } #scr-missions .msum { margin-bottom: 10px; padding: 9px 14px 11px; } #scr-missions .mrow .bar2 { margin-top: 6px; } #scr-missions .help { margin-top: 8px; } }
+  @media (max-height: 700px) { #scr-missions .row { padding: 6px 12px; margin-bottom: 5px; } #scr-missions .ph { margin-bottom: 8px; } #scr-missions .msum { margin-bottom: 6px; padding: 7px 14px 9px; } #missionList { padding-bottom: 10px; } #scr-missions .lb b { font-size: 14px; } #scr-missions .lb small { font-size: 11px; } #scr-missions .mrow .bar2 { margin-top: 4px; } #scr-missions .help { display: none; } }   /* на совсем низком окне все шесть заданий умещаются без прокрутки */
+  #scr-settings .panel { scrollbar-width: thin; scrollbar-color: rgba(255,211,77,.5) transparent; }
+  #scr-settings .panel::-webkit-scrollbar { width: 8px; } #scr-settings .panel::-webkit-scrollbar-thumb { background: rgba(255,211,77,.45); border-radius: 4px; }
+
+  /* ===== ОБЪЁМНЫЕ ЭЛЕМЕНТЫ: тумблер, ползунок, полоски, клавиши (Задания и Настройки). Класс .flat (НИЗКАЯ графика) выключает весь блок ===== */
+  #ui:not(.flat) .sw { background: linear-gradient(180deg, #1d2134, #343a55); box-shadow: inset 0 3px 5px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.08), 0 1px 0 rgba(255,255,255,.1); }
+  #ui:not(.flat) .sw::after { background: radial-gradient(circle at 35% 28%, #fff 0, #f1f4ff 28%, #b9c1e0 72%, #8d96bb 100%); box-shadow: 0 3px 6px rgba(0,0,0,.55), inset 0 -2px 3px rgba(60,70,120,.3); }
+  #ui:not(.flat) .sw.on { background: linear-gradient(180deg, #d4620a, #ff9d3d); box-shadow: inset 0 3px 6px rgba(110,35,0,.55), inset 0 -1px 0 rgba(255,255,255,.25), 0 0 14px rgba(255,138,31,.55); }
+  #ui:not(.flat) .sw.on::after { box-shadow: 0 3px 7px rgba(80,25,0,.6), 0 0 8px rgba(255,200,120,.6), inset 0 -2px 3px rgba(150,90,30,.3); }
+  #ui:not(.flat) input[type=range] { height: 10px; border-radius: 5px; background: linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,0) 46%, rgba(0,0,0,.2)), linear-gradient(90deg, var(--orange) var(--p, 100%), #262a40 var(--p, 100%)); box-shadow: inset 0 2px 4px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.1); }
+  #ui:not(.flat) input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; border: 0; background: radial-gradient(circle at 35% 28%, #fff 0, #eef1ff 30%, #aeb7da 78%, #8a93b8 100%); box-shadow: 0 3px 6px rgba(0,0,0,.6), 0 0 0 2px rgba(255,138,31,.9); }
+  #ui:not(.flat) input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; background: radial-gradient(circle at 35% 28%, #fff 0, #eef1ff 30%, #aeb7da 78%, #8a93b8 100%); box-shadow: 0 3px 6px rgba(0,0,0,.6), 0 0 0 2px rgba(255,138,31,.9); }
+  #ui:not(.flat) .mrow .bar2, #ui:not(.flat) .msum .seg i { height: 12px; border-radius: 6px; background: linear-gradient(180deg, #1b1f33, #31364f); box-shadow: inset 0 2px 4px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.09); }
+  #ui:not(.flat) .mrow .bar2 i { border-radius: 6px; background: linear-gradient(180deg, rgba(255,255,255,.6) 0, rgba(255,255,255,.16) 40%, rgba(0,0,0,.2) 100%), linear-gradient(90deg, #ff8a1f, #ffd34d); box-shadow: 0 0 10px rgba(255,170,60,.45); }
+  #ui:not(.flat) .mrow.done .bar2 i { background: linear-gradient(180deg, rgba(255,255,255,.6) 0, rgba(255,255,255,.16) 40%, rgba(0,0,0,.2) 100%), linear-gradient(90deg, #35c85a, #7dff9a); box-shadow: 0 0 10px rgba(107,226,125,.5); }
+  #ui:not(.flat) .msum .seg i.on { background: linear-gradient(180deg, rgba(255,255,255,.6) 0, rgba(255,255,255,.16) 40%, rgba(0,0,0,.2) 100%), linear-gradient(90deg, #35c85a, #7dff9a); box-shadow: 0 0 10px rgba(107,226,125,.5); }
+  #ui:not(.flat) #scr-settings kbd, #ui:not(.flat) #scr-missions kbd { margin: 0 3px 4px; padding: 3px 8px 4px; border: 0; border-radius: 7px; background: linear-gradient(180deg, #666f98 0%, #434a6e 100%); color: #f4f6ff; text-shadow: 0 1px 0 rgba(0,0,0,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -2px 0 rgba(0,0,0,.2), 0 3px 0 #1a1f38, 0 5px 7px rgba(0,0,0,.5); transform: translateY(-1px); }
+  /* ===== конец ОБЪЁМНЫХ ЭЛЕМЕНТОВ ===== */
+
   /* ===== СКИНЫ ===== */
   .card .skb { margin-top: 4px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,211,77,.4); background: rgba(255,211,77,.1); color: var(--amber); font: 800 10px "Segoe UI", sans-serif; letter-spacing: .14em; cursor: pointer; outline: none; }
   .card .skb:hover { background: rgba(255,211,77,.26); }
@@ -300,7 +336,7 @@
 
   <section id="scr-missions" class="screen panel-screen hidden">
     <div class="panel">
-      <div class="ph"><h2>ЗАДАНИЯ</h2><div class="wallet"><i class="coin"></i><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
+      <div class="ph"><h2>ЗАДАНИЯ</h2><div class="wallet"><span class="ic" id="missWalletIc"><i class="coin"></i></span><b class="wv">0</b></div><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
       <div class="msum" id="missSum"></div>
       <div id="missionList"></div>
       <div class="help">Шесть заданий на день, награда сразу попадает в кошелёк после забега. Осталось невыполненных: <b id="missLeft">6</b>. Новые задания появятся завтра утром — они меняются в полночь по твоему времени.<span class="kb"> <kbd>Esc</kbd> назад</span></div>
@@ -310,10 +346,10 @@
   <section id="scr-settings" class="screen panel-screen hidden">
     <div class="panel">
       <div class="ph"><h2>НАСТРОЙКИ</h2><button class="back" data-back tabindex="-1">← НАЗАД</button></div>
-      <div class="row" data-item data-act="sound"><div class="lb"><b>ЗВУК</b><small>Вся музыка и эффекты.<span class="kb"> Быстрая клавиша — M</span></small></div><span class="val" id="soundVal">ВКЛ</span><div class="sw on" id="swSound"></div></div>
-      <div class="row" data-item data-act="music"><div class="lb"><b>МУЗЫКА</b><small>Фоновая музыка<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="musicVol" min="0" max="100" step="5" value="50" tabindex="-1"><span class="val" id="musicVolVal">50%</span></div>
-      <div class="row" data-item data-act="volume"><div class="lb"><b>ЗВУКОВЫЕ ЭФФЕКТЫ</b><small>Монеты и приземление<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="vol" min="0" max="100" step="5" value="100" tabindex="-1"><span class="val" id="volVal">100%</span></div>
-      <div class="row" data-item data-act="quality"><div class="lb"><b>ГРАФИКА</b><small>АВТО подстраивает детали под скорость кадров<span class="kb"> · ← → или Enter меняют</span></small></div><span class="val" id="qualVal">АВТО</span></div>
+      <div class="row" data-item data-act="sound"><span class="ic" data-ic="speaker"></span><div class="lb"><b>ЗВУК</b><small>Вся музыка и эффекты.<span class="kb"> Быстрая клавиша — M</span></small></div><span class="val" id="soundVal">ВКЛ</span><div class="sw on" id="swSound"></div></div>
+      <div class="row" data-item data-act="music"><span class="ic" data-ic="note"></span><div class="lb"><b>МУЗЫКА</b><small>Фоновая музыка<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="musicVol" min="0" max="100" step="5" value="50" tabindex="-1"><span class="val" id="musicVolVal">50%</span></div>
+      <div class="row" data-item data-act="volume"><span class="ic" data-ic="spark"></span><div class="lb"><b>ЗВУКОВЫЕ ЭФФЕКТЫ</b><small>Монеты и приземление<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="vol" min="0" max="100" step="5" value="100" tabindex="-1"><span class="val" id="volVal">100%</span></div>
+      <div class="row" data-item data-act="quality"><span class="ic" data-ic="chip"></span><div class="lb"><b>ГРАФИКА</b><small>АВТО подстраивает детали под скорость кадров<span class="kb"> · ← → или Enter меняют</span></small></div><span class="val" id="qualVal">АВТО</span></div>
       <div class="sub">УПРАВЛЕНИЕ В ИГРЕ</div>
       <div class="ctl"><span class="kb"><kbd>←</kbd> <kbd>→</kbd></span><span class="kb">смена дорожки</span><span class="kb"><kbd>↑</kbd></span><span class="kb">прыжок (через барьеры)</span><span class="kb"><kbd>↓</kbd></span><span class="kb">подкат (под перекладинами)</span><span class="kb"><kbd>Tab</kbd></span><span class="kb">пауза / продолжить</span><span class="kb"><kbd>M</kbd></span><span class="kb">музыка и звуки вкл / выкл</span><span>Свайп</span><span>на телефоне: влево / вправо — дорожка, вверх — прыжок, вниз — подкат</span></div>
       <div class="help">Поезда стоят на месте — их нужно объезжать. Гарри бежит за тобой в начале и после удара; ударишься при нём — игра окончена.</div>
@@ -7934,11 +7970,54 @@ const HERO3D = (() => {
     cell(PI / 2, 0, 0.2); cell(-PI / 2, 0, 0.2);
     return out;
   }
+  /* ---- значки для меню (Задания и Настройки): медаль, кубок, динамик, нота, искра, микросхема ---- */
+  function medalParts() {                                     // зелёная медаль с белой галочкой
+    const R = 0.36, h = 0.05, ck = [[-0.16, 0, 0], [-0.05, -0.12, 0], [0.17, 0.13, 0]], front = M4.T(0, 0, h + 0.04);
+    const out = [part(disc(R, h), '#1f9a4a', 0.6), part(disc(R * 0.82, 0.006), '#3fd16b', 0.7, M4.T(0, 0, h + 0.002), false), part(torus(R * 0.84, R * 0.06, 28, 6), '#d9ffe3', 0.8, M4.T(0, 0, h), false), part(tube(ck, 0.05, 8), '#ffffff', 0.5, front, false)];
+    for (const p of ck) out.push(bead(0.05, '#ffffff', 0.5, M4.mul(front, M4.T(p[0], p[1], 0)), false));
+    return out;
+  }
+  function trophyParts() {                                    // золотой кубок: чаша, две ручки, ножка, подставка и звезда
+    const gold = '#ffd34d', deep = '#e89a00', out = [
+      part(lathe([[-0.02, 0, 0], [0, 0.09, 0.09], [0.07, 0.19, 0.19], [0.2, 0.25, 0.25], [0.34, 0.26, 0.26]], 0, TAU, 20), gold, 0.7),
+      part(disc(0.245, 0.004, 20), '#a86d00', 0.3, place(0, 0.34, 0, M4.RX(-PI / 2)), false),
+      part(tube([[0, -0.03, 0], [0, -0.17, 0]], 0.05, 10), deep, 0.6), bead(0.075, gold, 0.8, M4.T(0, -0.1, 0)),
+      part(lathe([[-0.4, 0, 0], [-0.39, 0.2, 0.2], [-0.33, 0.22, 0.22], [-0.25, 0.13, 0.13], [-0.19, 0.06, 0.06]], 0, TAU, 20), deep, 0.6),
+      part(star(0.085, 0.036, 5, -0.01, 0.01), '#fff6c2', 0.8, M4.T(0, 0.18, 0.245), false),
+    ];
+    for (const s of [-1, 1]) out.push(part(torus(0.1, 0.024, 20, 6), gold, 0.7, place(s * 0.285, 0.2, 0, M4.RZ(s * 0.1))));
+    return out;
+  }
+  function speakerParts() {                                   // динамик: корпус, раструб с ободком и три дуги звука
+    const out = [part(blob(0.12, 0.17, 0.12, 0.3, 0.3, 14, 10), '#c3cdf5', 0.6, M4.T(-0.32, 0, 0)), part(tube([[-0.24, 0, 0], [0.04, 0, 0]], (q) => 0.08 + 0.14 * q, 16), '#8fa0e6', 0.6), part(torus(0.22, 0.02, 20, 6), '#e8ecff', 0.8, place(0.04, 0, 0, M4.RY(PI / 2)), false)];
+    for (const [r, color] of [[0.14, '#ffd34d'], [0.23, '#ffe27a'], [0.32, '#fff0a8']]) {
+      const arc = []; for (let a = -48; a <= 48; a += 12) arc.push([0.06 + r * Math.cos(a * PI / 180), r * Math.sin(a * PI / 180), 0]);
+      out.push(part(tube(arc, 0.026, 6), color, 1, null, false));
+    }
+    return out;
+  }
+  function noteParts() {                                      // две связанные ноты
+    const col = '#b98cff', dark = '#8a5be0', out = [];
+    for (const [x, y] of [[-0.17, -0.31], [0.2, -0.19]]) out.push(part(ellipsoid(0.1, 0.075, 0.07, 0, TAU, 14, 10), col, 0.6, place(x, y, 0, M4.RZ(0.35))));
+    out.push(part(tube([[-0.08, -0.29, 0], [-0.08, 0.21, 0]], 0.03, 8), dark, 0.5), part(tube([[0.29, -0.17, 0], [0.29, 0.33, 0]], 0.03, 8), dark, 0.5));
+    out.push(part(extrude([[-0.1, 0.27], [0.31, 0.39], [0.31, 0.26], [-0.1, 0.14]], [[0, 1, 2], [0, 2, 3]], -0.04, 0.04), dark, 0.5));
+    return out;
+  }
+  function sparkParts() {                                     // искра эффектов: большая четырёхлучевая звезда и две маленькие
+    return [part(star(0.42, 0.09, 4, -0.05, 0.05), '#ffe27a', 0.9, M4.T(-0.04, -0.02, 0)), bead(0.09, '#fff1a8', 1, M4.T(-0.04, -0.02, 0.03), false), part(torus(0.3, 0.02, 28, 6), '#ffd34d', 0.8, M4.T(-0.04, -0.02, -0.03), false),
+      part(star(0.15, 0.035, 4, -0.03, 0.03), '#fff6c2', 1, M4.T(0.3, 0.3, 0)), part(star(0.11, 0.028, 4, -0.03, 0.03), '#fff6c2', 1, M4.T(0.27, -0.3, 0))];
+  }
+  function chipParts() {                                      // микросхема: корпус, светящийся кристалл и по три контакта с каждой стороны
+    const out = [part(blob(0.25, 0.25, 0.07, 0.25, 0.25, 14, 10), '#33406e', 0.6), part(blob(0.13, 0.13, 0.035, 0.3, 0.3, 12, 8), '#5fe0ff', 1.2, M4.T(0, 0, 0.065), false)];
+    for (const k of [-0.13, 0, 0.13]) for (const s of [-1, 1]) out.push(part(blob(0.07, 0.035, 0.025, 0.3, 0.3, 8, 6), '#ffd34d', 0.8, M4.T(s * 0.3, k, 0)), part(blob(0.035, 0.07, 0.025, 0.3, 0.3, 8, 6), '#ffd34d', 0.8, M4.T(k, s * 0.3, 0)));
+    return out;
+  }
   // hw, hh — половина окна камеры в единицах модели; w, h — размер картинки; n — сколько ракурсов; turn — период вращения
   const flat = (parts) => ({ parts, hw: 0.5, hh: 0.5, w: 160, h: 160, n: 25, tilt: 0.22, half: 0 });
   const dome = { parts: domeParts, model: 'dome', hw: 0.68, hh: 0.9, w: 240, h: 318, n: 12, turn: PI / 4, tilt: 0.12 };
   const ITEMS = {
     magnet: flat(magnetParts), shield: flat(shieldParts), gold: flat(goldParts), double: flat(doubleParts), phantom: flat(phantomParts),
+    medal: flat(medalParts), trophy: flat(trophyParts), speaker: flat(speakerParts), note: flat(noteParts), spark: flat(sparkParts), chip: flat(chipParts),     // значки меню
     // монета на дороге и она же в эффекте дождя; rainCoin — та, что сыплется при золотом дожде (теплее)
     coin: { parts: () => coinParts(0.3, M4.id(), '#ffd94a', '#f2a900'), hw: 0.34, hh: 0.34, w: 128, h: 128, n: 18, turn: PI, tilt: 0.15, half: 0, lift: 0.7 },
     rainCoin: { parts: () => coinParts(0.3, M4.id(), '#ffc92e', '#ea8400'), hw: 0.34, hh: 0.34, w: 128, h: 128, n: 18, turn: PI, tilt: 0.15, half: 0, lift: 0.7 },
@@ -8548,20 +8627,26 @@ function missionTick() {                                          // из гла
 }
 function updateMissBadge() { const M = ensureMissions(); $('missBadge').textContent = M.list.filter((e) => e.done).length + '/' + M.list.length; }
 function renderMissions() {
-  const M = ensureMissions(), box = $('missionList'); box.innerHTML = '';
+  const M = ensureMissions(), box = $('missionList'); box.innerHTML = ''; uiArt.length = 0;
   for (const e of M.list) {
     const q = MISSION_POOL.find((x) => x.id === e.id), row = document.createElement('div');
     row.className = 'row mrow' + (e.done ? ' done' : ''); row.setAttribute('data-item', '');
-    row.innerHTML = '<div class="lb"><b></b><small></small><div class="bar2"><i></i></div></div><div class="rw"><i class="coin"></i><span></span></div>';
+    row.innerHTML = '<div class="lb"><b></b><small></small><div class="bar2"><i></i></div></div><div class="rw"><span class="mk"></span><span class="ic"><i class="coin"></i></span><span class="am"></span></div>';
     row.querySelector('b').textContent = q.text(e.goal);
     row.querySelector('small').textContent = e.done ? 'Выполнено — награда уже в кошельке' : 'Прогресс: ' + Math.min(e.prog, e.goal) + ' / ' + e.goal;
+    const bar = row.querySelector('.bar2');                     // полоса прогресса: объявлена и для экранных дикторов
+    bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(e.goal)); bar.setAttribute('aria-valuenow', String(Math.min(e.prog, e.goal)));
     row.querySelector('.bar2 i').style.width = Math.round(100 * Math.min(1, e.prog / e.goal)) + '%';
-    row.querySelector('.rw span').textContent = (e.done ? '✔ ' : '') + '+' + e.reward;
+    row.querySelector('.rw .am').textContent = '+' + e.reward;
+    const mk = row.querySelector('.rw .mk'); mk.textContent = e.done ? '✔' : '';   // без 3D остаётся галочка-текст
     box.appendChild(row);
+    uiIcon(row.querySelector('.rw .ic'), 'coin', 22); if (e.done) uiIcon(mk, 'medal', 26);
   }
   $('missLeft').textContent = M.list.filter((e) => !e.done).length;
-  const done = M.list.filter((e) => e.done), got = done.reduce((a, e) => a + e.reward, 0), all = M.list.reduce((a, e) => a + e.reward, 0);
-  $('missSum').innerHTML = '<div class="mt"><b>СЕГОДНЯ<em>' + done.length + '/' + M.list.length + '</em></b><span>награда: <i class="coin"></i>' + fmtCoins(got) + ' из ' + fmtCoins(all) + '</span></div><div class="seg">' + M.list.map((e) => '<i' + (e.done ? ' class="on"' : '') + '></i>').join('') + '</div>';   // сводка дня
+  const done = M.list.filter((e) => e.done), got = done.reduce((a, e) => a + e.reward, 0), all = M.list.reduce((a, e) => a + e.reward, 0), sum = $('missSum');
+  sum.innerHTML = '<div class="mt"><b>СЕГОДНЯ<em>' + done.length + '/' + M.list.length + '</em><i class="tr"></i></b><span>награда: <i class="ic"><i class="coin"></i></i>' + fmtCoins(got) + ' из ' + fmtCoins(all) + '</span></div><div class="seg">' + M.list.map((e) => '<i' + (e.done ? ' class="on"' : '') + '></i>').join('') + '</div>';   // сводка дня
+  uiIcon($('missWalletIc'), 'coin', 20); uiIcon(sum.querySelector('.mt .ic'), 'coin', 18);
+  if (done.length === M.list.length) uiIcon(sum.querySelector('.mt .tr'), 'trophy', 34);   // кубок — когда выполнены все задания дня
   updateMissBadge();
 }
 
@@ -8570,7 +8655,7 @@ const QUAL = ['auto', 'high', 'low'], QUAL_NAME = { auto: 'АВТО', high: 'В�
 function setQuality(q) {
   profile.quality = QUAL.includes(q) ? q : 'auto'; saveProfile();
   if (profile.quality === 'high') envQ = 2; else if (profile.quality === 'low') envQ = 0;
-  envSlow = 0; envFast = 0; syncSettings(); toast('Графика: ' + QUAL_NAME[profile.quality]);
+  envSlow = 0; envFast = 0; syncSettings(); syncUiFx(); toast('Графика: ' + QUAL_NAME[profile.quality]);
 }
 function cycleQuality(d) { setQuality(QUAL[(QUAL.indexOf(profile.quality) + d + QUAL.length) % QUAL.length]); }
 
@@ -8628,7 +8713,7 @@ function frame(t) {
   }
   if (!paused) partStep(dt);                                      // сезонные частицы идут и в меню, и в забеге, и после проигрыша (на паузе замирают)
   draw();
-  powerCardsTick(t);
+  powerCardsTick(t); uiArtTick(t);
   requestAnimationFrame(frame);
 }
 
@@ -8866,15 +8951,15 @@ function applySel(noScroll) {
   items.forEach((it, i) => it.classList.toggle('sel', i === sel));
   if (screen === 'characters') updateStage();
   if (screen === 'skins') updateStyleStage();
-  if (!noScroll && (isGrid(screen) || screen === 'settings') && items[sel] && items[sel].scrollIntoView) items[sel].scrollIntoView({ block: 'nearest' });   // мышь только подсвечивает, не прокручивает
+  if (!noScroll && (isGrid(screen) || screen === 'settings' || screen === 'missions') && items[sel] && items[sel].scrollIntoView) items[sel].scrollIntoView({ block: 'nearest' });   // мышь только подсвечивает, не прокручивает
 }
 function showScreen(n, keep) {
   stopPreview(); disarmReset();
-  screen = n; ui.dataset.screen = n;
+  screen = n; ui.dataset.screen = n; uiArt.length = 0; syncUiFx();
   for (const k of MAIN_ORDER.slice(1).concat('main')) screenEl(k).classList.toggle('hidden', k !== n);
   if (keep === undefined && n !== 'main') screenEl(n).querySelectorAll('.grid, .panel, #missionList').forEach((e) => { e.scrollTop = 0; });   // каждый экран открывается сверху
   if (n === 'power') renderPowers(); else if (n === 'skins') renderStyles(); else if (isGrid(n)) renderSkins(n);
-  if (n === 'settings') syncSettings();
+  if (n === 'settings') { syncSettings(); renderSettingsArt(); }
   if (n === 'missions') renderMissions(); else if (n === 'main') updateMissBadge();
   const len = itemsOf(n).length;
   sel = keep !== undefined ? Math.max(0, Math.min(keep, len - 1)) : (n === 'characters' ? Math.max(0, SKINS.findIndex((s) => s.id === profile.skin)) : n === 'skins' ? Math.max(0, styleList(profile.shopChar).findIndex((d) => d.key === wornStyle(profile.shopChar))) : 0);
@@ -8976,6 +9061,27 @@ function powerCardsTick(t) {                       // предметы пока�
   if (screen !== 'power' || state !== 'menu') return;
   powerArt.forEach((a, i) => { a.g.clearRect(0, 0, 60, 60); HERO3D.item(a.g, a.id, 30, 30, 60, 0.65 * Math.sin(t / 700 + i)); });
 }
+/* ---- Объёмные значки в Заданиях и Настройках: тот же приём, что у карточек усилений ----
+   Готовые 3D-картинки копируются на маленькие холсты. На слабой графике (НИЗКАЯ) и без WebGL остаётся прежний плоский вид. */
+let uiArt = [];                                              // значки на открытом экране
+const uiFlat = () => envQ === 0;
+const uiCalm = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const uiAngle = (a, t) => (a.calm ? (a.spin ? 0.4 : 0.3) : a.spin ? t / 1000 * 2.4 + a.ph : 0.55 * Math.sin(t / 700 + a.ph));   // монета вращается, остальные покачиваются
+function uiIcon(box, id, size) {                             // true — 3D-значок встал в box; иначе box не тронут
+  if (!box || uiFlat()) return false;
+  const c = document.createElement('canvas'), g = hiDPI(c, size, size), a = { g, id, size, scr: screen, spin: id === 'coin', ph: uiArt.length * 0.9, calm: uiCalm() };
+  g.imageSmoothingQuality = 'high';
+  if (!HERO3D.item(g, id, size / 2, size / 2, size, uiAngle(a, 0))) return false;
+  c.style.width = size + 'px'; c.style.height = size + 'px';
+  box.innerHTML = ''; box.appendChild(c); uiArt.push(a);
+  return true;
+}
+function uiArtTick(t) {                                      // значки живут, пока открыт их экран
+  if (!uiArt.length || state !== 'menu') return;
+  for (const a of uiArt) { if (a.scr !== screen || a.calm) continue; a.g.clearRect(0, 0, a.size, a.size); HERO3D.item(a.g, a.id, a.size / 2, a.size / 2, a.size, uiAngle(a, t)); }
+}
+function syncUiFx() { ui.classList.toggle('flat', uiFlat()); }            // НИЗКАЯ графика — плоские элементы без объёма
+function renderSettingsArt() { for (const s of screenEl('settings').querySelectorAll('[data-ic]')) uiIcon(s, s.dataset.ic, 40); }
 function renderPowers() {
   const grid = $('powerGrid');
   grid.innerHTML = ''; powerArt = [];
@@ -9151,7 +9257,7 @@ function snapshot() {
 window.__game = {
   E, drawBuilding, drawTrain, bSpec, drawTracks, drawWires, drawRailside,
   STYLE_LOOKS, STYLE_NAMES, STYLE_PRICES, styleList, buyStyle, equipStyle, outfitFor, openSkins, paintHero, drawHero, HERO3D,
-  WX, weatherStep, drawWeather, drawFarTrain, drawObstacle, drawLowBarrier, drawHighBarrier, MISSION_POOL, makeMissions, ensureMissions, missionsOnRun, missionTick, renderMissions, dayKey, setQuality, cycleQuality, exportSave, parseSaveCode, get envQ() { return envQ; }, set envQ(v) { envQ = v; }, get wxForce() { return wxForce; }, set wxForce(v) { wxForce = v; }, get missionFresh() { return missionFresh; },
+  WX, weatherStep, drawWeather, drawFarTrain, drawObstacle, drawLowBarrier, drawHighBarrier, MISSION_POOL, makeMissions, ensureMissions, missionsOnRun, missionTick, renderMissions, dayKey, setQuality, cycleQuality, exportSave, parseSaveCode, uiIcon, uiArtTick, syncUiFx, get uiArt() { return uiArt; }, get envQ() { return envQ; }, set envQ(v) { envQ = v; }, get wxForce() { return wxForce; }, set wxForce(v) { wxForce = v; }, get missionFresh() { return missionFresh; },
   parts, partStep, partDraw, partCount, snowCap, snowRoad, drawSeasonAir, drawSeasonBanner, seasonCap, seasonAt, seasonFrame, SS, SW, SC, SEASONS, SEASON_TIME, SEASON_BLEND, SEASON_BANNER, PKIND, get seasonT() { return seasonT; }, set seasonT(v) { seasonT = v; }, get dayT() { return dayT; }, set dayT(v) { dayT = v; }, DS, DW, DL, dayAt, TOD, DAY_NAMES, drawDayBanner, drawDayIndicator, drawLamp, drawNightPools, DAY_CYCLE, DAY_BLEND, DAY_BANNER, DAY_MORNING, DAY_DAY, DAY_SUNSET, DAY_NIGHT, draw, resize,
   snapshot, project, reset, collides, spawnRow, loadBest, saveBest, update, startGame, moveLane, jump, slide,
   player, obstacles, coins, pickups, STEP, FAR, activatePower, powerTime, maybeSpawnPickup,
