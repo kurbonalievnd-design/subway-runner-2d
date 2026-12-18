@@ -9064,7 +9064,7 @@ function powerCardsTick(t) {                       // предметы пока�
 /* ---- Объёмные значки в Заданиях и Настройках: тот же приём, что у карточек усилений ----
    Готовые 3D-картинки копируются на маленькие холсты. На слабой графике (НИЗКАЯ) и без WebGL остаётся прежний плоский вид. */
 let uiArt = [];                                              // значки на открытом экране
-const uiFlat = () => envQ === 0;
+const uiFlat = () => profile.quality === 'low';              // плоско только если игрок сам выбрал НИЗКУЮ: АВТО на слабом ноутбуке сбрасывает детали окружения, а значки почти ничего не стоят
 const uiCalm = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const uiAngle = (a, t) => (a.calm ? (a.spin ? 0.4 : 0.3) : a.spin ? t / 1000 * 2.4 + a.ph : 0.55 * Math.sin(t / 700 + a.ph));   // монета вращается, остальные покачиваются
 function uiIcon(box, id, size) {                             // true — 3D-значок встал в box; иначе box не тронут
