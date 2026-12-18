@@ -5342,7 +5342,7 @@ function paintHero(g, x, fy, u, o, pose) {
   if (Lk.alpha) g.restore();
 }
 
-/* ================= 3D: герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом, Аксель, Амара, Монарх, Рейна, Rex, Lexi, Jax, Pixie, Neo, Vixen, Tony, Blaze, Knox, Luna, Rider, Storm, Flip, Roller, Turbo, Summit, Wave, Dash, Volt, Freya, Zero, Aria, Cyber, Nixa, Hacker, Orbit, Titan, Echo, Nova и Raven: все их образы),
+/* ================= 3D: герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом, Аксель, Амара, Монарх, Рейна, Rex, Lexi, Jax, Pixie, Neo, Vixen, Tony, Blaze, Knox, Luna, Rider, Storm, Flip, Roller, Turbo, Summit, Wave, Dash, Volt, Freya, Zero, Aria, Cyber, Nixa, Hacker, Orbit, Titan, Echo, Nova, Raven, Kenji, Samba, Finn, Priya, Khalid, Zuri, Oliver, Yuna, Diego и Amina: все их образы),
    сторож Гарри и пять усилений =================
    Свой маленький 3D на встроенном WebGL, без библиотек: модель рисуется на отдельный холст и картинкой кладётся туда же, где раньше
    был плоский спрайт, поэтому порядок объектов, спотыкание, приземление и прозрачность фантома работают как прежде.
@@ -5586,6 +5586,16 @@ const HERO3D = (() => {
     x_echo: like('denver', { hair: '#0f3a2a', hairHi: '#39ff88', nose: '#d8a566', capeZ: 0.135 }),
     x_nova: like('denver', { hipX: 0.097, shoulder: 0.218, limb: 0.95, hair: '#7a5232', hairHi: '#a07048', nose: '#c0855a', capeZ: 0.138 }),
     x_raven: like('denver', { shoulder: 0.224, limb: 0.98, hair: '#14141c', hairHi: '#3a3a48', nose: '#d2a88c', capeZ: 0.138 }),
+    x_kenji: like('denver', { shoulder: 0.23, limb: 1.02, hair: '#14121a', hairHi: '#3b3646', nose: '#dca878', capeZ: 0.14 }),
+    x_samba: like('kira', { hipX: 0.09, shoulder: 0.186, limb: 0.86, hair: '#2b1712', hairHi: '#5a362a', nose: '#7a4a30', capeZ: 0.13 }),
+    x_finn: like('mark', { shoulder: 0.24, limb: 1.07, hair: '#d9531a', hairHi: '#ff8a45', nose: '#efbfa8', capeZ: 0.152 }),
+    x_priya: like('kira', { hair: '#16100f', hairHi: '#2c211f', nose: '#975d34', capeZ: 0.13 }),
+    x_khalid: like('mark', { shoulder: 0.238, limb: 1.07, hair: '#17120e', hairHi: '#3a2e26', nose: '#8f6040', capeZ: 0.152 }),
+    x_zuri: like('kira', { hair: '#1c120e', hairHi: '#3a2a22', nose: '#5a3320', capeZ: 0.13 }),
+    x_oliver: like('denver', { shoulder: 0.222, hair: '#5a3a20', hairHi: '#6a4628', nose: '#e6b894', capeZ: 0.138 }),
+    x_yuna: like('kira', { hipX: 0.098, shoulder: 0.194, limb: 0.88, hair: '#1c1418', hairHi: '#4a343e', nose: '#e8bea6', capeZ: 0.13 }),
+    x_diego: like('denver', { hipX: 0.098, shoulder: 0.22, limb: 0.98, hair: '#1a1210', hairHi: '#4a342a', nose: '#b57738', capeZ: 0.138 }),
+    x_amina: like('kira', { hair: '#1a0f12', hairHi: '#3a2a30', nose: '#7a4a30', capeZ: 0.13 }),
   });
   // спина и грудь образов (штанины рисуют те же функции, что и у плоского героя)
   const TORSO = {
@@ -6266,6 +6276,20 @@ const HERO3D = (() => {
         head.push(B.P(tube([[0.055, 0.128], [0.1, 0.065], [0.102, -0.035]].map(([x, y]) => [x, y, onShell(x, y, 0.018) + 0.005]), 0.009, 5), hi, null, 2, false),
           B.P(B.ball(0.018, 0.018, 0.012), hi, B.at(0.102, -0.05, onShell(0.102, -0.05, 0.018) + 0.007), 2, false));
         nape(c);
+      } else if (kind === 'afro') {                            // пышный шар кудрей вокруг головы
+        const c = extra || H.hair;
+        cap(c);
+        head.push(B.P(B.ball(0.215, 0.205, 0.19), c, B.at(0, 0.03, 0.08), 0.1));
+        curlBalls(B, head, 70, 0.07, 0.05, (x, y, z) => z > -0.2 || y > 0.55);
+      } else if (kind === 'manyBraids') {                      // много косичек: push — их цвета, tie — бусины на концах
+        const c = extra || H.hair, cols = push || [H.hairHi], beads = tie || cols, mane = [];
+        cap(c);
+        for (let i = 0; i < 9; i++) {
+          const a = -1.45 + i * 0.3625, x = 0.15 * Math.sin(a), zr = Math.max(0.05, 0.14 * Math.cos(a)), len = 0.3 + (i % 3) * 0.045;
+          mane.push(B.P(tube([[x, -0.02, zr], [x * 1.12, -0.1, Math.max(zr, 0.15) + 0.02], [x * 1.1, -len * 0.6, 0.19], [x * 1.08, -len, 0.19]], (q) => 0.02 * (1 - q * 0.35), 6), cols[i % cols.length], null, 0.2),
+            B.P(B.ball(0.021, 0.023, 0.021), beads[i % beads.length], B.at(x * 1.08, -len - 0.012, 0.19), 0.5));
+        }
+        sway(B, mane);
       } else if (kind === 'reina' || kind === 'reinaFlow') {   // каре до плеч; reinaFlow — только низ, под шлемом
         if (kind === 'reina') { cap(H.hair); head.push(B.P(tube([[-0.07, 0.152, 0.062], [-0.02, 0.168, 0.02]], 0.008, 5), H.hairHi, null, 0.4, false)); }
         head.push(B.P(blob(0.162, 0.1, 0.082, 0.75, 0.75, 18, 12), H.hair, B.at(0, -0.07, 0.066), 0.14));
@@ -6331,7 +6355,7 @@ const HERO3D = (() => {
       for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; B.out.head.push(B.P(tuftBall, i % 2 ? shade : fur, B.at(Math.sin(a) * 0.163, 0.058 + (i % 2) * 0.008, Math.cos(a) * 0.157), 0)); }
       for (const d of [-1, 1]) B.out.head.push(B.P(blob(0.032, 0.085, 0.048, 0.6, 0.7, 10, 8), color, B.at(d * (HRX + 0.022), -0.012, 0.014), 0.05), B.P(tuftBall, fur, B.at(d * (HRX + 0.022), -0.11, 0.016), 0));
     },
-    crown(B, color, stone, h, w) { goldCrown(B, B.out.head, 0.1, w * 1.1, h, stone, 6, color); },
+    crown(B, color, stone, h, w, y) { goldCrown(B, B.out.head, y == null ? 0.1 : y, w * 1.1, h, stone, 6, color); },
     veil(B, color, trim, coin, wide, swing, jag) {
       const hem = (a) => { if (!jag) return -0.33; const k = Math.abs(a); return k < 0.4 ? lerp(-0.39, -0.265, k / 0.4) : lerp(-0.265, -0.35, (k - 0.4) / 0.6); };
       const at2 = (u, v) => { const a = u * 2 - 1; return [a * lerp(0.085, wide || 0.23, v), lerp(HRY + 0.022, hem(a), v) - 0.03 * a * a * (1 - v), lerp(0.02, 0.205, Math.sqrt(Math.min(1, v * 3.2))) - 0.065 * a * a * (1 - v * 0.7)]; };
@@ -6598,11 +6622,12 @@ const HERO3D = (() => {
       for (let i = 0; i < 5; i++) { const a = i * PI * 0.4 + 0.3; B.out.head.push(B.P(leafBall, petal, B.at(x + Math.cos(a) * r, y + Math.sin(a) * r, z), 0.2)); }
       B.out.head.push(B.P(ellipsoid(r * 0.6, r * 0.6, r * 0.5, 0, TAU, 8, 6), core, B.at(x, y, z + r * 0.3), 0.4));
     },
-    flowerCrown(B, colors) {                                   // венок из цветов вокруг головы
-      headHoop(B, 0.086, 0.026, 0.012, '#3f8f4a');
-      const petal = ellipsoid(0.022, 0.022, 0.014, 0, TAU, 7, 5), core = ellipsoid(0.012, 0.012, 0.01, 0, TAU, 6, 4), q = Math.sqrt(1 - (0.092 / (HRY + 0.04)) ** 2);
+    flowerCrown(B, colors, off) {                              // венок из цветов вокруг головы (off — насколько шире головы; для пышных причёсок)
+      const o = off == null ? 0.04 : off;
+      headHoop(B, 0.086, off == null ? 0.026 : off - 0.014, 0.012, '#3f8f4a');
+      const petal = ellipsoid(0.022, 0.022, 0.014, 0, TAU, 7, 5), core = ellipsoid(0.012, 0.012, 0.01, 0, TAU, 6, 4), q = Math.sqrt(1 - (0.092 / (HRY + o)) ** 2);
       for (let i = 0; i < 9; i++) {
-        const a = i / 9 * TAU, spot = chain(B.at((HRX + 0.04) * q * Math.sin(a), 0.092, (HRZ + 0.04) * q * Math.cos(a)), M4.RY(a));
+        const a = i / 9 * TAU, spot = chain(B.at((HRX + o) * q * Math.sin(a), 0.092, (HRZ + o) * q * Math.cos(a)), M4.RY(a));
         for (let j = 0; j < 4; j++) { const b = j * PI / 2 + 0.4; B.out.head.push(B.P(petal, colors[i % colors.length], chain(spot, M4.T(Math.cos(b) * 0.02, Math.sin(b) * 0.02, 0)), 0.2, false)); }
         B.out.head.push(B.P(core, '#ffd34d', chain(spot, M4.T(0, 0, 0.014)), 0.3, false));
       }
@@ -6710,6 +6735,29 @@ const HERO3D = (() => {
         plateOf(B, B.out.gear, [[d * 0.012, 0.868], [d * 0.078, 0.9], [d * 0.152, 1.0], [d * 0.212, 0.848], [d * 0.11, 0.822]], z, color, 0.2);
         B.out.gear.push(B.P(tube([[d * 0.076, 0.902, z + 0.012], [d * 0.152, 1.002, z + 0.012], [d * 0.214, 0.848, z + 0.012]], 0.01, 5), edge, null, 2, false));
       }
+    },
+    /* Мир: Кенджи, Самба, Финн, Прия, Халид, Зури, Оливер, Юна, Диего и Амина */
+    featherFan(B, colors) {                                    // веер перьев над головой
+      for (let i = -3; i <= 3; i++) {
+        const a = PI / 2 - i * 0.3, len = 0.27 - Math.abs(i) * 0.022, x = i * 0.026, y = 0.19, dx = Math.cos(a), dy = Math.sin(a), w = len * 0.2;
+        plateOf(B, B.out.head, [[x, y], [x + dx * len * 0.5 - dy * w, y + dy * len * 0.5 + dx * w], [x + dx * len, y + dy * len], [x + dx * len * 0.5 + dy * w, y + dy * len * 0.5 - dx * w]], 0.14 - Math.abs(i) * 0.004, colors[Math.abs(i) % colors.length], 0.4);
+      }
+    },
+    kabuto(B, color, trim, crest) {                            // самурайский шлем: купол с рёбрами, защита шеи сзади и рога-гребень
+      const edge = slope(-0.04, -0.015, 0.075), r = 0.04;
+      B.out.head.push(B.P(shell(r, edge), color, null, 0.7, false), B.P(rim(r + 0.002, edge, 0.013), trim, null, 0.7));
+      for (const ph of [-0.9, -0.45, 0, 0.45, 0.9]) B.out.head.push(B.P(tube([0.2, 0.5, 0.8, 1.1].map((th) => [(HRX + r + 0.004) * Math.sin(th) * Math.sin(ph), (HRY + r + 0.004) * Math.cos(th), (HRZ + r + 0.004) * Math.sin(th) * Math.cos(ph)]), 0.007, 5), trim, null, 0.7, false));
+      const at2 = (u, v) => { const q = (u * 2 - 1) * 2.1, rx = lerp(0.265, 0.17, v), rz = lerp(0.245, 0.158, v), y = lerp(-0.21, -0.05, v); return [rx * Math.sin(q), y, rz * Math.cos(q), Math.sin(q), 0.35, Math.cos(q)]; };
+      B.out.head.push(B.P(grid(16, 3, at2), color, null, 0.5, false), B.P(tube(Array.from({ length: 17 }, (x, i) => at2(i / 16, 0).slice(0, 3)), 0.011, 6), trim, null, 0.7),
+        B.P(tube(Array.from({ length: 17 }, (x, i) => at2(i / 16, 0.5).slice(0, 3)), 0.006, 5), trim, null, 0.7, false));
+      for (const d of [-1, 1]) B.out.head.push(B.P(tube(bez4([d * 0.02, HRY + 0.035, -0.02], [d * 0.05, HRY + 0.1, -0.02], [d * 0.13, HRY + 0.15, -0.02], [d * 0.2, HRY + 0.28, -0.02], 8), (q) => 0.016 * (1 - q * 0.7) + 0.003, 6), crest, null, 0.8));
+      B.out.head.push(B.P(B.ball(0.026, 0.026, 0.026), crest, B.at(0, HRY + r + 0.02, 0), 0.8));
+    },
+    plume(B, color, base) {                                    // султан на шлеме: пышное перо вверх и назад
+      const path = bez4([0, HRY + 0.05, 0.02], [0, HRY + 0.2, 0.05], [0, HRY + 0.2, 0.19], [0, 0.02, 0.27], 10);
+      B.out.head.push(B.P(B.ball(0.035, 0.03, 0.035), base, B.at(0, HRY + 0.045, 0.02), 0.6),
+        B.P(tube(path, (q) => 0.012 + 0.04 * Math.sin(PI * (0.12 + q * 0.8)), 8), color, null, 0.15),
+        B.P(tube(path.map((p) => [p[0], p[1], p[2] + 0.012]), (q) => 0.01 * Math.sin(PI * (0.1 + q * 0.85)), 5), base, null, 0.4, false));
     },
     bigCollar(B, color, edge) {                                // высокий остроконечный воротник
       for (const d of [-1, 1]) {
@@ -7151,6 +7199,58 @@ const HERO3D = (() => {
     'x_raven:red_phantom': [['hair', 'nape', '#14141c'], ['hood', '#5a0f1a', '#14050a', '#ff3b4a'], ['maskTies', '#14141a', '#ff3b4a']],
     'x_raven:night_assassin': [['hair', 'nape', '#14141c'], ['hood', '#0c0c14', '#000000', '#2a2a38'], ['maskTies', '#2a2a38', '#7a5cff'], ['swords', '#c9ced8', '#14141c', '#7a5cff']],
     'x_raven:raven_legend': [['hair', 'short', '#14141c', '#3a3a48'], ['feathers', '#14141c', '#7a5cff'], ['specs', '#7a5cff', '#c9b8ff'], ['wings', '#1c1c28', '#2a2a3c', '#7a5cff'], ['cape', '#14141c', { len: 0.5, top: 1.05, bot: 1.45, trim: '#7a5cff', jag: true }], ['bootRing', '#7a5cff']],
+
+    // Мир: Кенджи, Самба, Финн, Прия, Халид, Зури, Оливер, Юна, Диего, Амина
+    'x_kenji:original': [['hair', 'knot', '#14121a', '#3b3646', '#c22a2a'], ['collarHigh', '#f1ede2', '#c22a2a'], ['armBand', 0.095, '#f1ede2', 0.05], ['armBand', 0.152, '#c22a2a', 0.016], ['cuffAnkle', '#14141c']],
+    'x_kenji:street_samurai': [['hair', 'knot', '#14121a', '#3b3646', '#c22a2a'], ['collarHigh', '#e8e0d0', '#c22a2a'], ['swords', '#c9ced8', '#2a2a34', '#c22a2a'], ['pauldron', '#2a2f4a', '#c9ced8'], ['bootRing', '#c9ced8']],
+    'x_kenji:red_dragon': [['hair', 'knot', '#14121a', '#3b3646', '#b3121c'], ['horns', '#2a0c10', '#ffd23a'], ['thinTail', '#b3121c', '#ffd23a'], ['bootRing', '#ffd23a']],
+    'x_kenji:shadow_ronin': [['hair', 'nape', '#14121a'], ['sunHat', '#2a2a34', '#c22a2a'], ['swords', '#9aa3b5', '#14141a', '#c22a2a'], ['scarf', '#c22a2a', '#14141a', 0.2], ['bootRing', '#c22a2a']],
+    'x_kenji:master_samurai': [['kabuto', '#8a1a2a', '#f2c14e', '#f2c14e'], ['cape', '#c22a2a', { len: 0.45, top: 1.02, bot: 1.4, trim: '#f2c14e' }], ['pauldron', '#8a1a2a', '#f2c14e'], ['bootRing', '#f2c14e']],
+    'x_samba:original': [['hair', 'afro', '#2b1712', '#5a362a'], ['featherFan', ['#1fb86a', '#19b7d8', '#ffd21f', '#e8347a']], ['headBand', '#ffd21f', 0.06, 0.034, false, 0.115], ['armBand', 0.17, '#ffd21f', 0.03], ['armBand', 0.21, '#1fb86a', 0.03], ['armBand', 0.25, '#19b7d8', 0.03]],
+    'x_samba:carnival_star': [['hair', 'afro', '#2b1712', '#5a362a'], ['featherFan', ['#ff4f9a', '#19b7d8', '#ffd21f', '#1fb86a']], ['miniWings', '#ffd21f', '#ff4f9a']],
+    'x_samba:jungle_dancer': [['hair', 'afro', '#2b1712', '#5a362a'], ['flowerCrown', ['#ff4f9a', '#ffd21f', '#ffffff'], 0.115], ['backFins', '#1fb86a', '#ffd21f']],
+    'x_samba:golden_festival': [['hair', 'afro', '#2b1712', '#5a362a'], ['featherFan', ['#f2c14e', '#ff4f9a', '#fff0b8', '#19b7d8']], ['miniWings', '#f2c14e', '#fff0b8'], ['armBand', 0.18, '#f2c14e', 0.028], ['armBand', 0.215, '#ff4f9a', 0.028], ['armBand', 0.25, '#f2c14e', 0.028]],
+    'x_samba:samba_legend': [['hair', 'afro', '#2b1712', '#5a362a'], ['featherFan', ['#ffd21f', '#ff4f9a', '#19b7d8', '#1fb86a']], ['crown', '#ffd21f', '#ff4f9a', 0.11, 0.1, 0.205], ['wings', '#ff4f9a', '#ffd21f', '#19b7d8']],
+    'x_finn:original': [['hair', 'shaggy', '#d9531a', '#ff8a45'], ['hoodDown', '#5c6270', '#3f4450', 1.05], ['armBand', 0.07, '#7a1f1a', 0.03], ['armBand', 0.12, '#7a1f1a', 0.03], ['cuffAnkle', '#51688c']],
+    'x_finn:nordic_rider': [['hair', 'shaggy', '#d9531a', '#ff8a45', 'hat'], ['beanie', '#d9531a', '#e8d6a8', '#ffffff'], ['scarf', '#e8d6a8', '#3a5a8a', 0.2], ['cargo', '#3a2f20', '#d9531a'], ['bootRing', '#d9531a']],
+    'x_finn:forest_hunter': [['hair', 'nape', '#d9531a'], ['hood', '#2f5a2a', '#0c1e0a', '#5a8a4a'], ['quiver'], ['bootRing', '#d9b04a']],
+    'x_finn:viking_warrior': [['hair', 'nape', '#d9531a'], ['furHat', '#c9ced8', '#8a6a40', '#5a4326'], ['horns', '#e8dfc0', '#c9a04a'], ['shield', '#a8472a', '#c9ced8', '#f2c14e', true], ['pauldron', '#8a6a40', '#c9ced8'], ['bootRing', '#c9ced8']],
+    'x_finn:frost_viking': [['knightHelm', '#cfeaff', '#ffffff', '#3a5a8a'], ['horns', '#ffffff', '#9ee0ff'], ['cape', '#e8f4ff', { len: 0.5, top: 1.05, bot: 1.5, trim: '#9ee0ff' }], ['furCollar', '#ffffff', '#cdd8e6', 0.05], ['pauldron', '#cfeaff', '#ffffff'], ['bootRing', '#9ee0ff']],
+    'x_priya:original': [['hair', 'braid', '#16100f', '#2c211f', '#e8246e'], ['headFlower', -0.105, -0.04, 0.02, '#ffffff', '#ff9a1f'], ['headFlower', -0.07, -0.05, 0.02, '#ffffff', '#ff9a1f'], ['headFlower', 0.07, -0.05, 0.02, '#ffffff', '#ff9a1f'], ['headFlower', 0.105, -0.04, 0.02, '#ffffff', '#ff9a1f'], ['earrings', '#ffd34d'], ['armBand', 0.17, '#ffd34d', 0.03], ['armBand', 0.21, '#e8246e', 0.03], ['armBand', 0.25, '#ffd34d', 0.03]],
+    'x_priya:color_festival': [['hair', 'braid', '#16100f', '#2c211f', '#e8246e'], ['flowerCrown', ['#ff4f9a', '#ffd21f', '#ffffff']], ['armBand', 0.17, '#ff4f9a', 0.03], ['armBand', 0.21, '#19b7d8', 0.03], ['armBand', 0.25, '#ffd21f', 0.03]],
+    'x_priya:royal_dancer': [['hair', 'nape', '#16100f'], ['veil', '#e8246e', '#ffd21f', '#ffd21f'], ['skirt', '#8a2aa0', '#ffd21f', 0.5, 1.3], ['armBand', 0.17, '#ffd21f', 0.03], ['armBand', 0.21, '#ffd21f', 0.03], ['armBand', 0.25, '#e8246e', 0.03], ['bootRing', '#ffd21f']],
+    'x_priya:golden_princess': [['hair', 'nape', '#16100f'], ['tiara', '#ffd84a', '#a3122a'], ['veil', '#a3122a', '#ffd84a', '#ffd84a'], ['skirt', '#e0a82e', '#fff0b8', 0.55, 1.3], ['armBand', 0.17, '#ffd84a', 0.03], ['armBand', 0.21, '#ffd84a', 0.03], ['armBand', 0.25, '#ffd84a', 0.03], ['bootRing', '#ffd84a']],
+    'x_priya:maharani_legend': [['hair', 'nape', '#16100f'], ['crown', '#ffd84a', '#e8246e', 0.18, 0.12], ['veil', '#a3122a', '#ffd84a', '#ffd84a'], ['cape', '#a3122a', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffd84a' }], ['skirt', '#6a1a52', '#ffd84a', 0.55, 1.4], ['pauldron', '#ffd84a', '#fff0b8'], ['bootRing', '#ffd84a']],
+    'x_khalid:original': [['hair', 'short', '#17120e', '#3a2e26'], ['goggles', '#5a3f22', '#c9a05a', '#8fd8c8', 0.085], ['scarf', '#d8c08a', '#b0925c', 0.28], ['cargo', '#a8864f', '#c2a06a'], ['satchel', '#7a5c34', '#8f6e42', 0.17, 0.5], ['bootRing', '#5a3f22']],
+    'x_khalid:desert_rider': [['hair', 'short', '#17120e', '#3a2e26'], ['goggles', '#6b4a2c', '#d2a64a', '#7fe3ff', 0.09], ['scarf', '#b23a2e', '#e8d6a8', 0.2], ['cargo', '#6b4a2c', '#d2a64a'], ['bootRing', '#d2a64a']],
+    'x_khalid:sand_warrior': [['hair', 'nape', '#17120e'], ['turban', '#2a3a5a', '#e8d6a8', '#d2a64a', '#f5ead0'], ['swords', '#e8d6a8', '#4a3a24', '#d2a64a'], ['pauldron', '#9a7a4a', '#e8d6a8'], ['bootRing', '#d2a64a']],
+    'x_khalid:golden_nomad': [['hair', 'nape', '#17120e'], ['turban', '#f2e6c8', '#d2a64a', '#2a3a5a', '#fff0b8'], ['skirt', '#f2e6c8', '#d2a64a', 0.5, 1.35], ['armBand', 0.19, '#d2a64a', 0.03], ['armBand', 0.23, '#d2a64a', 0.03], ['bootRing', '#d2a64a']],
+    'x_khalid:desert_king': [['hair', 'nape', '#17120e'], ['turban', '#14284a', '#ffd84a', '#ffd84a', '#fff0b8'], ['crown', '#ffd84a', '#2a86c9', 0.17, 0.12, 0.17], ['cape', '#c9a04a', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffffff' }], ['pauldron', '#ffd84a', '#fff0b8'], ['bootRing', '#ffd84a']],
+    'x_zuri:original': [['hair', 'manyBraids', '#1c120e', ['#19b7d8', '#ff4f9a', '#ffd21f', '#8ee84a', '#ff5a2a', '#a45cff'], ['#ffd21f', '#ffffff', '#19b7d8']], ['headBand', '#ff5a2a', 0.085, 0.03], ['hoops', '#ffd21f'], ['armBand', 0.2, '#8a2be2', 0.04]],
+    'x_zuri:tribal_runner': [['hair', 'manyBraids', '#1c120e', ['#19b7d8', '#ff4f9a', '#ffd21f', '#8ee84a', '#ff5a2a', '#a45cff'], ['#ffd21f', '#ffffff', '#19b7d8']], ['headBand', '#ffd21f', 0.075, 0.04], ['headDiamond', 0, 0.06, 0.022, 0.034, '#4a2a14', 0.05], ['armBand', 0.17, '#ffd21f', 0.03], ['armBand', 0.21, '#d6532a', 0.03], ['armBand', 0.25, '#19b7d8', 0.03]],
+    'x_zuri:color_queen': [['hair', 'manyBraids', '#1c120e', ['#19b7d8', '#ff4f9a', '#ffd21f', '#8ee84a', '#ff5a2a', '#a45cff'], ['#ffd21f', '#ffffff', '#19b7d8']], ['headBand', '#ff4f9a', 0.075, 0.04], ['armBand', 0.17, '#ffd21f', 0.03], ['armBand', 0.21, '#ff4f9a', 0.03], ['armBand', 0.25, '#19b7d8', 0.03]],
+    'x_zuri:jungle_spirit': [['hair', 'manyBraids', '#1c120e', ['#19b7d8', '#ff4f9a', '#ffd21f', '#8ee84a', '#ff5a2a', '#a45cff'], ['#ffd21f', '#ffffff', '#19b7d8']], ['flowerCrown', ['#ff4f9a', '#ffd21f', '#8ee84a']], ['antenna', '#8ee84a', '#ffd21f'], ['backFins', '#1fb86a', '#ffd21f'], ['bootRing', '#8ee84a']],
+    'x_zuri:zuri_legend': [['hair', 'manyBraids', '#1c120e', ['#19b7d8', '#ff4f9a', '#ffd21f', '#8ee84a', '#ff5a2a', '#a45cff'], ['#ffd21f', '#ffffff', '#19b7d8']], ['crown', '#ffd21f', '#19b7d8', 0.16, 0.12], ['cape', '#ff4f9a', { len: 0.6, top: 1.08, bot: 1.58, trim: '#ffd21f' }], ['miniWings', '#19b7d8', '#ffd21f'], ['bootRing', '#ffd21f']],
+    'x_oliver:original': [['hair', 'short', '#5a3a20', '#6a4628'], ['specs', '#2a1c10', '#bfe6ff'], ['scarf', '#d99a2a', '#7a2f1f', 0.3], ['skirt', '#2a6a4a', '#1d4a34', 0.42, 1.28]],
+    'x_oliver:british_gentleman': [['hair', 'nape', '#5a3a20'], ['topHat', '#2a2e38', '#b23a2e'], ['scarf', '#b23a2e', '#e8e0d0', 0.04], ['skirt', '#3a3f4a', '#8a93a6', 0.3, 1.15], ['coatTails', '#3a3f4a', '#c9ced8'], ['bootRing', '#c9ced8']],
+    'x_oliver:forest_scout': [['hair', 'nape', '#5a3a20'], ['capFront', '#4a7a3a', '#d9b04a'], ['scarf', '#d9b04a', '#4a7a3a', 0.16], ['hikePack', '#5a4326', '#4a7a3a', '#3a2f1f', '#2a1f14', null], ['cargo', '#5a4326', '#d9b04a'], ['bootRing', '#8a7448']],
+    'x_oliver:royal_knight': [['hair', 'nape', '#5a3a20'], ['knightHelm', '#9aa8c4', '#ffffff', '#2a3248'], ['plume', '#b23a2e', '#ffd84a'], ['shield', '#27406e', '#e8ecf4', '#ffd84a', true], ['pauldron', '#9aa8c4', '#ffffff'], ['greave', '#6a7a9a', '#e8ecf4', '#9aa8c4'], ['bootRing', '#ffd84a']],
+    'x_oliver:green_monarch': [['hair', 'nape', '#5a3a20'], ['crown', '#ffd84a', '#1fb86a', 0.17, 0.12], ['furCollar', '#ffffff', '#e4e0ea', 0.05], ['cape', '#1a7a3a', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffd84a' }], ['skirt', '#14502a', '#ffd84a', 0.5, 1.3], ['pauldron', '#ffd84a', '#fff0b8'], ['bootRing', '#ffd84a']],
+    'x_yuna:original': [['hair', 'long', '#1c1418', '#4a343e'], ['hairClips', '#ff8fb8', '#8fd8ff']],
+    'x_yuna:k-pop_star': [['hair', 'long', '#1c1418', '#4a343e'], ['phones', '#ff8ad4', '#ffffff', 1.1], ['armBand', 0.18, '#ffffff', 0.03], ['armBand', 0.22, '#ff4fa8', 0.03]],
+    'x_yuna:neon_idol': [['hair', 'long', '#1c1418', '#4a343e'], ['headBand', '#4dffe6', 0.07, 0.03, true], ['glowSole', '#ff4fd0']],
+    'x_yuna:cyber_dancer': [['hair', 'long', '#1c1418', '#4a343e'], ['visor', '#3a4262', '#ff4fd0', '#ffc0ee'], ['antenna', '#c9d0f0', '#ff4fd0'], ['skirt', '#3a4262', '#4de1ff', 0.4, 1.25], ['glowSole', '#4de1ff']],
+    'x_yuna:superstar_yuna': [['hair', 'long', '#1c1418', '#4a343e'], ['crown', '#ff8ad4', '#ffffff', 0.15, 0.11], ['phones', '#241848', '#ffd84a', 1.4], ['miniWings', '#ffffff', '#ff8ad4'], ['skirt', '#3a2a7a', '#ff8ad4', 0.5, 1.35], ['armBand', 0.17, '#ffd84a', 0.03], ['armBand', 0.21, '#ff8ad4', 0.03], ['armBand', 0.25, '#ffd84a', 0.03], ['bootRing', '#ffd84a']],
+    'x_diego:original': [['hair', 'shaggy', '#1a1210', '#4a342a'], ['headBand', '#ffffff', 0.065, 0.04], ['collarHigh', '#1a2a6c', '#ffffff']],
+    'x_diego:street_footballer': [['hair', 'shaggy', '#1a1210', '#4a342a'], ['headBand', '#2a52c0', 0.065, 0.04]],
+    'x_diego:goal_machine': [['hair', 'shaggy', '#1a1210', '#4a342a'], ['headBand', '#ffd21f', 0.065, 0.04], ['armBand', 0.15, '#ffd21f', 0.03]],
+    'x_diego:golden_striker': [['hair', 'shaggy', '#1a1210', '#4a342a'], ['headBand', '#14141a', 0.065, 0.04], ['armBand', 0.125, '#14141a', 0.022], ['armBand', 0.165, '#14141a', 0.022]],
+    'x_diego:football_legend': [['hair', 'shaggy', '#1a1210', '#4a342a'], ['laurel', '#ffd21f', '#fff0b8'], ['cape', '#ffd21f', { len: 0.4, top: 1.02, bot: 1.4, trim: '#0f6a3a' }], ['bootRing', '#ffd21f']],
+    'x_amina:original': [['hair', 'nape', '#1a0f12'], ['headScarf', '#2f52cc', '#e8b923'], ['headDiamond', 0, 0.05, 0.026, 0.04, '#e8b923', 0.06], ['armBand', 0.2, '#e8b923', 0.04]],
+    'x_amina:blue_princess': [['hair', 'nape', '#1a0f12'], ['headScarf', '#2f52cc', '#e8b923'], ['tiara', '#cfe0ff', '#2f52cc'], ['skirt', '#3a62e0', '#cfe0ff', 0.45, 1.3], ['armBand', 0.19, '#cfe0ff', 0.03], ['armBand', 0.23, '#ffffff', 0.03], ['bootRing', '#cfe0ff']],
+    'x_amina:desert_rose': [['hair', 'nape', '#2440a8'], ['veil', '#e07090', '#ffd84a', '#ffd84a'], ['skirt', '#e07090', '#ffe0c8', 0.5, 1.3], ['armBand', 0.19, '#ffd84a', 0.03], ['armBand', 0.23, '#ffd84a', 0.03], ['bootRing', '#ffd84a']],
+    'x_amina:golden_queen': [['hair', 'nape', '#2440a8'], ['crown', '#ffd84a', '#2f52cc', 0.15, 0.11], ['veil', '#2f52cc', '#ffd84a', '#ffd84a'], ['skirt', '#e8b43a', '#fff0b8', 0.55, 1.35], ['pauldron', '#ffd84a', '#fff0b8'], ['bootRing', '#ffd84a']],
+    'x_amina:amina_legend': [['hair', 'nape', '#2440a8'], ['crown', '#ffd84a', '#4de1ff', 0.17, 0.12], ['veil', '#cfe0ff', '#ffd84a', '#ffd84a'], ['cape', '#2f52cc', { len: 0.7, top: 1.1, bot: 1.6, trim: '#ffd84a' }], ['miniWings', '#ffffff', '#cfe0ff'], ['skirt', '#14246a', '#ffd84a', 0.55, 1.4], ['bootRing', '#ffd84a']],
   };
 
   // то, что в плоском образе мигает и торчит за силуэт: рисуется поверх 3D-картинки той же «кисточкой»
