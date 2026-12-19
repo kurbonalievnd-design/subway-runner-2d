@@ -2629,22 +2629,34 @@ function trainRoof(lane, z, len, hw, kind, P, lod, id) {
     roofBox(lane, z + 4.4, 1.9, 0.3, TRAIN_H, TRAIN_H + 0.28, E.rp);
     roofBox(lane, z + 2.9, 0.22, 0.09, TRAIN_H, TRAIN_H + 0.45, E.rpD);
     if (lod >= 2) roofBox(lane - 0.18, z + 0.5, 0.5, 0.1, TRAIN_H, TRAIN_H + 0.12, E.rpD);
-    if (lamp0() > 0.05) { const p = project(lane, z + 0.4, TRAIN_H + 0.1), us = unit * p.s, ga = gA; ctx.fillStyle = '#ffb02e'; ctx.globalAlpha = ga * DL.lamp * (0.5 + 0.5 * Math.sin(runTime * 6)); ctx.beginPath(); ctx.arc(p.x, p.y - 0.05 * us, Math.max(1.2, 0.05 * us), 0, 6.2832); ctx.fill(); ctx.globalAlpha = ga; }   // проблесковый маячок
+    trainBeacon(lane, z);
   }
 }
-const lamp0 = () => DL.lamp;
+// проблесковый маячок тепловоза (виден, когда горят фонари)
+function trainBeacon(lane, z) {
+  if (DL.lamp <= 0.05) return;
+  const p = project(lane, z + 0.4, TRAIN_H + 0.1), us = unit * p.s, ga = gA;
+  ctx.fillStyle = '#ffb02e'; ctx.globalAlpha = ga * DL.lamp * (0.5 + 0.5 * Math.sin(runTime * 6)); ctx.beginPath(); ctx.arc(p.x, p.y - 0.05 * us, Math.max(1.2, 0.05 * us), 0, 6.2832); ctx.fill(); ctx.globalAlpha = ga;
+}
+// вид поезда 0..3 (0 — пассажирский): устойчив, пока поезд едет
+const trainKind = (o) => Math.floor(hash(snowId(o) * 13 + 5) * 4);
+// палитра поезда: у грузового три окраски, выбранная держится, пока поезд едет
+const trainPal = (o) => { const kind = trainKind(o); return E.T[kind === 2 ? 2 + Math.floor(hash(snowId(o) * 7 + 1) * 3) : kind === 3 ? 5 : kind]; };
+// свет фар на путях перед поездом (днём слабее)
+function trainGlow(lane, z) {
+  if (z <= Z_MIN + 0.3) return;
+  const pp = project(lane, z - 0.15, 0), us = unit * pp.s, ga = gA;
+  ctx.fillStyle = '#ffeebb';
+  for (let q = 0; q < 2; q++) { ctx.globalAlpha = ga * (0.45 + DL.lamp) * (q ? 0.14 : 0.09); ctx.beginPath(); ctx.ellipse(pp.x, pp.y, us * (q ? 0.45 : 0.9), us * (q ? 0.14 : 0.26), 0, 0, 6.2832); ctx.fill(); }
+  ctx.globalAlpha = ga;                                                                            // иначе корпус рисуется прозрачностью пятна света
+}
 function drawTrain(o) {
   if (E.T.length === 0) seasonFrame();
-  const id = snowId(o), kind = Math.floor(hash(id * 13 + 5) * 4), P = E.T[kind === 2 ? 2 + Math.floor(hash(id * 7 + 1) * 3) : kind === 3 ? 5 : kind];
+  const id = snowId(o), kind = trainKind(o), P = trainPal(o);
   const low = !!o.roof, lane = o.lane, z = trainZ(o.z), len = trainZ(o.z + o.len) - z, hw = 0.42, TH = low ? o.roof : TRAIN_H, lamp = DL.lamp, ga = gA;   // видимое положение
   const under = low && z < Z_MIN;                                                                  // низкий поезд, чей торец уже за камерой: крыша тянется вниз за край кадра
   if (under) nearZ = NEAR_B;
-  if (z > Z_MIN + 0.3) {                                                                           // свет фар на путях перед поездом (днём слабее)
-    const pp = project(lane, z - 0.15, 0), us = unit * pp.s;
-    ctx.fillStyle = '#ffeebb';
-    for (let q = 0; q < 2; q++) { ctx.globalAlpha = ga * (0.45 + lamp) * (q ? 0.14 : 0.09); ctx.beginPath(); ctx.ellipse(pp.x, pp.y, us * (q ? 0.45 : 0.9), us * (q ? 0.14 : 0.26), 0, 0, 6.2832); ctx.fill(); }
-    ctx.globalAlpha = ga;                                                                          // иначе корпус рисуется прозрачностью пятна света
-  }
+  trainGlow(lane, z);
   const f = drawBox(lane, z, len, hw, 0, TH, P, under);
   const nw = f.FTR.x - f.FTL.x, lod = nw < 26 * ENV_K[envQ] ? 0 : nw < 72 * ENV_K[envQ] ? 1 : 2;
   if (z + len > Z_MIN + 0.2) {
@@ -2700,6 +2712,7 @@ function drawTracks(edge) {
     }
     ctx.fill();
   }
+  if (WORLD3D.on()) { ctx.globalAlpha = 1; return; }                                                  // шпалы, рельсы и крепления — в 3D-слое
   const st = 0.9, i0 = Math.floor((scroll + Z_MIN) / st), i1 = Math.ceil((scroll + 28) / st);        // шпалы: три зоны глубины (ближе — ярче)
   const zones = [[-99, 10, 1], [10, 18, 0.62], [18, 99, 0.3]];
   for (const zn of zones) {
@@ -3001,6 +3014,15 @@ function fArrow(F, u, h, size) {
   ctx.lineTo(x, y + r * 0.66); ctx.lineTo(x - r * 0.56, y + r * 0.02); ctx.lineTo(x - r * 0.2, y + r * 0.02); ctx.closePath(); ctx.fill();
 }
 
+// мигающие фонари барьеров и перекладин — у плоских и поверх 3D
+function lowLamp(F, kind, id) {
+  if (kind === 0) fLamp(F, 0, BARRIER_H + 0.07, 0.055, '#ffb02e', id);
+  else if (kind === 1) fLamp(F, 0, BARRIER_H + 0.07, 0.06, '#ff3b30', id);
+}
+function gateLamps(F, kind) {
+  if (kind === 0) { for (const u of [-0.2, 0.2]) fLamp(F, u, (GATE_LO + GATE_HI) / 2, 0.085, '#ff3b30', u < 0 ? 0 : Math.PI); }
+  else if (kind === 2) { for (const u of [-0.29, 0.29]) fLamp(F, u, 1.06, 0.055, '#ffb02e', u < 0 ? 0 : Math.PI); }
+}
 function drawLowBarrier(o, id) {
   const l = o.lane, z = o.z, kind = id % 3;
   if (kind === 0) {                                                   // дорожное ограждение на ножках
@@ -3014,7 +3036,7 @@ function drawLowBarrier(o, id) {
     drawBox(l, z, 0.14, 0.42, 0.38, BARRIER_H, OB_COLORS.red);
     fStripes(F, -0.42, 0.42, 0.38, BARRIER_H, '#f6f6f8', '#d93a32');
     seasonCap(l, z, 0.14, 0.42, 0, BARRIER_H, id, true);
-    fLamp(F, 0, BARRIER_H + 0.07, 0.055, '#ffb02e', id);
+    lowLamp(F, kind, id);
   } else if (kind === 1) {                                            // тупиковый упор на рельсах
     const F = facePlane(l, z);
     for (const sd of [-1, 1]) {
@@ -3031,7 +3053,7 @@ function drawLowBarrier(o, id) {
       circle(x, y, r, '#23262f'); circle(x, y, r * 0.7, '#8b94a4'); circle(x, y, r * 0.3, '#3c424d');
     }
     seasonCap(l, z, 0.2, 0.42, 0, BARRIER_H, id, true);
-    fLamp(F, 0, BARRIER_H + 0.07, 0.06, '#ff3b30', id);
+    lowLamp(F, kind, id);
   } else {                                                            // штабель шпал с красно-белым щитом
     for (let k = 0; k < 3; k++) {
       const hw = k === 1 ? 0.38 : 0.42, h0 = k * 0.155, h1 = h0 + 0.145;
@@ -3059,8 +3081,7 @@ function drawHighBarrier(o, id) {
   if (kind === 0) {                                                   // шлагбаум переезда с красными огнями
     for (const u of [-0.4, 0.4]) for (let k = 0; k < 3; k++) fRect(F, u - 0.05, u + 0.05, 0.12 + k * 0.22, 0.23 + k * 0.22, '#23262f');
     drawBox(l, z, o.len, 0.46, GATE_LO, GATE_HI, OB_COLORS.dark);
-    fLamp(F, -0.2, (GATE_LO + GATE_HI) / 2, 0.085, '#ff3b30', 0);
-    fLamp(F, 0.2, (GATE_LO + GATE_HI) / 2, 0.085, '#ff3b30', Math.PI);
+    gateLamps(F, kind);
     drawBox(l, z, 0.2, 0.46, BAR_BOTTOM, BAR_TOP, OB_COLORS.yellow);
     fStripes(F, -0.46, 0.46, BAR_BOTTOM, BAR_TOP, '#ffcc14', '#17181c');
     fRect(F, 0.4, 0.5, BAR_BOTTOM - 0.02, BAR_TOP + 0.05, '#2b3040');                       // противовес и ось
@@ -3095,22 +3116,25 @@ function drawHighBarrier(o, id) {
     fStripes(F, -0.42, 0.42, BAR_BOTTOM, BAR_BOTTOM + 0.12, '#ffcc14', '#17181c');
     fStripes(F, -0.42, 0.42, 1.22, 1.34, '#ffcc14', '#17181c');
     fArrow(F, 0, 1.06, 0.44);
-    fLamp(F, -0.29, 1.06, 0.055, '#ffb02e', 0);
-    fLamp(F, 0.29, 1.06, 0.055, '#ffb02e', Math.PI);
+    gateLamps(F, kind);
     seasonCap(l, z, 0.16, 0.42, BAR_BOTTOM, 1.34, id * 3 + 2, true);
     seasonCap(l, z, 0.2, 0.46, GATE_HI - 0.07, GATE_HI, id * 3 + 5, true);
   }
 }
 
-function drawObstacle(o) {
-  ctx.globalAlpha = gA = clamp01((FAR - (o.type === 'train' ? trainZ(o.z) : o.z)) / 12);   // затухание по ближнему краю (порядок рисования у крыши другой, см. drawZ)
-  const knocked = o.knock !== undefined;
-  if (o.type === 'train' && !o.roof && !knocked && state !== 'menu') {   // высокий поезд, мимо которого проезжает герой, плавно становится полупрозрачным: не закрывает обзор
+// прозрачность препятствия: появление вдали и бледнеющий поезд рядом
+function obstacleAlpha(o) {
+  let a = clamp01((FAR - (o.type === 'train' ? trainZ(o.z) : o.z)) / 12);   // затухание по ближнему краю (порядок рисования у крыши другой, см. drawZ)
+  if (o.type === 'train' && !o.roof && o.knock === undefined && state !== 'menu') {   // высокий поезд, мимо которого проезжает герой, плавно становится полупрозрачным: не закрывает обзор
     const tt = o.z / Math.max(speed, 1), f0 = clamp01((TRAIN_FADE_T - tt) / (TRAIN_FADE_T - TRAIN_FADE_DONE)), f = f0 * f0 * (3 - 2 * f0);
     const threat = clamp01((0.85 - Math.abs(o.lane - player.x)) / 0.35);         // поезд на дорожке героя (или рядом с ней) остаётся непрозрачным — он опасен; с фантомом (проходит сквозь) бледнеет и он
-    gA *= 1 - TRAIN_FADE_MAX * f * (1 - threat * (1 - phantomFade));
-    ctx.globalAlpha = gA;
+    a *= 1 - TRAIN_FADE_MAX * f * (1 - threat * (1 - phantomFade));
   }
+  return a;
+}
+function drawObstacle(o) {
+  ctx.globalAlpha = gA = obstacleAlpha(o);
+  const knocked = o.knock !== undefined;
   if (knocked) {                                   // сбитый барьер/перекладина: подпрыгивает, кувыркается в сторону и тает
     const k = o.knock, pv = project(o.lane, Math.max(o.z, 0), 0.3), us = unit * pv.s;
     ctx.save();
@@ -3119,7 +3143,9 @@ function drawObstacle(o) {
     ctx.translate(-pv.x, -pv.y);
     ctx.globalAlpha = gA = gA * Math.max(0, 1 - k / 0.5);
   }
-  if (o.type === 'train') {
+  if (WORLD3D.on() && WORLD3D.is3d(o)) {
+    WORLD3D.extras(o);                              // корпус уже нарисован в 3D-слое — сверху только плоские мелочи
+  } else if (o.type === 'train') {
     drawTrain(o);
   } else if (o.type === 'barrier') {
     drawLowBarrier(o, snowId(o));
@@ -8166,7 +8192,649 @@ const HERO3D = (() => {
     return true;
   }
 
-  return { draw, wants, guard, guardPose, item, dome: shieldDome, boxes: BOXES, blend, get ready() { return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
+  return { draw, wants, guard, guardPose, item, dome: shieldDome, boxes: BOXES, blend, kit: { M4, chain }, get ready() { return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
+})();
+
+/* ================= 3D-мир, пробный этап: рельсы со шпалами, пассажирский поезд, дорожное ограждение =================
+   Свой WebGL-холст того же размера, что игровой; камера та же, что у project(): точка 3D-мира (lane*laneW/unit, y, -z) попадает
+   в те же пиксели, что и project(lane, z, y). Поэтому столкновения, скорость и все плоские рисунки вокруг не меняются.
+   За кадр — один 3D-рендер и одна копия на игровой холст сразу после дороги. Всё плоское, что рисуется потом и стоит ДАЛЬШЕ
+   3D-предмета, обрезается по его силуэту (cover + clip). Нет WebGL или выбрана НИЗКАЯ графика — всё рисуется плоским, как раньше. */
+const WORLD3D = (() => {
+  const { M4, chain } = HERO3D.kit, PI = Math.PI;
+  const WIDTH = 1.25;                       // обычная ширина дорожки в единицах высоты (laneW/unit): по ней подобраны круглые детали
+  let cv = null, gl = null, loc = null, meshes = {}, failed = false, dead = false;
+
+  /* ---------- сборка сеток: вершина = место, нормаль и номер цвета в палитре ---------- */
+  function builder() {
+    const pos = [], nrm = [], mat = [], idx = [];
+    return {
+      pos, nrm, mat, idx,
+      add(verts, tris, m, at) {
+        const base = pos.length / 3;
+        for (const v of verts) {
+          let x = v[0], y = v[1], z = v[2], nx = v[3], ny = v[4], nz = v[5];
+          if (at) {
+            [x, y, z] = [at[0] * x + at[4] * y + at[8] * z + at[12], at[1] * x + at[5] * y + at[9] * z + at[13], at[2] * x + at[6] * y + at[10] * z + at[14]];
+            [nx, ny, nz] = [at[0] * nx + at[4] * ny + at[8] * nz, at[1] * nx + at[5] * ny + at[9] * nz, at[2] * nx + at[6] * ny + at[10] * nz];
+          }
+          pos.push(x, y, z); nrm.push(nx, ny, nz); mat.push(typeof m === 'function' ? m(nx, ny, nz) : m);
+        }
+        for (const i of tris) idx.push(base + i);
+      },
+    };
+  }
+  // коробка со скруглёнными рёбрами (радиус r); r = 0 — обычная
+  function box(b, m, x0, x1, y0, y1, z0, z1, r = 0, at) {
+    const h = [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2], c = [x0 + h[0], y0 + h[1], z0 + h[2]];
+    r = Math.min(r, h[0], h[1], h[2]);
+    const cuts = (q) => (r > 0 ? [-q, -q + r * 0.3, -q + r, q - r, q - r * 0.3, q] : [-q, q]);
+    for (let a = 0; a < 3; a++) for (const side of [-1, 1]) {
+      const u = (a + 1) % 3, v = (a + 2) % 3, su = cuts(h[u]), sv = cuts(h[v]), verts = [], tris = [];
+      for (let j = 0; j < sv.length; j++) for (let i = 0; i < su.length; i++) {
+        const p = [0, 0, 0]; p[a] = side * h[a]; p[u] = su[i]; p[v] = sv[j];
+        const n = [0, 0, 0];
+        if (r > 0) {
+          const inner = p.map((q, k) => Math.max(-(h[k] - r), Math.min(h[k] - r, q))), d = p.map((q, k) => q - inner[k]), len = Math.hypot(d[0], d[1], d[2]) || 1;
+          for (let k = 0; k < 3; k++) { n[k] = d[k] / len; p[k] = inner[k] + n[k] * r; }
+        } else n[a] = side;
+        verts.push([p[0] + c[0], p[1] + c[1], p[2] + c[2], n[0], n[1], n[2]]);
+      }
+      for (let j = 0; j < sv.length - 1; j++) for (let i = 0; i < su.length - 1; i++) { const q = j * su.length + i; tris.push(q, q + 1, q + su.length + 1, q, q + su.length + 1, q + su.length); }
+      b.add(verts, tris, m, at);
+    }
+  }
+  // накладка со скруглёнными углами: лицом к +z, от z = 0 до z = depth (at ставит и поворачивает её на стену)
+  function plate(b, m, w, h, rad, depth, at) {
+    const r = Math.min(rad, w / 2, h / 2), ring = [];
+    for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, PI / 2], [-1, -1, PI], [1, -1, PI * 1.5]]) for (let i = 0; i <= 4; i++) {
+      const a = a0 + (PI / 2) * i / 4; ring.push([sx * (w / 2 - r) + Math.cos(a) * r, sy * (h / 2 - r) + Math.sin(a) * r, Math.cos(a), Math.sin(a)]);
+    }
+    const front = [[0, 0, depth, 0, 0, 1]], ft = [], side = [], st = [];
+    for (const p of ring) { front.push([p[0], p[1], depth, 0, 0, 1]); side.push([p[0], p[1], 0, p[2], p[3], 0], [p[0], p[1], depth, p[2], p[3], 0]); }
+    for (let i = 0; i < ring.length; i++) { const j = (i + 1) % ring.length; ft.push(0, i + 1, j + 1); st.push(i * 2, j * 2, j * 2 + 1, i * 2, j * 2 + 1, i * 2 + 1); }
+    b.add(front, ft, m, at); b.add(side, st, m, at);
+  }
+  // цилиндр вдоль оси x (колесо): ry — радиус по высоте, rz — по глубине
+  function wheel(b, m, x0, x1, y, z, ry, rz, nu = 14) {
+    const side = [], st = [];
+    for (let i = 0; i <= nu; i++) { const a = (i / nu) * PI * 2, c = Math.cos(a), s = Math.sin(a); side.push([x0, y + s * ry, z + c * rz, 0, s, c], [x1, y + s * ry, z + c * rz, 0, s, c]); }
+    for (let i = 0; i < nu; i++) st.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+    b.add(side, st, m);
+    for (const [x, n] of [[x0, -1], [x1, 1]]) {
+      const cap = [[x, y, z, n, 0, 0]], ct = [];
+      for (let i = 0; i <= nu; i++) { const a = (i / nu) * PI * 2; cap.push([x, y + Math.sin(a) * ry, z + Math.cos(a) * rz, n, 0, 0]); }
+      for (let i = 1; i <= nu; i++) ct.push(0, i, i + 1);
+      b.add(cap, ct, m);
+    }
+  }
+
+  /* ---------- модели ---------- */
+  // цвета поезда (номера в палитре). BARS, ZEBRA, WARN — косые полосы: у них два цвета подряд (номер и номер + 1)
+  const C = { FRONT: 0, SIDE: 1, TOP: 2, STRIPE: 3, DARK: 4, DOOR: 5, WINDOW: 6, GLASS: 7, METAL: 8, BLACK: 9, LAMP: 10, AMBER: 11, WHITE: 12, LIGHT: 13, SHINE: 14, BARS: 15, ZEBRA: 17, WARN: 19, ACCENT: 21 };
+  // полушарие лицом к +z (фары, буфера)
+  function dome(b, m, x, y, z, rx, ry, rz, nu = 16, nv = 4) {
+    const verts = [], tris = [];
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const t = (j / nv) * PI / 2, a = (i / nu) * PI * 2, c = Math.cos(t), n = [Math.cos(a) * c / rx, Math.sin(a) * c / ry, Math.sin(t) / rz], l = Math.hypot(n[0], n[1], n[2]);
+      verts.push([x + rx * Math.cos(a) * c, y + ry * Math.sin(a) * c, z + rz * Math.sin(t), n[0] / l, n[1] / l, n[2] / l]);
+    }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * (nu + 1) + i; tris.push(q, q + 1, q + nu + 2, q, q + nu + 2, q + nu + 1); }
+    b.add(verts, tris, m);
+  }
+  // выпуклый многоугольник [[x, y], …] (против часовой стрелки), вытянутый от z0 до z1
+  function slab(b, m, pts, z0, z1, at) {
+    const front = pts.map((p) => [p[0], p[1], z1, 0, 0, 1]), ft = [], side = [], st = [];
+    for (let i = 1; i < pts.length - 1; i++) ft.push(0, i, i + 1);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = (q[1] - p[1]) / l, ny = -(q[0] - p[0]) / l, k = i * 4;
+      side.push([p[0], p[1], z0, nx, ny, 0], [q[0], q[1], z0, nx, ny, 0], [q[0], q[1], z1, nx, ny, 0], [p[0], p[1], z1, nx, ny, 0]);
+      st.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+    b.add(front, ft, m, at); b.add(side, st, m, at);
+  }
+  // стержень между двумя точками: квадратное сечение со стороной 2r, рёбра скруглены
+  function rod(b, m, p0, p1, r) {
+    const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], len = Math.hypot(d[0], d[1], d[2]), w = d.map((q) => q / len), a = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const u = [a[1] * w[2] - a[2] * w[1], a[2] * w[0] - a[0] * w[2], a[0] * w[1] - a[1] * w[0]], l = Math.hypot(u[0], u[1], u[2]);
+    for (let i = 0; i < 3; i++) u[i] /= l;
+    const v = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]];
+    box(b, m, -r, r, -r, r, -len / 2, len / 2, r * 0.7, [u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, w[0], w[1], w[2], 0, (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2, 1]);
+  }
+  // Поезд вида kind: 0 пассажирский, 1 городской, 2 грузовой (впереди кабина локомотива), 3 тепловоз.
+  // len — длина в ед. игры, TH — высота (2.5 высокий, ROOF_H низкий). x — в дорожках, y — высота, z: нос около 0, хвост в -len.
+  // Узор задан, как у плоского поезда: высота 0..2, вагон 8 ед.
+  const NOSE_Z = -0.34;                                                                          // здесь прямой кузов переходит в скруглённый нос
+  function trainMesh(len, TH, kind) {
+    const b = builder(), vy = (v) => v * TH / 2, hw = 0.42, stretch = TRAIN_RUSH, tall = TH > 1.8;
+    const y0 = vy(0.3), mid = (y0 + TH) / 2, sharp = Math.min(1, TH / TRAIN_H);
+    // профиль торца: внизу выступает, лобовое стекло наклонено назад, у крыши уходит ещё глубже
+    const ease = (a, c, t) => { const k = Math.max(0, Math.min(1, (t - a) / (c - a))); return k * k * (3 - 2 * k); };
+    const face = (y) => { const v = y * 2 / TH; return 0.12 - (0.27 * ease(0.62, 1.95, v) + 0.07 * ease(1.75, 2.0, v)) * sharp; };
+    const slope = (y) => (face(y + 0.01) - face(y - 0.01)) / 0.02;
+    // сечение кузова: прямоугольник, скруглённый сверху сильнее, чем снизу
+    const ring = [];
+    for (const [sx, sy, a0, rx, ry] of [[1, 1, 0, 0.17, 0.34 * sharp], [-1, 1, PI / 2, 0.17, 0.34 * sharp], [-1, -1, PI, 0.05, 0.06 * sharp], [1, -1, PI * 1.5, 0.05, 0.06 * sharp]]) {
+      const cx0 = sx * (hw - rx), cy0 = sy > 0 ? TH - ry : y0 + ry;
+      for (let i = 0; i <= 6; i++) { const a = a0 + (PI / 2) * i / 6; ring.push([cx0 + Math.cos(a) * rx, cy0 + Math.sin(a) * ry, Math.cos(a) / rx, Math.sin(a) / ry]); }
+      if (sx * sy > 0) for (let k = 1; k < 6; k++) { const t = k / 6, px = sy > 0 ? (hw - rx) * (1 - 2 * t) : -(hw - rx) * (1 - 2 * t); ring.push([px, sy > 0 ? TH : y0, 0, sy]); }   // верх и низ
+      else for (let k = 1; k < 6; k++) { const t = k / 6, hi = TH - 0.34 * sharp, lo = y0 + 0.06 * sharp; ring.push([sx * hw, sx < 0 ? hi + (lo - hi) * t : lo + (hi - lo) * t, sx, 0]); }           // бока
+    }
+    const n = ring.length, paintBy = (nx, ny, nz) => (ny > 0.7 ? C.TOP : nz > 0.55 ? C.FRONT : C.SIDE);
+    const strip = (verts, rows) => { const tris = []; for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n; i++) { const q = j * n + i, q1 = j * n + (i + 1) % n; tris.push(q, q1, q1 + n, q, q1 + n, q + n); } b.add(verts, tris, paintBy); };
+    // прямой кузов
+    const body = [];
+    for (const z of [-len, NOSE_Z]) for (const p of ring) { const l = Math.hypot(p[2], p[3]) || 1; body.push([p[0], p[1], z, p[2] / l, p[3] / l, 0]); }
+    strip(body, 2);
+    // нос: скругление от кузова к лицевой стороне, потом сама лицевая сторона до середины
+    const nose = [], IN = 0.14;
+    const rows = [];
+    for (let j = 0; j <= 5; j++) rows.push({ s: IN * (1 - Math.cos((j / 5) * PI / 2)), k: Math.sin((j / 5) * PI / 2) });
+    for (let j = 1; j <= 7; j++) rows.push({ s: IN + (1 - IN) * j / 7, k: 1 });
+    const at = (row, i) => { const p = ring[(i + n) % n], x = p[0] * (1 - row.s), y = mid + (p[1] - mid) * (1 - row.s); return [x, y, NOSE_Z + (face(y) - NOSE_Z) * row.k]; };
+    for (let j = 0; j < rows.length; j++) for (let i = 0; i < n; i++) {
+      const p = at(rows[j], i); let nx, ny, nz;
+      if (rows[j].k >= 1 && j > 5) { nx = 0; ny = -slope(p[1]); nz = 1; }
+      else {
+        const a = at(rows[j], i - 1), c = at(rows[j], i + 1), d = at(rows[Math.max(0, j - 1)], i), e = at(rows[Math.min(rows.length - 1, j + 1)], i);
+        const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], v = [e[0] - d[0], e[1] - d[1], e[2] - d[2]];
+        nx = u[1] * v[2] - u[2] * v[1]; ny = u[2] * v[0] - u[0] * v[2]; nz = u[0] * v[1] - u[1] * v[0];
+        if (nx * p[0] + ny * (p[1] - mid) + nz * (p[2] - NOSE_Z + 0.6) < 0) { nx = -nx; ny = -ny; nz = -nz; }
+      }
+      const l = Math.hypot(nx, ny, nz) || 1; nose.push([p[0], p[1], p[2], nx / l, ny / l, nz / l]);
+    }
+    strip(nose, rows.length);
+    // ---- лицевая сторона: накладки повторяют профиль торца ----
+    const fx = (f) => (f - 0.5) * hw * 2;                                                        // доля ширины торца → x
+    const decal = (m, f0, f1, v0, v1, rad, depth) => {
+      const yA = vy(v0), yB = vy(v1), x = (fx(f0) + fx(f1)) / 2, w = (fx(f1) - fx(f0)) / 2, r = Math.min(rad, w, (yB - yA) / 2), ys = [];
+      for (const k of [0, 0.15, 0.45, 1]) ys.push(yA + r * k);
+      for (let i = 1; i < 8; i++) ys.push(yA + r + (yB - yA - 2 * r) * i / 8);
+      for (const k of [1, 0.45, 0.15, 0]) ys.push(yB - r * k);
+      const half = (y) => { const d = Math.min(y - yA, yB - y); if (d >= r) return w; const q = r - d; return w - r + Math.sqrt(Math.max(0, r * r - q * q)); };
+      const front = [], sides = [], ft = [], st = [];
+      for (const y of ys) {
+        const hwid = half(y), z = face(y) + depth, s = slope(y), l = Math.hypot(1, s);
+        front.push([x - hwid, y, z, 0, -s / l, 1 / l], [x + hwid, y, z, 0, -s / l, 1 / l]);
+        sides.push([x - hwid, y, z - depth - 0.02, -1, 0, 0], [x - hwid, y, z, -1, 0, 0], [x + hwid, y, z - depth - 0.02, 1, 0, 0], [x + hwid, y, z, 1, 0, 0]);
+      }
+      for (let i = 0; i < ys.length - 1; i++) { const q = i * 2, p = i * 4; ft.push(q, q + 1, q + 3, q, q + 3, q + 2); st.push(p, p + 1, p + 5, p, p + 5, p + 4, p + 2, p + 6, p + 7, p + 2, p + 7, p + 3); }
+      for (const [y, ny] of [[yA, -1], [yB, 1]]) { const hwid = half(y), z = face(y) + depth, q = sides.length; sides.push([x - hwid, y, z - depth - 0.02, 0, ny, 0], [x + hwid, y, z - depth - 0.02, 0, ny, 0], [x + hwid, y, z, 0, ny, 0], [x - hwid, y, z, 0, ny, 0]); st.push(q, q + 1, q + 2, q, q + 2, q + 3); }
+      b.add(front, ft, m); b.add(sides, st, m);
+    };
+    const sign = (v) => { decal(C.DARK, 0.29, 0.71, v, v + 0.11, 0.03, 0.02); decal(C.AMBER, 0.33, 0.67, v + 0.025, v + 0.088, 0.02, 0.03); };                     // табло маршрута
+    const windshield = (f0, f1, v0, v1) => {                                                                                                                  // лобовое стекло в толстой раме с бликами
+      decal(C.DARK, f0 - 0.04, f1 + 0.04, v0 - 0.05, v1 + 0.045, 0.16, 0.026); decal(C.GLASS, f0, f1, v0, v1, 0.13, 0.042);
+      for (const [a0, a1] of [[0.1, 0.21], [0.26, 0.3]]) decal(C.SHINE, f0 + (f1 - f0) * a0, f0 + (f1 - f0) * a1, v0 + (v1 - v0) * 0.19, v0 + (v1 - v0) * 0.89, 0.02, 0.05);
+    };
+    const wipers = (v) => { for (const x of [-0.17, 0.13]) box(b, C.BLACK, -0.008, 0.008, 0, vy(0.36), 0, 0.016, 0, chain(M4.T(x, vy(v), face(vy(v + 0.18)) + 0.052), M4.RZ(-0.7))); };
+    const lamp = (f, v, z = face(vy(v))) => {                                                                                                                 // фара: тёмная чашка и выпуклое стекло
+      const x = fx(f);
+      dome(b, C.DARK, x, vy(v), z - 0.005, 0.085, 0.105 * sharp + 0.02, 0.05); dome(b, C.LAMP, x, vy(v), z + 0.03, 0.052, 0.065 * sharp + 0.012, 0.055);
+    };
+    const buffers = () => { for (const x of [-0.26, 0.26]) { box(b, C.METAL, x - 0.028, x + 0.028, vy(0.17), vy(0.25), 0.22, 0.32, 0.02); dome(b, C.BLACK, x, vy(0.21), 0.31, 0.06, 0.075 * sharp + 0.01, 0.045); } };
+    box(b, C.DARK, -0.37, 0.37, vy(0.1), vy(0.31), -0.14, 0.24, 0.05);                                                  // выступающий бампер
+    box(b, C.LIGHT, -0.36, 0.36, vy(0.29), vy(0.325), 0.05, 0.245, 0.012);                                               // светлая кромка бампера
+    box(b, C.METAL, -0.055, 0.055, vy(0.13), vy(0.25), 0.2, 0.36, 0.03);                                                 // сцепка
+    if (kind === 0) {                                                                                                    // пассажирский: одно большое стекло
+      sign(1.84); windshield(0.12, 0.88, 0.85, 1.755); wipers(0.86); decal(C.DARK, 0.483, 0.517, 0.86, 1.75, 0.006, 0.056);
+      decal(C.STRIPE, 0.075, 0.925, 0.55, 0.72, 0.03, 0.02); decal(C.WHITE, 0.4, 0.6, 0.735, 0.79, 0.012, 0.028);
+      lamp(0.19, 0.42); lamp(0.81, 0.42); buffers();
+    } else if (kind === 1) {                                                                                             // городской: стекло из двух половин, жёлтая полоса
+      sign(1.855); windshield(0.12, 0.88, 0.9, 1.765); wipers(0.91); decal(C.DARK, 0.462, 0.538, 0.87, 1.8, 0.006, 0.058);
+      decal(C.STRIPE, 0.06, 0.94, 0.62, 0.76, 0.03, 0.022);
+      box(b, C.ACCENT, -0.375, 0.375, vy(0.17), vy(0.27), 0.232, 0.258, 0.008);
+      lamp(0.17, 0.46); lamp(0.83, 0.46); buffers();
+    } else if (kind === 2) {                                                                                             // грузовой: кабина локомотива с выступающим капотом
+      const zh = face(vy(0.62));
+      box(b, C.FRONT, fx(0.09), fx(0.91), vy(0.3), vy(0.96), zh - 0.12, zh + 0.15, 0.06);                                  // капот
+      box(b, C.STRIPE, fx(0.1), fx(0.9), vy(0.76), vy(0.87), zh + 0.13, zh + 0.158, 0.006);
+      for (let k = 1; k < 8; k++) box(b, C.DARK, fx(0.125 * k) - 0.008, fx(0.125 * k) + 0.008, vy(0.36), vy(0.68), zh + 0.14, zh + 0.165);   // рёбра
+      windshield(0.15, 0.85, 1.08, 1.73); for (const f of [0.36, 0.61]) decal(C.DARK, f, f + 0.03, 1.05, 1.76, 0.006, 0.058);
+      lamp(0.5, 1.87); lamp(0.2, 0.54, zh + 0.15); lamp(0.8, 0.54, zh + 0.15);
+      for (const s of [-1, 1]) { box(b, C.DARK, Math.min(s * 0.24, s * 0.36), Math.max(s * 0.24, s * 0.36), vy(0.18), vy(0.38), 0.18, 0.31, 0.02); dome(b, C.BLACK, s * 0.3, vy(0.28), 0.31, 0.055, 0.07 * sharp + 0.01, 0.035); }
+    } else {                                                                                                             // тепловоз: высокие окна, решётка, «зебра», поручни
+      windshield(0.14, 0.86, 1.08, 1.74); decal(C.DARK, 0.47, 0.53, 1.04, 1.78, 0.006, 0.058);
+      decal(C.DARK, 0.3, 0.7, 0.6, 0.94, 0.03, 0.022); for (let k = 0; k < 4; k++) decal(C.METAL, 0.32, 0.68, 0.65 + k * 0.07, 0.678 + k * 0.07, 0.004, 0.034);
+      box(b, C.ZEBRA, -0.41, 0.41, vy(0.3), vy(0.53), face(vy(0.42)) - 0.06, face(vy(0.42)) + 0.07, 0.016);
+      for (const f of [0.045, 0.955]) { rod(b, C.LIGHT, [fx(f), vy(0.55), face(vy(0.55)) + 0.075], [fx(f), vy(1.72), face(vy(1.72)) + 0.075], 0.012); for (const v of [0.6, 1.68]) box(b, C.METAL, fx(f) - 0.01, fx(f) + 0.01, vy(v), vy(v + 0.03), face(vy(v)) - 0.02, face(vy(v)) + 0.075); }
+      lamp(0.5, 1.87); lamp(0.17, 0.78); lamp(0.83, 0.78); buffers();
+    }
+    if (tall && kind <= 1) for (const s of [-1, 1]) {                                                                    // зеркала
+      box(b, C.BLACK, Math.min(s * 0.4, s * 0.5), Math.max(s * 0.4, s * 0.5), vy(1.53), vy(1.56), -0.3, -0.26, 0.008);
+      box(b, C.DARK, s * 0.49 - 0.028, s * 0.49 + 0.028, vy(1.26), vy(1.58), -0.31, -0.24, 0.02);
+    }
+    // ---- низ: подвагонная часть и тележки с колёсами ----
+    box(b, C.DARK, -0.36, 0.36, vy(0.1), vy(0.34), -len + 0.12, -0.14);
+    const wagons = Math.max(1, Math.round(len / 8)), wl = len / wagons;
+    for (let k = 0; k < wagons; k++) for (const pos of [1.5, wl - 1.5]) {
+      for (const s of [-1, 1]) box(b, C.METAL, s * 0.385 - 0.02, s * 0.385 + 0.02, vy(0.14), vy(0.24), -(k * wl + pos + 0.75), -(k * wl + pos - 0.75), 0.02);   // рама тележки
+      for (const dz of [-0.45, 0.45]) {
+        const z = -(k * wl + pos + dz);
+        for (const s of [-1, 1]) { wheel(b, C.BLACK, s * 0.32 - 0.05, s * 0.32 + 0.05, vy(0.17), z, vy(0.17), vy(0.17) / stretch); wheel(b, C.METAL, s * 0.375 - 0.012, s * 0.375 + 0.012, vy(0.17), z, vy(0.07), vy(0.07) / stretch, 8); }
+      }
+    }
+    // ---- борта ----
+    for (const s of [-1, 1]) {
+      const turn = M4.RY(s * PI / 2);
+      const side = (m, a0, a1, v0, v1, rad, depth) => plate(b, m, a1 - a0, vy(v1) - vy(v0), rad, depth, chain(M4.T(s * (hw - 0.002), (vy(v0) + vy(v1)) / 2, -(a0 + a1) / 2), turn));
+      if (kind === 0) { side(C.STRIPE, 0.34, len - 0.12, 0.55, 0.72, 0.02, 0.012); side(C.LIGHT, 0.34, len - 0.12, 0.3, 0.37, 0.015, 0.016); }
+      else if (kind === 1) { side(C.STRIPE, 0.34, len - 0.12, 0.68, 0.84, 0.02, 0.012); side(C.ACCENT, 0.34, len - 0.12, 0.3, 0.38, 0.015, 0.016); }
+      else if (kind === 2) side(C.DARK, 0.34, len - 0.12, 0.3, 0.4, 0.01, 0.012);
+      else side(C.LIGHT, 0.34, len - 0.12, 1.93, 1.96, 0.008, 0.03);                                // поручень тепловоза
+      for (let k = 0; k < wagons; k++) {
+        const o = k * wl, part = (m, a0, a1, v0, v1, rad, depth) => side(m, o + a0, o + a1, v0, v1, rad, depth);
+        if (kind <= 1) {
+          const doors = kind === 0 ? [[1.9, 2.9], [5.1, 6.1]] : [[1.15, 1.95], [3.15, 3.95], [5.15, 5.95], [7.15, 7.95]], win = [];
+          if (kind === 0) { for (let a = 0.45; a + 0.8 <= wl - 0.15; a += 0.95) if (!doors.some((r) => a + 0.8 > r[0] - 0.05 && a < r[1] + 0.05)) win.push([a, a + 0.75]); }
+          else for (let q = 0; q < 4; q++) win.push([Math.max(0.42, q * 2 + 0.2), q * 2 + 1.02]);
+          for (const [a0, a1] of win) { part(C.DARK, a0 - 0.05, a1 + 0.05, 0.9, 1.7, 0.1, 0.016); part(C.WINDOW, a0, a1, 0.96, 1.64, 0.08, 0.024); part(C.SHINE, a0 + 0.08, a0 + 0.2, 1.22, 1.58, 0.02, 0.028); }
+          for (const [r0, r1] of doors) {                                                          // двери: проём, две створки, окошки
+            if (r1 > wl - 0.03) continue;
+            const half = (r0 + r1) / 2;
+            part(C.DARK, r0, r1, 0.3, 1.74, 0.06, 0.016);
+            for (const [a0, a1, hx] of [[r0 + 0.05, half - 0.015, half - 0.07], [half + 0.015, r1 - 0.05, half + 0.07]]) {
+              part(C.DOOR, a0, a1, 0.34, 1.7, 0.05, 0.024); part(C.WINDOW, a0 + 0.06, a1 - 0.06, 0.96, 1.62, 0.06, 0.032);
+              part(C.LIGHT, hx - 0.015, hx + 0.015, 0.82, 1.04, 0.015, 0.037);
+            }
+          }
+        } else if (kind === 2) {                                                                   // грузовой: гофра, раздвижная дверь на рельсе, трафареты
+          for (let a = 0.5; a < wl - 0.2; a += 0.3) if (a < 2.9 || a > 5.1) part(C.DARK, a, a + 0.04, 0.42, 1.86, 0.004, 0.012);
+          part(C.DOOR, 3.0, 5.0, 0.4, 1.9, 0.02, 0.022);
+          for (const [a0, a1] of [[3.0, 3.07], [4.93, 5.0]]) part(C.DARK, a0, a1, 0.4, 1.9, 0.004, 0.028);
+          part(C.DARK, 3.0, 5.0, 1.82, 1.9, 0.004, 0.028); part(C.METAL, 2.8, 5.4, 1.93, 1.99, 0.008, 0.034); part(C.BLACK, 4.6, 4.75, 0.9, 1.15, 0.02, 0.038);
+          part(C.STRIPE, 0.5, 1.7, 1.3, 1.38, 0.01, 0.02); part(C.STRIPE, 0.5, 1.0, 1.1, 1.17, 0.01, 0.02); part(C.ACCENT, 5.7, 7.0, 1.3, 1.4, 0.01, 0.02);
+        } else {                                                                                   // тепловоз: кабина, решётки, предупреждающая полоса, бак
+          part(C.DARK, 0.38, 1.18, 0.96, 1.8, 0.06, 0.016); part(C.WINDOW, 0.44, 1.12, 1.03, 1.73, 0.05, 0.024);
+          part(C.DARK, 1.26, 2.0, 0.4, 1.86, 0.06, 0.016); part(C.WINDOW, 1.38, 1.88, 1.1, 1.7, 0.05, 0.024); part(C.LIGHT, 1.3, 1.36, 0.85, 1.1, 0.012, 0.03);
+          for (let g = 0; g < 3; g++) { const a = 2.3 + g * 1.7; part(C.DARK, a, a + 1.1, 0.72, 1.52, 0.02, 0.016); for (let v = 0.8; v < 1.45; v += 0.12) part(C.METAL, a + 0.05, a + 1.05, v, v + 0.028, 0.004, 0.026); }
+          for (let a = 0.45; a + 0.25 < wl; a += 0.5) part(C.STRIPE, a, a + 0.25, 0.32, 0.5, 0.01, 0.018);
+          box(b, C.DARK, -0.4, 0.4, vy(0.1), vy(0.31), -(o + 5.8), -(o + 2.4), 0.07);
+        }
+        if (k > 0) part(C.BLACK, -0.07, 0.07, 0.3, 1.74, 0.02, 0.02);                                // стык вагонов
+      }
+    }
+    // ---- крыша (места деталей — как у плоского: заданы в видимых единицах, поэтому делим на растяжение) ----
+    const onRoof = (m, x0, x1, h, a0, a1, r) => box(b, m, x0, x1, TH - 0.04, TH + h, -a1 / stretch, -a0 / stretch, r);
+    if (!tall) {                                                                                     // по низкой крыше бегут: ровная, дорожка, швы, кромка
+      box(b, C.DARK, -0.09, 0.09, TH - 0.02, TH + 0.004, -len + 0.15, -0.45);
+      for (let a = 4 / 3; a < len - 0.2; a += 4 / 3) box(b, C.DARK, -0.25, 0.25, TH - 0.02, TH + 0.003, -a - 0.015, -a + 0.015);
+      for (const s of [-1, 1]) box(b, C.LIGHT, s * 0.25 - 0.012, s * 0.25 + 0.012, TH - 0.02, TH + 0.006, -len + 0.15, -0.45);
+    } else if (kind === 0) {
+      box(b, C.LIGHT, -0.24, 0.24, TH - 0.06, TH + 0.09, -len + 0.4, -0.75, 0.07);                    // выпуклый кожух вдоль крыши
+      for (const a of [1.3, 3.6, wl - 2.4]) { if (a + 1 > len - 0.4) continue; box(b, C.METAL, -0.19, 0.19, TH + 0.07, TH + 0.17, -(a + 0.9), -a, 0.04); box(b, C.BLACK, -0.12, 0.12, TH + 0.165, TH + 0.182, -(a + 0.75), -(a + 0.15)); }
+    } else if (kind === 1) {                                                                         // городской: блок и токоприёмник
+      onRoof(C.LIGHT, -0.2, 0.2, 0.14, 1.6, 2.9, 0.05); onRoof(C.METAL, -0.14, 0.14, 0.05, 4.6, 5.4, 0.015);
+      const zc = -5.0 / stretch;
+      for (const s of [-1, 1]) rod(b, C.METAL, [s * 0.18, TH, zc + 0.3 / stretch], [0, TH + 0.66, zc], 0.017);
+      rod(b, C.METAL, [-0.3, TH + 0.68, zc], [0.3, TH + 0.68, zc], 0.015);
+    } else if (kind === 2) {                                                                         // грузовой: тёмная полоса и два люка
+      box(b, C.DARK, -0.05, 0.05, TH - 0.02, TH + 0.012, -len + 0.3, -0.5);
+      onRoof(C.METAL, -0.3, -0.06, 0.1, 2.0, 2.5, 0.03); onRoof(C.METAL, 0.06, 0.3, 0.1, 5.5, 6.0, 0.03);
+    } else {                                                                                         // тепловоз: кожух двигателя, выхлопная труба, ящик
+      onRoof(C.LIGHT, -0.3, 0.3, 0.28, 4.4, 6.3, 0.08); onRoof(C.DARK, -0.09, 0.09, 0.45, 2.9, 3.12, 0.04); onRoof(C.BLACK, -0.06, 0.06, 0.465, 2.95, 3.07, 0.01);
+      onRoof(C.METAL, -0.28, -0.08, 0.12, 0.6, 1.1, 0.03);
+    }
+    return b;
+  }
+  // цвета барьеров и перекладин — те же, что у плоских
+  const PR = { LEG: 0, FOOT: 1, STEEL: 2, STEEL_LIGHT: 3, BLACK: 4, RED: 5, WOOD: 6, WOOD_LIGHT: 7, WOOD_DARK: 8, STRAP: 9, YELLOW: 10, NIGHT: 11, POLE: 12, NET: 13, BRACE: 14, BARS: 15, NET_LINE: 18, WARN: 19, ORANGE: 21, SIGN: 22, SIGN_DARK: 23 };
+  const PROP_COLORS = [];
+  for (const [id, css] of [[PR.LEG, '#3a404d'], [PR.FOOT, '#2b3040'], [PR.STEEL, '#59616f'], [PR.STEEL_LIGHT, '#8b94a4'], [PR.BLACK, '#23262f'], [PR.RED, '#d93a32'], [PR.WOOD, '#8a5a33'], [PR.WOOD_LIGHT, '#b98552'], [PR.WOOD_DARK, '#4a2f18'], [PR.STRAP, '#aab1bd'], [PR.YELLOW, '#ffcc14'], [PR.NIGHT, '#2b3040'], [PR.POLE, '#d9dde4'], [PR.NET, '#3fbf7a'], [PR.BRACE, '#b9c0cc'], [PR.BARS, '#f6f6f8'], [PR.BARS + 1, '#d93a32'], [PR.NET_LINE, '#2a6b48'], [PR.WARN, '#ffcc14'], [PR.WARN + 1, '#17181c'], [PR.ORANGE, '#ff8a1f'], [PR.SIGN, '#ffe04a'], [PR.SIGN_DARK, '#17181c']]) PROP_COLORS[id] = [css];
+  // Дорожное ограждение на ножках: две доски в косую полоску, ножки буквой «А», опоры. Размеры — как у плоского.
+  function fenceMesh() {
+    const b = builder();
+    for (const u of [-0.32, 0.32]) {
+      for (const s of [-1, 1]) {                                                                  // стойка от (u + s*0.07, 0) к (u + s*0.01, 0.5)
+        const dx = -s * 0.06 * WIDTH, len = Math.hypot(dx, 0.5);
+        box(b, PR.LEG, -0.032, 0.032, -len / 2, len / 2, -0.03, 0.03, 0.015, chain(M4.T(u + s * 0.04, 0.25, -0.04), scale(1 / WIDTH, 1, 1), M4.RZ(Math.atan2(-dx, 0.5))));
+      }
+      box(b, PR.FOOT, u - 0.12, u + 0.12, 0, 0.045, -0.16, 0.08, 0.02);
+    }
+    box(b, PR.BARS, -0.42, 0.42, 0.15, 0.28, -0.07, 0.015, 0.03);
+    box(b, PR.BARS, -0.42, 0.42, 0.38, BARRIER_H, -0.14, 0, 0.04);
+    box(b, PR.FOOT, -0.05, 0.05, BARRIER_H - 0.005, BARRIER_H + 0.03, -0.11, -0.03, 0.01);
+    return b;
+  }
+  // Тупиковый упор: подкосы, стальные стойки, красная балка с буферными тарелками
+  function buffersMesh() {
+    const b = builder();
+    for (const s of [-1, 1]) {
+      rod(b, PR.LEG, [s * 0.275, 0.4, -0.05], [s * 0.43, 0.01, -0.05], 0.026);
+      box(b, PR.STEEL, s * 0.25 - 0.055, s * 0.25 + 0.055, 0, 0.44, -0.12, 0, 0.015);
+      box(b, PR.BLACK, s * 0.25 - 0.1, s * 0.25 + 0.1, 0, 0.05, -0.14, 0.025, 0.012);
+    }
+    box(b, PR.LEG, -0.3, 0.3, 0.13, 0.2, -0.04, 0.005, 0.012);
+    box(b, PR.RED, -0.42, 0.42, 0.33, BARRIER_H, -0.2, 0, 0.04);
+    box(b, PR.BARS, -0.405, 0.405, 0.53, BARRIER_H - 0.008, -0.01, 0.008);
+    box(b, PR.BARS, -0.405, 0.405, 0.338, 0.39, -0.01, 0.008);
+    for (const x of [-0.25, 0.25]) for (const [m, r, z, depth] of [[PR.BLACK, 0.085, 0.006, 0.03], [PR.STEEL_LIGHT, 0.06, 0.028, 0.026], [PR.LEG, 0.027, 0.048, 0.02]]) dome(b, m, x, 0.46, z, r / WIDTH, r, depth);
+    box(b, PR.BLACK, -0.06, 0.06, BARRIER_H - 0.005, BARRIER_H + 0.03, -0.13, -0.05, 0.01);
+    return b;
+  }
+  // Штабель шпал: три бруса с трещинами и костылями, стальная лента, красно-белый щит
+  function stackMesh() {
+    const b = builder(), wood = (nx, ny) => (ny > 0.5 ? PR.WOOD_LIGHT : PR.WOOD);
+    for (let k = 0; k < 3; k++) {
+      const hw = k === 1 ? 0.38 : 0.42, h0 = k * 0.155;
+      box(b, wood, -hw, hw, h0, h0 + 0.145, -0.3, 0, 0.025);
+      box(b, PR.WOOD_DARK, -hw + 0.04, hw - 0.04, h0 + 0.065, h0 + 0.077, -0.004, 0.004);
+      for (const x of [-hw + 0.06, hw - 0.06]) dome(b, PR.WOOD_DARK, x, h0 + 0.072, 0, 0.028 / WIDTH, 0.028, 0.02);
+    }
+    for (const x of [-0.24, 0.2]) box(b, PR.STRAP, x, x + 0.045, 0, 0.47, -0.31, 0.012, 0.004);
+    box(b, PR.BARS, -0.42, 0.42, 0.45, BARRIER_H, -0.035, 0.03, 0.008);
+    box(b, PR.BLACK, -0.422, 0.422, 0.45, 0.466, -0.03, 0.033);
+    return b;
+  }
+  // жёлтая табличка «пригнись» со стрелкой вниз; size — сторона в единицах высоты, как у плоской
+  function arrowSign(b, y, size, z) {
+    const r = size / 2, at = (dz) => chain(M4.T(0, y, z + dz), scale(1 / WIDTH, 1, 1));
+    plate(b, PR.SIGN_DARK, r * 2, r * 2, r * 0.25, 0.03, at(0));
+    plate(b, PR.SIGN, r * 1.68, r * 1.68, r * 0.18, 0.006, at(0.028));
+    slab(b, PR.SIGN_DARK, [[-0.2 * r, -0.02 * r], [0.2 * r, -0.02 * r], [0.2 * r, 0.62 * r], [-0.2 * r, 0.62 * r]], 0, 0.008, at(0.032));
+    slab(b, PR.SIGN_DARK, [[-0.56 * r, -0.02 * r], [0, -0.66 * r], [0.56 * r, -0.02 * r]], 0, 0.008, at(0.032));
+  }
+  // Перекладины: 0 шлагбаум переезда, 1 строительные леса, 2 сигнальный мостик. Ниже BAR_BOTTOM всегда просвет.
+  function gateMesh(kind, len) {
+    const b = builder(), mid = (GATE_LO + GATE_HI) / 2, post = kind === 1 ? 0.035 : 0.05;
+    for (const x of [-0.4, 0.4]) box(b, kind === 2 ? PR.STEEL : PR.POLE, x - post, x + post, 0, GATE_HI, -0.15, 0, 0.02);
+    const arm = (depth) => {                                                                        // жёлто-чёрная балка с табличкой
+      box(b, PR.YELLOW, -0.46, 0.46, BAR_BOTTOM, BAR_TOP, -depth, 0, 0.03);
+      box(b, PR.WARN, -0.445, 0.445, BAR_BOTTOM + 0.012, BAR_TOP - 0.012, -0.01, 0.008);
+      arrowSign(b, (BAR_BOTTOM + BAR_TOP) / 2, 0.31, 0.008);
+    };
+    if (kind === 0) {
+      for (const x of [-0.4, 0.4]) for (let k = 0; k < 3; k++) box(b, PR.BLACK, x - 0.052, x + 0.052, 0.12 + k * 0.22, 0.23 + k * 0.22, -0.152, 0.004, 0.02);
+      box(b, PR.NIGHT, -0.46, 0.46, GATE_LO, GATE_HI, -len, 0, 0.06);
+      for (const x of [-0.2, 0.2]) dome(b, PR.BLACK, x, mid, 0, 0.115 / WIDTH, 0.115, 0.03);         // гнёзда фонарей
+      arm(0.2);
+      box(b, PR.NIGHT, 0.4, 0.5, BAR_BOTTOM - 0.02, BAR_TOP + 0.05, -0.02, 0.046, 0.015);           // противовес и ось
+      dome(b, PR.STEEL_LIGHT, 0.45, (BAR_BOTTOM + BAR_TOP) / 2, 0.046, 0.05 / WIDTH, 0.05, 0.022);
+    } else if (kind === 1) {
+      for (let x = -0.3; x <= 0.31; x += 0.1) box(b, PR.NET_LINE, x - 0.004, x + 0.004, BAR_TOP, GATE_LO, -0.022, -0.012);
+      for (let h = BAR_TOP + 0.16; h < GATE_LO; h += 0.16) box(b, PR.NET_LINE, -0.4, 0.4, h - 0.005, h + 0.005, -0.022, -0.012);
+      for (const s of [-1, 1]) rod(b, PR.BRACE, [s * 0.4, BAR_TOP, 0.005], [-s * 0.4, GATE_LO, 0.005], 0.018);
+      for (const x of [-0.4, 0.4]) for (const h of [BAR_TOP + 0.04, GATE_LO - 0.04]) box(b, PR.ORANGE, x - 0.055, x + 0.055, h - 0.04, h + 0.04, -0.16, 0.026, 0.014);
+      box(b, (nx, ny) => (ny > 0.5 ? PR.WOOD_LIGHT : PR.WOOD), -0.46, 0.46, GATE_LO, GATE_HI, -len, 0, 0.02);
+      for (let x = -0.3; x <= 0.31; x += 0.2) box(b, PR.WOOD_DARK, x, x + 0.012, GATE_LO + 0.008, GATE_HI - 0.008, -0.004, 0.004);
+      arm(len);
+    } else {
+      for (const h of [GATE_LO, GATE_HI - 0.07]) box(b, PR.STEEL, -0.46, 0.46, h, h + 0.07, -0.2, 0, 0.015);
+      const zig = (i) => [-0.42 + i * 0.14, i % 2 ? GATE_HI - 0.04 : GATE_LO + 0.07, -0.02];
+      for (let i = 0; i < 6; i++) rod(b, PR.LEG, zig(i), zig(i + 1), 0.013);
+      for (const x of [-0.24, 0.24]) rod(b, PR.LEG, [x, GATE_LO, -0.05], [x, 1.3, -0.05], 0.013);       // подвесы щита
+      box(b, PR.NIGHT, -0.42, 0.42, BAR_BOTTOM, 1.34, -0.16, 0, 0.03);
+      for (const h of [BAR_BOTTOM + 0.006, 1.214]) box(b, PR.WARN, -0.405, 0.405, h, h + 0.12, -0.01, 0.008);
+      arrowSign(b, 1.06, 0.44, 0.004);
+      for (const x of [-0.29, 0.29]) dome(b, PR.BLACK, x, 1.06, 0, 0.075 / WIDTH, 0.075, 0.025);
+    }
+    return b;
+  }
+  function netMesh() { const b = builder(); box(b, PR.NET, -0.4, 0.4, BAR_TOP, GATE_LO, -0.036, -0.026); return b; }   // зелёная сетка лесов (полупрозрачная)
+  // Рельсы (неподвижны: сплошные вдоль пути) и шпалы с креплениями (едут вместе с дорогой)
+  const RAIL = { TIE: 0, RAIL: 1, TOP: 2, METAL: 3 }, TIE_STEP = 0.9;
+  function railMesh() {
+    const b = builder();
+    for (const l of [-1, 0, 1]) for (const s of [-1, 1]) {
+      const x = l + s * 0.2;
+      box(b, RAIL.RAIL, x - 0.03, x + 0.03, 0.03, 0.043, -FAR - 4, 6);
+      box(b, RAIL.RAIL, x - 0.008, x + 0.008, 0.043, 0.07, -FAR - 4, 6);
+      box(b, (nx, ny) => (ny > 0.5 ? RAIL.TOP : RAIL.RAIL), x - 0.019, x + 0.019, 0.068, 0.098, -FAR - 4, 6, 0.012);
+    }
+    return b;
+  }
+  function tieMesh() {
+    const b = builder();
+    for (let k = -6; k <= 36; k++) {
+      const a = k * TIE_STEP;
+      for (const l of [-1, 0, 1]) {
+        box(b, RAIL.TIE, l - 0.36, l + 0.36, 0, 0.032, -a - 0.2, -a, a < 12 ? 0.012 : 0);
+        if (a < 10) for (const s of [-1, 1]) box(b, RAIL.METAL, l + s * 0.2 - 0.05, l + s * 0.2 + 0.05, 0.028, 0.044, -a - 0.15, -a - 0.04);
+      }
+    }
+    return b;
+  }
+  function shadowMesh() { const b = builder(); b.add([[-0.5, 0, 0, 0, 1, 0], [0.5, 0, 0, 0, 1, 0], [0.5, 0, -1, 0, 1, 0], [-0.5, 0, -1, 0, 1, 0]], [0, 1, 2, 0, 2, 3], 0); return b; }
+  function scale(x, y, z) { const m = M4.id(); m[0] = x; m[5] = y; m[10] = z; return m; }
+
+  /* ---------- WebGL ---------- */
+  function initProgram() {
+    const VS = `
+      attribute vec3 aPos; attribute vec3 aNrm; attribute float aMat;
+      uniform mat4 uVP; uniform mat4 uM; uniform vec3 uNfix; uniform vec3 uPal[24]; uniform float uGlow[24];
+      varying vec3 vN; varying vec3 vW; varying vec3 vCol; varying vec3 vCol2; varying float vGlow; varying vec2 vBar;
+      void main() {
+        vec4 w = uM * vec4(aPos, 1.0); int m = int(aMat + 0.5);
+        float period = m == 15 ? 0.374 : m == 17 ? 0.2 : m == 19 ? 0.5 : 0.0;   // косые полосы: ограждение, «зебра», балки
+        vW = w.xyz; vN = (uM * vec4(aNrm * uNfix, 0.0)).xyz; vCol = uPal[m]; vCol2 = period > 0.0 ? uPal[m + 1] : uPal[m]; vGlow = uGlow[m];
+        vBar = vec2(aPos.x * 1.25 - aPos.y, period);
+        gl_Position = uVP * w;
+      }`;
+    const FS = `
+      precision mediump float;
+      varying vec3 vN; varying vec3 vW; varying vec3 vCol; varying vec3 vCol2; varying float vGlow; varying vec2 vBar;
+      uniform vec3 uEye; uniform float uAlpha; uniform vec3 uFog; uniform vec3 uFogZ;
+      void main() {
+        vec3 base = vCol;
+        if (vBar.y > 0.0) base = fract(vBar.x / vBar.y) < 0.5 ? vCol : vCol2;
+        vec3 N = normalize(vN), V = normalize(uEye - vW), L = normalize(vec3(-0.45, 0.75, 0.55));
+        float key = max(dot(N, L), 0.0);
+        vec3 col = base * (0.70 + 0.12 * N.y + 0.34 * key);
+        col += vec3(0.5, 0.65, 1.0) * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0) * 0.12;
+        col += vec3(pow(max(dot(N, normalize(L + V)), 0.0), 32.0) * 0.2);
+        col = mix(col, base, vGlow);
+        col = mix(col, uFog, smoothstep(uFogZ.x, uFogZ.y, -vW.z) * uFogZ.z);
+        gl_FragColor = vec4(col * uAlpha, uAlpha);
+      }`;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    loc = {};
+    for (const n of ['aPos', 'aNrm', 'aMat']) { loc[n] = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(loc[n]); }
+    for (const n of ['uVP', 'uM', 'uNfix', 'uPal', 'uGlow', 'uEye', 'uAlpha', 'uFog', 'uFogZ']) loc[n] = gl.getUniformLocation(prog, n);
+  }
+  function start() {
+    try {
+      if (typeof WebGLRenderingContext !== 'function') throw new Error('нет WebGL');
+      cv = document.createElement('canvas');
+      gl = cv.getContext('webgl', { alpha: true, antialias: true });
+      if (!(gl instanceof WebGLRenderingContext)) throw new Error('нет WebGL');
+      cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; });
+      cv.addEventListener('webglcontextrestored', () => { try { initProgram(); meshes = {}; dead = false; } catch (err) { failed = true; } });
+      initProgram();
+    } catch (err) { failed = true; }
+  }
+  // Сетка в памяти видеокарты (строится один раз)
+  function mesh(key, make) {
+    let m = meshes[key];
+    if (!m) {
+      const b = make();
+      if (b.pos.length / 3 > 65535) throw new Error('слишком большая модель ' + key);
+      const buf = (data, target = gl.ARRAY_BUFFER) => { const o = gl.createBuffer(); gl.bindBuffer(target, o); gl.bufferData(target, data, gl.STATIC_DRAW); return o; };
+      m = meshes[key] = { p: buf(new Float32Array(b.pos)), n: buf(new Float32Array(b.nrm)), m: buf(new Float32Array(b.mat)), i: buf(new Uint16Array(b.idx), gl.ELEMENT_ARRAY_BUFFER), count: b.idx.length };
+    }
+    return m;
+  }
+
+  /* ---------- цвета кадра ---------- */
+  const rgbCache = new Map();
+  function col(css) {
+    let v = rgbCache.get(css);
+    if (!v) {
+      v = css[0] === '#' ? [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16) / 255) : css.match(/[\d.]+/g).slice(0, 3).map((n) => n / 255);
+      if (rgbCache.size > 500) rgbCache.clear();
+      rgbCache.set(css, v);
+    }
+    return v;
+  }
+  const pal = new Float32Array(72), glow = new Float32Array(24);
+  function paint(list) {                        // [[цвет css или [r,g,b], свечение], …] по номерам палитры
+    pal.fill(0); glow.fill(0);
+    list.forEach((e, i) => { if (!e) return; pal.set(typeof e[0] === 'string' ? col(e[0]) : e[0], i * 3); glow[i] = e[1] || 0; });
+    gl.uniform3fv(loc.uPal, pal); gl.uniform1fv(loc.uGlow, glow);
+  }
+  const mixRgb = (a, b, k) => { const p = col(a), q = col(b); return p.map((v, i) => v + (q[i] - v) * k); };
+  function trainColors(P) {
+    const la = Math.min(1, DL.lamp * 1.1), c = [];
+    c[C.FRONT] = [P.front]; c[C.SIDE] = [P.side]; c[C.TOP] = [P.top]; c[C.STRIPE] = [P.stripe]; c[C.DARK] = [P.dark]; c[C.DOOR] = [P.door];
+    c[C.WINDOW] = [mixRgb(P.glass, '#ffc860', la * 0.9), la * 0.85]; c[C.GLASS] = ['#ffc636', 0.55]; c[C.METAL] = [E.metal]; c[C.BLACK] = ['#14161c'];
+    c[C.LAMP] = ['#fffbe6', 1]; c[C.AMBER] = ['#ffb347', 0.9]; c[C.WHITE] = ['#e8ecf2']; c[C.LIGHT] = [E.metalL]; c[C.SHINE] = [mixRgb('#ffffff', P.glass, 0.25), 0.7];
+    c[C.ZEBRA] = [P.stripe]; c[C.ZEBRA + 1] = [P.front]; c[C.ACCENT] = [P.accent];
+    return c;
+  }
+
+  /* ---------- камера ---------- */
+  // та же перспектива, что у project(): глаз на высоте eyeH в 1/K ед. позади плоскости героя, центр кадра — (cx, horizonY).
+  // top — верхний край 3D-картинки на экране.
+  function camera(top = 0) {
+    const D = 1 / K, f = unit * D, n = 1, k = n / f;
+    return M4.mul(M4.frustum(-cx * k, (W - cx) * k, (horizonY - H) * k, (horizonY - top) * k, n, FAR + D + 40), M4.T(0, -eyeH, -D));
+  }
+
+  /* ---------- что в 3D ---------- */
+  const is3d = (o) => o.type === 'train' || o.type === 'barrier' || o.type === 'bar';
+  const on = () => { if (failed || profile.quality === 'low') return false; if (!gl) start(); return !failed && !dead; };
+
+  /* ---------- силуэты для плоских рисунков, стоящих дальше ---------- */
+  const pt = (lane, z, y) => { const s = 1 / (1 + K * z); return [cx + lane * laneW * s, horizonY + (baseY - horizonY) * s - y * unit * s]; };
+  function hull(points) {                       // выпуклая оболочка (монотонная цепь)
+    const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = (list) => { const h = []; for (const q of list) { while (h.length > 1 && turn(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
+    return half(p).concat(half(p.slice().reverse()));
+  }
+  const solid = (lane, hw, y0, y1, z0, z1) => { const p = []; for (const l of [lane - hw, lane + hw]) for (const y of [y0, y1]) for (const z of [z0, z1]) p.push(pt(l, z, y)); return hull(p); };
+  function bounds(polys) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const poly of polys) for (const [x, y] of poly) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } return [x0, y0, x1, y1]; }
+  // рамка на экране для предмета на дорожке lane: глубина z..z+len, высота y0..y1
+  const frameBox = (lane, z, half, y0, y1, len = 0) => { const zn = Math.max(z, Z_MIN), zf = Math.max(z + len, Z_MIN); return bounds([[pt(lane - half, zn, y0), pt(lane + half, zn, y1), pt(lane - half, zf, y0), pt(lane + half, zf, y1)]]); };
+  const cover = (occ, z, r) => { const out = []; for (const o of occ) if (o.z < z - 1e-6 && r[0] < o.box[2] && r[2] > o.box[0] && r[1] < o.box[3] && r[3] > o.box[1]) out.push(...o.polys); return out; };
+  function clip(polys) {                        // дальше на холсте всё рисуется только ВНЕ этих многоугольников
+    for (const poly of polys) {
+      ctx.beginPath(); ctx.rect(-W, -H, W * 3, H * 3); ctx.moveTo(poly[0][0], poly[0][1]);
+      for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]);
+      ctx.closePath(); ctx.clip('evenodd');
+    }
+  }
+
+  /* ---------- барьеры и перекладины по видам: сетка, силуэт, следы на земле ---------- */
+  const leg = (lane, z) => hull([pt(lane - 0.09, z, 0), pt(lane + 0.09, z, 0), pt(lane + 0.035, z, 0.4), pt(lane - 0.035, z, 0.4)]);
+  const low = (make, polys) => ({ make, polys, shadow: (l, z) => [[l, z - 0.1, 0.34, 0.95]] });
+  const gate = (kind, parts) => ({
+    make: (len) => gateMesh(kind, len), veil: kind === 1 ? netMesh : null, shadow: (l, z) => [[l - 0.4, z - 0.05, 0.25, 0.16], [l + 0.4, z - 0.05, 0.25, 0.16]],
+    polys: (l, z, len) => [-0.4, 0.4].map((u) => solid(l + u, kind === 1 ? 0.035 : 0.05, 0, GATE_HI, z, z + 0.15)).concat(parts(l, z, len)),
+  });
+  const PROPS = {                               // номер вида тот же, что у drawLowBarrier и drawHighBarrier
+    barrier: [
+      low(fenceMesh, (l, z) => [solid(l, 0.42, 0.38, BARRIER_H, z, z + 0.14), solid(l, 0.42, 0.15, 0.28, z, z + 0.07), leg(l - 0.32, z), leg(l + 0.32, z)]),
+      low(buffersMesh, (l, z) => [solid(l, 0.42, 0.33, BARRIER_H, z, z + 0.2), solid(l - 0.25, 0.055, 0, 0.34, z, z + 0.12), solid(l + 0.25, 0.055, 0, 0.34, z, z + 0.12), solid(l, 0.3, 0.13, 0.2, z, z + 0.03)]),
+      low(stackMesh, (l, z) => [solid(l, 0.42, 0, BARRIER_H, z, z + 0.3)]),
+    ],
+    bar: [
+      gate(0, (l, z, len) => [solid(l, 0.46, GATE_LO, GATE_HI, z, z + len), solid(l, 0.46, BAR_BOTTOM, BAR_TOP, z, z + 0.2)]),
+      gate(1, (l, z, len) => [solid(l, 0.46, GATE_LO, GATE_HI, z, z + len), solid(l, 0.46, BAR_BOTTOM, BAR_TOP, z, z + len)]),
+      gate(2, (l, z) => [solid(l, 0.46, GATE_LO, GATE_LO + 0.07, z, z + 0.2), solid(l, 0.46, GATE_HI - 0.07, GATE_HI, z, z + 0.2), solid(l, 0.42, BAR_BOTTOM, 1.34, z, z + 0.16)]),
+    ],
+  };
+
+  /* ---------- кадр ---------- */
+  function draw(m, model, nfix, alpha) {
+    const attr = (buf, a, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.vertexAttribPointer(a, n, gl.FLOAT, false, 0, 0); };
+    attr(m.p, loc.aPos, 3); attr(m.n, loc.aNrm, 3); attr(m.m, loc.aMat, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i);
+    gl.uniformMatrix4fv(loc.uM, false, model); gl.uniform3f(loc.uNfix, nfix[0], nfix[1], nfix[2]); gl.uniform1f(loc.uAlpha, alpha);
+    gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0);
+  }
+  // 3D-препятствия этого кадра: сетка, место, прозрачность, цвета, следы на земле и силуэт
+  function collect() {
+    const lx = laneW / unit, list = [];
+    for (const o of obstacles) {
+      if (!is3d(o)) continue;
+      const knocked = o.knock !== undefined, k = o.knock;
+      let alpha = obstacleAlpha(o);
+      if (knocked) alpha *= Math.max(0, 1 - k / 0.5);
+      if (alpha <= 0.01) continue;
+      const X = o.lane * lx;
+      if (o.type === 'train') {
+        const z = trainZ(o.z), len = trainZ(o.z + o.len) - z, TH = o.roof || TRAIN_H, ak = len / o.len, kind = trainKind(o), P = trainPal(o);
+        if (z > FAR + 2 || z + len < -7) continue;
+        const occ = !knocked && alpha > 0.6 && z + len > -6 ? [solid(o.lane, 0.42, TH * 0.05, TH, Math.max(z, -6), Math.max(Math.min(z + len, FAR), -6))] : null;
+        const tall = !o.roof && (kind === 1 || kind === 3);                // токоприёмник и труба выше уровня глаз
+        list.push({ z, sortZ: drawZ(o), alpha, tall, mesh: () => mesh(`train:${kind}:${o.len}:${TH}`, () => trainMesh(o.len, TH, kind)), model: chain(M4.T(X, 0, -z), scale(lx, 1, ak)), nfix: [1 / (lx * lx), 1, 1 / (ak * ak)], colors: () => trainColors(P), shadow: [[o.lane, z - 0.15, len + 0.3, 1.02]], polys: occ });
+      } else {
+        if (o.z > FAR + 2 || o.z < -7) continue;
+        const kind = snowId(o) % 3, def = PROPS[o.type][kind];
+        let model = chain(M4.T(X, 0, -o.z), scale(lx, 1, 1));
+        if (knocked) {                              // та же дуга и кувырок, что у плоского барьера в drawObstacle
+          const pz = -Math.max(o.z, 0), dx = o.kdir * k * 5.0, dy = k * 5.5 - k * k * 9;
+          model = chain(M4.T(X + dx, 0.3 + dy, pz), M4.RZ(-o.kdir * k * 7), M4.T(-X, -0.3, -pz), model);
+        }
+        const polys = !knocked && alpha > 0.6 && o.z > -6 ? def.polys(o.lane, o.z, o.len) : null;
+        list.push({ z: o.z, sortZ: o.z, alpha, veil: def.veil, mesh: () => mesh(`${o.type}:${kind}:${o.len}`, () => def.make(o.len)), model, nfix: [1 / (lx * lx), 1, 1], colors: () => PROP_COLORS, shadow: knocked ? [] : def.shadow(o.lane, o.z), polys });
+      }
+    }
+    return list.sort((a, b) => b.z - a.z);
+  }
+  // Рисует рельсы, шпалы и 3D-препятствия и кладёт картинку на игровой холст; возвращает силуэты (или null — мир плоский)
+  function layer() {
+    if (!on()) return null;
+    if (E.T.length === 0) seasonFrame();
+    const list = collect(), lx = laneW / unit, D = 1 / K;
+    const top = Math.max(0, Math.floor(horizonY - 0.2 * H)), ch = Math.round((H - top) * dpr);    // выше горизонта бывают только токоприёмник и труба
+    if (cv.width !== canvas.width || cv.height !== ch) { cv.width = canvas.width; cv.height = ch; }
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.colorMask(true, true, true, true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
+    gl.uniformMatrix4fv(loc.uVP, false, camera(top)); gl.uniform3f(loc.uEye, 0, eyeH, D);
+    const road = col(SC.road), fog = (z0, z1, max) => { gl.uniform3f(loc.uFog, road[0], road[1], road[2]); gl.uniform3f(loc.uFogZ, z0, z1, max); };
+    // пути: рельсы стоят, шпалы едут вместе с дорогой
+    const tie = mixRgb(E.tie, SC.road, 0.5 * SW[3]), across = scale(lx, 1, 1), nfix = [1 / (lx * lx), 1, 1];
+    paint([[tie], [E.rail], [E.railHi], [E.metal]]);
+    fog(8, 30, 0.75); draw(mesh('ties', tieMesh), chain(M4.T(0, 0, ((scroll % TIE_STEP) + TIE_STEP) % TIE_STEP), across), nfix, 1);
+    fog(26, 62, 0.6); draw(mesh('rails', railMesh), across, nfix, 1);
+    fog(1000, 1001, 0);
+    // мягкий след под предметами
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    paint([['#000000', 1]]);
+    for (const it of list) for (const [lane, z, len, w] of it.shadow) draw(mesh('shadow', shadowMesh), chain(M4.T(lane * lx, 0.105, -z), scale(w * lx, 1, len)), [1, 1, 1], 0.26 * it.alpha);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    for (const it of list) if (it.alpha >= 0.999) { paint(it.colors()); draw(it.mesh(), it.model, it.nfix, 1); }
+    for (const it of list) if (it.veil) {          // полупрозрачная сетка лесов: поверх непрозрачного, глубину не пишет
+      gl.enable(gl.BLEND); gl.depthMask(false); paint(it.colors()); draw(mesh('veil', it.veil), it.model, it.nfix, 0.34 * it.alpha); gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+    // полупрозрачные: сначала только глубина, потом цвет — внутренности не просвечивают друг сквозь друга
+    for (const it of list) if (it.alpha < 0.999) {
+      paint(it.colors());
+      gl.colorMask(false, false, false, false); draw(it.mesh(), it.model, it.nfix, 1);
+      gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); draw(it.mesh(), it.model, it.nfix, it.alpha); gl.disable(gl.BLEND);
+    }
+    const need = list.some((it) => it.tall) ? top : Math.max(top, Math.floor(horizonY) - 4);     // копируем только полосу, где что-то есть: быстрее
+    const sy = Math.round((need - top) * ch / (H - top)), dy = top + sy * (H - top) / ch;
+    ctx.globalAlpha = 1; ctx.drawImage(cv, 0, sy, cv.width, ch - sy, 0, dy, W, H - dy);
+    return list.filter((it) => it.polys).map((it) => ({ z: it.sortZ, polys: it.polys, box: bounds(it.polys) }));
+  }
+  // Плоские мелочи поверх 3D-корпуса: снег на крышах, свет фар на путях, мигающие фонари и маячок
+  function extras(o) {
+    const id = snowId(o), l = o.lane;
+    if (o.type === 'train') {
+      const z = trainZ(o.z), len = trainZ(o.z + o.len) - z, TH = o.roof || TRAIN_H, under = !!o.roof && z < Z_MIN;
+      if (under) nearZ = NEAR_B;
+      if (DL.lamp > 0.05) trainGlow(l, z);       // днём пятно света только замыливало бы объёмный бампер
+      seasonCap(l, z, len, 0.42, 0, TH, id, true);
+      if (!o.roof && trainKind(o) === 3) trainBeacon(l, z);
+      if (under) nearZ = Z_MIN;
+    } else if (o.type === 'barrier') {
+      const kind = id % 3;
+      seasonCap(l, o.z, [0.14, 0.2, 0.08][kind], 0.42, 0, BARRIER_H, id, true);
+      lowLamp(facePlane(l, o.z), kind, id);
+    } else {
+      const kind = id % 3, z = o.z;
+      if (kind === 0) seasonCap(l, z, 0.2, 0.46, BAR_BOTTOM, BAR_TOP, id * 3 + 2, true);
+      else if (kind === 1) { seasonCap(l, z, o.len, 0.46, BAR_BOTTOM, BAR_TOP, id * 3 + 2, true); seasonCap(l, z, o.len, 0.46, GATE_LO, GATE_HI, id * 3 + 5, true); }
+      else { seasonCap(l, z, 0.16, 0.42, BAR_BOTTOM, 1.34, id * 3 + 2, true); seasonCap(l, z, 0.2, 0.46, GATE_HI - 0.07, GATE_HI, id * 3 + 5, true); }
+      gateLamps(facePlane(l, z), kind);
+    }
+    ctx.globalAlpha = gA;
+  }
+
+  return { on, is3d, camera, layer, cover, clip, box: frameBox, extras, get canvas() { return cv; } };
 })();
 
 // Герой на холсте: 3D, где он уже есть, иначе прежний плоский рисунок
@@ -8457,6 +9125,14 @@ function drawOverlays() {
   }
 }
 
+// рамка предмета на экране — чтобы обрезать только то, что и правда заходит под 3D-силуэт
+function itemBox(it) {
+  if (it.k === 'p') return WORLD3D.box(player.x, PLAYER_Z, 0.9, -0.5, 4);
+  if (it.k === 'g') return WORLD3D.box(guardX, guardZ, 1, -3, 3.5);
+  if (it.k === 'o') { const o = it.o, train = o.type === 'train', z = train ? trainZ(o.z) : o.z; return WORLD3D.box(o.lane, z, 0.8, -0.3, 4, train ? trainZ(o.z + o.len) - z : 0); }
+  const q = it.c || it.f || it.pk;
+  return WORLD3D.box(q.lane, it.z, 0.8, -0.3, 4);
+}
 function draw() {
   seasonFrame();
   ctx.save();
@@ -8466,6 +9142,7 @@ function draw() {
   drawScenery();
   drawRoad();
   partDraw(0, 1);                                                // дальние частицы сезона (лепестки/пыльца/листья/снег) — позади объектов
+  const occ = WORLD3D.layer();                                   // 3D: рельсы, шпалы и готовые 3D-препятствия
   const items = [{ z: phantomLeft > 0 ? -99 : PLAYER_Z, k: 'p' }];   // в режиме фантома герой рисуется поверх объектов, сквозь которые идёт
   // Сторож на Z < 0 ближе к камере, чем игрок, поэтому при сортировке «от дальних к ближним»
   // он рисуется ПОСЛЕ игрока (поверх него), а не под ним.
@@ -8476,12 +9153,15 @@ function draw() {
   for (const k of pickups) items.push({ z: k.z, k: 'u', pk: k });
   items.sort((a, b) => b.z - a.z);                // от дальних к ближним
   for (const it of items) {
+    const cut = occ && occ.length ? WORLD3D.cover(occ, it.z, itemBox(it)) : null, hidden = !!cut && cut.length > 0;
+    if (hidden) { ctx.save(); WORLD3D.clip(cut); }               // предмет стоит дальше 3D-предмета — тот его закрывает
     if (it.k === 'p') { if (phantomLeft > 0 && state === 'playing') { ctx.save(); ctx.globalAlpha = 0.5 + (phantomLeft < 1 ? 0.2 * Math.sin(runTime * 20) : 0); drawPlayer(); ctx.restore(); } else drawPlayer(); }
     else if (it.k === 'g') drawGuard();
     else if (it.k === 'o') drawObstacle(it.o);
     else if (it.k === 'u') drawPickup(it.pk);
     else if (it.k === 'f') drawCoinFx(it.f);
     else drawCoin(it.c);
+    if (hidden) ctx.restore();
   }
   drawSeasonAir();
   drawWeather();
@@ -9255,7 +9935,7 @@ function snapshot() {
 }
 
 window.__game = {
-  E, drawBuilding, drawTrain, bSpec, drawTracks, drawWires, drawRailside,
+  E, drawBuilding, drawTrain, bSpec, drawTracks, drawWires, drawRailside, WORLD3D,
   STYLE_LOOKS, STYLE_NAMES, STYLE_PRICES, styleList, buyStyle, equipStyle, outfitFor, openSkins, paintHero, drawHero, HERO3D,
   WX, weatherStep, drawWeather, drawFarTrain, drawObstacle, drawLowBarrier, drawHighBarrier, MISSION_POOL, makeMissions, ensureMissions, missionsOnRun, missionTick, renderMissions, dayKey, setQuality, cycleQuality, exportSave, parseSaveCode, uiIcon, uiArtTick, syncUiFx, get uiArt() { return uiArt; }, get envQ() { return envQ; }, set envQ(v) { envQ = v; }, get wxForce() { return wxForce; }, set wxForce(v) { wxForce = v; }, get missionFresh() { return missionFresh; },
   parts, partStep, partDraw, partCount, snowCap, snowRoad, drawSeasonAir, drawSeasonBanner, seasonCap, seasonAt, seasonFrame, SS, SW, SC, SEASONS, SEASON_TIME, SEASON_BLEND, SEASON_BANNER, PKIND, get seasonT() { return seasonT; }, set seasonT(v) { seasonT = v; }, get dayT() { return dayT; }, set dayT(v) { dayT = v; }, DS, DW, DL, dayAt, TOD, DAY_NAMES, drawDayBanner, drawDayIndicator, drawLamp, drawNightPools, DAY_CYCLE, DAY_BLEND, DAY_BANNER, DAY_MORNING, DAY_DAY, DAY_SUNSET, DAY_NIGHT, draw, resize,
