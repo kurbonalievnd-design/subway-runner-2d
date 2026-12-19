@@ -1614,6 +1614,7 @@ function seasonFrame() {
   const cl0 = [0, 0, 0, 0], cl1 = [0, 0, 0, 0], sc = [0, 0, 0];
   for (let d = 0; d < 4; d++) for (let q = 0; q < 4; q++) { cl0[q] += DW[d] * TOD[d].cloud[0][q]; cl1[q] += DW[d] * TOD[d].cloud[1][q]; if (q < 3) sc[q] += DW[d] * TOD[d].sun[q]; }
   SC.cloud0 = cssCA(cl0, cl0[3]); SC.cloud1 = cssCA(cl1, cl1[3]); DL.sunCol = cssC(sc);
+  SC.cloudRGB = [cl0.slice(0, 3), cl1.slice(0, 3)]; SC.cloudA = [cl0[3], cl1[3]];   // то же числами — для 3D-облаков
 }
 
 /* ---- Единая система частиц: лепестки (весна), пыльца (лето), листья (осень), снег (зима) ----
@@ -1877,7 +1878,14 @@ function drawSeasonAir() {
 const STAR_N = 72, starX = new Float32Array(STAR_N), starY = new Float32Array(STAR_N), starR = new Float32Array(STAR_N);
 for (let i = 0; i < STAR_N; i++) { starX[i] = hash(i * 7 + 3); starY[i] = Math.pow(hash(i * 11 + 5), 0.85); starR[i] = 0.5 + hash(i * 13 + 1) * 0.9; }
 const CLOUD_N = 6;
+// где сейчас облако i и какого оно размера: [x, y, r] — общее для плоских и 3D-облаков
+function cloudAt(i) {
+  const sp = 3 + hash(i * 5 + 2) * 4;
+  return [((hash(i * 17 + 9) * (W + 360) + partT * sp * (W / 1000)) % (W + 360)) - 180, horizonY * (0.1 + 0.55 * hash(i * 19 + 4)), H * (0.03 + 0.03 * hash(i * 23 + 6))];
+}
 function drawSky() {
+  HERO3D.treeFrame();                                              // за кадр обновляется не больше одной устаревшей 3D-картинки: сначала облака, потом деревья
+  const soft = WORLD3D.on() && HERO3D.skyReady();                  // 3D-облака; на НИЗКОЙ графике и без WebGL — плоские, как раньше
   const g = ctx.createLinearGradient(0, 0, 0, horizonY);
   g.addColorStop(0, SC.sky0); g.addColorStop(0.55, SC.sky1); g.addColorStop(0.85, SC.sky2); g.addColorStop(1, SC.sky3);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, horizonY + 1);
@@ -1901,10 +1909,10 @@ function drawSky() {
     ctx.fill(); ctx.globalAlpha = 1;
   }
   const cw = SC.cloud0;                                            // облака: белые днём, золотые утром, розово-фиолетовые на закате, тёмно-синие ночью
-  for (let q = 0; q < 2; q++) {
+  for (let q = 0; !soft && q < 2; q++) {
     ctx.fillStyle = q ? SC.cloud1 : cw; ctx.beginPath();
     for (let i = q; i < CLOUD_N; i += 2) {
-      const sp = 3 + hash(i * 5 + 2) * 4, x = ((hash(i * 17 + 9) * (W + 360) + partT * sp * (W / 1000)) % (W + 360)) - 180, y = horizonY * (0.1 + 0.55 * hash(i * 19 + 4)), r = H * (0.03 + 0.03 * hash(i * 23 + 6));
+      const [x, y, r] = cloudAt(i);
       ctx.moveTo(x + r * 2.2, y); ctx.ellipse(x, y, r * 2.2, r * 0.7, 0, 0, 6.2832);
       ctx.moveTo(x - r * 0.4 + r * 1.2, y - r * 0.45); ctx.ellipse(x - r * 0.4, y - r * 0.45, r * 1.2, r * 0.75, 0, 0, 6.2832);
       ctx.moveTo(x + r * 0.9 + r * 0.95, y - r * 0.3); ctx.ellipse(x + r * 0.9, y - r * 0.3, r * 0.95, r * 0.6, 0, 0, 6.2832);
@@ -1930,6 +1938,14 @@ function drawSky() {
     ctx.moveTo(DL.moonX + rm * 0.3 + rm * 0.15, DL.moonY + rm * 0.25); ctx.arc(DL.moonX + rm * 0.3, DL.moonY + rm * 0.25, rm * 0.15, 0, 6.2832);
     ctx.moveTo(DL.moonX + rm * 0.12 + rm * 0.1, DL.moonY - rm * 0.4); ctx.arc(DL.moonX + rm * 0.12, DL.moonY - rm * 0.4, rm * 0.1, 0, 6.2832);
     ctx.fill(); ctx.globalAlpha = 1;
+  }
+  if (soft) {                                                      // 3D-облака плывут перед солнцем и луной; ночью они прозрачнее
+    for (let i = 0; i < CLOUD_N; i++) {
+      const [x, y, r] = cloudAt(i);
+      ctx.globalAlpha = Math.min(0.96, SC.cloudA[i % 2] * 1.55);
+      HERO3D.cloud(ctx, x, y, r, i, SC.cloudRGB[i % 2]);
+    }
+    ctx.globalAlpha = 1;
   }
   const gg = ctx.createLinearGradient(0, horizonY, 0, H);          // земля вокруг путей: трава / сухая трава / снег
   gg.addColorStop(0, SC.gnd0); gg.addColorStop(0.5, SC.gnd1); gg.addColorStop(1, SC.gnd2);
@@ -2836,7 +2852,6 @@ function drawRailside(i, z, phase) {
 
 function drawScenery() {
   if (E.B.length === 0) seasonFrame();                      // палитры окружения собираются в seasonFrame (в игре он уже вызван в draw)
-  HERO3D.treeFrame();
   const i0 = Math.floor((scroll + Z_MIN) / 7), i1 = Math.ceil((scroll + FAR) / 7), ib = Math.floor((scroll + NEAR_B) / 7);
   for (let i = i1; i >= ib; i--) {
     const z = i * 7 - scroll;
@@ -8182,7 +8197,7 @@ const HERO3D = (() => {
      Крона и ствол — 3D-модели, из которых делаются картинки; на игровом холсте деревья рисуются этими картинками на прежних
      местах, поэтому дома и ограждения закрывают их как раньше. Цвета берутся из сезона и времени суток: когда они меняются,
      картинки обновляются по одной за кадр. */
-  const TREE = { hw: 1.5, hh: 1.45, w: 384, h: 372, tilt: 0.16 }, STEM = { hw: 0.3, hh: 1.05, w: 64, h: 224, tilt: 0 };
+  const TREE = { hw: 1.5, hh: 1.45, w: 384, h: 372, tilt: 0.16, mip: 3 }, STEM = { hw: 0.3, hh: 1.05, w: 64, h: 224, tilt: 0 };
   // крупные шары кроны [x, y, z, радиус]; контур как у плоского дерева: середина, два боковых «облака» и макушка
   const CROWN = [[0, 0.04, 0, 0.83], [-0.7, -0.18, 0.02, 0.62], [0.72, -0.2, -0.06, 0.6], [0.08, 0.46, -0.04, 0.6], [-0.18, -0.22, 0.4, 0.56], [0.22, 0.02, -0.46, 0.6], [-0.48, 0.3, 0.14, 0.48], [0.56, 0.24, 0.18, 0.46], [0.04, -0.5, 0.04, 0.55]];
   const hexOf = (c) => '#' + c.map((q) => (256 + Math.max(0, Math.min(255, Math.round(q)))).toString(16).slice(1)).join('');
@@ -8228,21 +8243,23 @@ const HERO3D = (() => {
   function treeSlot(name, key, d, parts) {
     let s = treeSlots[name];
     if (s && (s.key === key || treeBudget <= 0)) return s;    // пока не очередь — рисуется прежняя картинка
-    if (s) treeBudget--; else s = treeSlots[name] = { pic: document.createElement('canvas'), small: d === TREE ? document.createElement('canvas') : null, tiny: d === TREE ? document.createElement('canvas') : null };
+    if (s) treeBudget--; else s = treeSlots[name] = { pic: document.createElement('canvas'), small: d.mip ? document.createElement('canvas') : null, tiny: d === TREE ? document.createElement('canvas') : null };
     const mesh = baked(parts().map((p) => (p.at ? p : Object.assign(p, { at: M4.id() }))));
     if (cv.width < d.w || cv.height < d.h) { cv.width = Math.max(cv.width, d.w); cv.height = Math.max(cv.height, d.h); }
-    sizes.tree = { pw: d.w, ph: d.h, at: performance.now() };
+    sizes[d === CLOUD ? 'cloud' : 'tree'] = { pw: d.w, ph: d.h, at: performance.now() };
     const n = 1 / DIST;
     gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
     gl.uniformMatrix4fv(loc.uVP, false, M4.mul(M4.frustum(-d.hw * n, d.hw * n, -d.hh * n, d.hh * n, 1, DIST + 3), M4.T(0, 0, -DIST)));
-    gl.uniform3f(loc.uEye, 0, 0, DIST); gl.uniform1i(loc.uTex, 0); gl.uniform1f(loc.uLift, 0);
+    gl.uniform3f(loc.uEye, 0, 0, DIST); gl.uniform1i(loc.uTex, 0); gl.uniform1f(loc.uLift, d.lift || 0);
     gl.disable(gl.CULL_FACE); pass([[mesh, M4.RX(d.tilt)]], false);
+    gl.uniform1f(loc.uLift, 0);
     release({ mesh });
     const copy = (c, w, h, src, sx, sy) => { c.width = w; c.height = h; c.getContext('2d').drawImage(src, sx, sy, d.w, d.h, 0, 0, w, h); };
     copy(s.pic, d.w, d.h, cv, 0, cv.height - d.h);
-    if (s.small) {                                             // для дальних деревьев — уменьшенные копии, чтобы не рябило
-      s.small.width = d.w / 3; s.small.height = d.h / 3; s.small.getContext('2d').drawImage(s.pic, 0, 0, d.w, d.h, 0, 0, d.w / 3, d.h / 3);
-      s.tiny.width = d.w / 8; s.tiny.height = Math.round(d.h / 8); s.tiny.getContext('2d').drawImage(s.small, 0, 0, d.w / 3, d.h / 3, 0, 0, s.tiny.width, s.tiny.height);
+    if (s.small) {                                             // для дальних деревьев и мелких облаков — уменьшенные копии, чтобы не рябило
+      const k = d.mip;
+      s.small.width = d.w / k; s.small.height = d.h / k; s.small.getContext('2d').drawImage(s.pic, 0, 0, d.w, d.h, 0, 0, d.w / k, d.h / k);
+      if (s.tiny) { s.tiny.width = d.w / 8; s.tiny.height = Math.round(d.h / 8); s.tiny.getContext('2d').drawImage(s.small, 0, 0, d.w / k, d.h / k, 0, 0, s.tiny.width, s.tiny.height); }
     }
     s.key = key;
     return s;
@@ -8266,7 +8283,41 @@ const HERO3D = (() => {
       return true;
     } catch (err) { treeBroken = true; return false; }
   }
-  const treeStats = () => ({ broken: treeBroken, keys: Object.keys(treeSlots).map((n) => n + '=' + treeSlots[n].key) });
+  const slotKeys = (cloudy) => Object.keys(treeSlots).filter((n) => n.startsWith('cloud:') === cloudy).map((n) => n + '=' + treeSlots[n].key);
+  const treeStats = () => ({ broken: treeBroken, keys: slotKeys(false) });
+
+  /* ---------- облака ----------
+     Пышные облака из шаров: такие же картинки, как у деревьев. Цвет берётся из времени суток; форм три, оттенков два.
+     uLift подсвечивает низ, чтобы облако не выглядело грязным снизу; камера смотрит на них чуть снизу. */
+  const CLOUD = { hw: 2.6, hh: 1.25, w: 400, h: 192, tilt: -0.08, lift: 0.55, mip: 2 };
+  // шары [x, y, z, радиусы по x, y, z] в долях «радиуса» плоского облака, отсчёт от его середины
+  const PUFFS = [
+    [[0, -0.36, 0, 1.6, 0.56, 0.8], [-1.5, -0.4, 0.05, 0.64, 0.5, 0.55], [1.52, -0.42, 0, 0.66, 0.46, 0.55], [-0.42, 0.24, 0, 0.82, 0.8, 0.75], [0.74, 0.06, 0.05, 0.68, 0.64, 0.62],
+      [-1.12, -0.06, 0.15, 0.54, 0.5, 0.5], [0.16, -0.22, 0.55, 0.66, 0.56, 0.5], [-0.78, -0.4, 0.5, 0.5, 0.44, 0.45], [1.1, -0.36, 0.42, 0.5, 0.42, 0.42], [0.3, 0.06, -0.52, 0.66, 0.62, 0.55]],
+    [[0, -0.38, 0, 1.7, 0.52, 0.8], [-1.55, -0.44, 0, 0.58, 0.44, 0.5], [1.45, -0.36, 0.05, 0.72, 0.56, 0.6], [0.5, 0.2, 0, 0.86, 0.82, 0.75], [-0.62, 0.02, 0.05, 0.7, 0.62, 0.65],
+      [1.2, -0.02, -0.2, 0.52, 0.5, 0.48], [-0.1, -0.24, 0.55, 0.62, 0.52, 0.5], [0.85, -0.38, 0.48, 0.54, 0.44, 0.44], [-1.05, -0.38, 0.42, 0.52, 0.42, 0.42], [-0.2, 0.08, -0.52, 0.66, 0.6, 0.55]],
+    [[0, -0.38, 0, 1.58, 0.54, 0.8], [-1.52, -0.38, 0, 0.66, 0.54, 0.55], [1.54, -0.44, 0, 0.62, 0.44, 0.52], [-0.9, 0.04, 0.02, 0.66, 0.66, 0.6], [0.08, 0.28, -0.05, 0.76, 0.76, 0.7],
+      [0.98, 0, 0.05, 0.62, 0.62, 0.56], [-0.42, -0.26, 0.55, 0.6, 0.5, 0.48], [0.6, -0.3, 0.52, 0.58, 0.48, 0.46], [0.2, -0.1, -0.55, 0.7, 0.6, 0.55]],
+  ];
+  // o: shape — 0, 1 или 2; color — [r, g, b]
+  function cloudParts(o) {
+    const mid = hexOf(o.color), light = hexOf(blend2(o.color, [255, 255, 250], 0.14)), shade = hexOf(blend2(o.color, [96, 122, 178], 0.12));
+    return PUFFS[o.shape].map(([x, y, z, rx, ry, rz]) => part(blob(rx, ry, rz, 1, 1, 22, 14), y > 0 ? light : y < -0.3 && z < 0.3 ? shade : mid, 0, M4.T(x, y - 0.25, z), false));
+  }
+  let cloudBroken = false;
+  const skyReady = () => { if (failed || cloudBroken) return false; if (!gl) start(); return !failed && !dead && !gl.isContextLost(); };
+  // облако номер i на холсте g: (x, y) и r — те же, что у плоского; color — цвет из времени суток. Вернёт false — нарисовать не вышло.
+  function cloud(g, x, y, r, i, color) {
+    if (!skyReady()) return false;
+    try {
+      const shape = i % 3, rgbStep = color.map((c) => Math.min(255, Math.round(c / 8) * 8));
+      const s = treeSlot('cloud:' + shape + ':' + (i % 2), String(rgbStep), CLOUD, () => cloudParts({ shape, color: rgbStep }));
+      const w = 2 * CLOUD.hw * r, h = 2 * CLOUD.hh * r;
+      g.drawImage(w <= CLOUD.w / 2 ? s.small : s.pic, x - w / 2, y - 0.25 * r - h / 2, w, h);
+      return true;
+    } catch (err) { cloudBroken = true; return false; }
+  }
+  const cloudStats = () => ({ broken: cloudBroken, keys: slotKeys(true) });
 
   /* ---------- кадр ---------- */
   function pass(list, line) {
@@ -8377,7 +8428,7 @@ const HERO3D = (() => {
     return true;
   }
 
-  return { draw, wants, guard, guardPose, item, dome: shieldDome, tree, treeFrame, treeKind, treeParts, treeStats, boxes: BOXES, blend, rollTurn, kit: { M4, chain }, get ready(){ return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
+  return { draw, wants, guard, guardPose, item, dome: shieldDome, tree, treeFrame, treeKind, treeParts, treeStats, cloud, cloudParts, cloudStats, skyReady, boxes: BOXES, blend, rollTurn, kit: { M4, chain }, get ready(){ return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
 })();
 
 /* ================= 3D-мир, пробный этап: рельсы со шпалами, пассажирский поезд, дорожное ограждение =================
