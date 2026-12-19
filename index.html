@@ -351,7 +351,7 @@
       <div class="row" data-item data-act="volume"><span class="ic" data-ic="spark"></span><div class="lb"><b>ЗВУКОВЫЕ ЭФФЕКТЫ</b><small>Монеты и приземление<span class="kb"> · ← → меняют громкость</span></small></div><input type="range" id="vol" min="0" max="100" step="5" value="100" tabindex="-1"><span class="val" id="volVal">100%</span></div>
       <div class="row" data-item data-act="quality"><span class="ic" data-ic="chip"></span><div class="lb"><b>ГРАФИКА</b><small>АВТО подстраивает детали под скорость кадров<span class="kb"> · ← → или Enter меняют</span></small></div><span class="val" id="qualVal">АВТО</span></div>
       <div class="sub">УПРАВЛЕНИЕ В ИГРЕ</div>
-      <div class="ctl"><span class="kb"><kbd>←</kbd> <kbd>→</kbd></span><span class="kb">смена дорожки</span><span class="kb"><kbd>↑</kbd></span><span class="kb">прыжок (через барьеры)</span><span class="kb"><kbd>↓</kbd></span><span class="kb">подкат (под перекладинами)</span><span class="kb"><kbd>Tab</kbd></span><span class="kb">пауза / продолжить</span><span class="kb"><kbd>M</kbd></span><span class="kb">музыка и звуки вкл / выкл</span><span>Свайп</span><span>на телефоне: влево / вправо — дорожка, вверх — прыжок, вниз — подкат</span></div>
+      <div class="ctl"><span class="kb"><kbd>←</kbd> <kbd>→</kbd></span><span class="kb">смена дорожки</span><span class="kb"><kbd>↑</kbd></span><span class="kb">прыжок (через барьеры)</span><span class="kb"><kbd>↓</kbd></span><span class="kb">кувырок (под перекладинами)</span><span class="kb"><kbd>Tab</kbd></span><span class="kb">пауза / продолжить</span><span class="kb"><kbd>M</kbd></span><span class="kb">музыка и звуки вкл / выкл</span><span>Свайп</span><span>на телефоне: влево / вправо — дорожка, вверх — прыжок, вниз — кувырок</span></div>
       <div class="help">Поезда стоят на месте — их нужно объезжать. Гарри бежит за тобой в начале и после удара; ударишься при нём — игра окончена.</div>
       <div class="sub data">ДАННЫЕ</div>
       <div class="dgrid">
@@ -382,7 +382,7 @@ const SLIDE_COOLDOWN = 0.8;      // пауза после подката: сле
 const TRAIN_FADE_T = 0.45, TRAIN_FADE_DONE = 0.05, TRAIN_FADE_MAX = 0.7;   // высокий поезд рядом бледнеет за 0.45 с до того, как его нос поравняется с героем (до 30% непрозрачности)
 const START_SPEED = 14, MAX_SPEED = 34, ACCEL = 0.2;
 const BARRIER_H = 0.6;           // высота низкого барьера
-// Перекладина — «ворота»: пролезть можно только в подкате (спрайт в подкате ниже 0.70, нижняя балка с 0.78),
+// Перекладина — «ворота»: пролезть можно только кувырком (в коде он — sliding; герой в нём ниже 0.78 — нижней балки),
 // а верхняя балка не даёт «пролететь» над ней в прыжке (в прыжке голова оказывается на уровне 1.9+).
 const BAR_BOTTOM = 0.78, BAR_TOP = 1.1, GATE_LO = 1.9, GATE_HI = 2.2;
 // Горизонтальные размеры для столкновений (в дорожках): полуширина игрока (торс) и препятствия
@@ -5345,6 +5345,58 @@ function heroPainter(g, x, fy, u, base) {
   return k;
 }
 
+// Кувырок плоского героя: клубок перекатывается вперёд — по нему снизу вверх бегут куртка и брюки, а голова,
+// ботинки и руки ходят по кругу (то перед клубком, то за ним). p — плоский «карандаш» героя, roll — ход кувырка 0..1.
+function rollHero(g, x, fy, u, p, Lk, o, cTop, cLeg, roll) {
+  const C = 0.29, R = 0.28, PI = Math.PI, a = HERO3D.rollTurn(roll), S = Lk.shoe || {};
+  const norm = (v) => v - 2 * PI * Math.round(v / (2 * PI));
+  // место на клубке: угол от макушки клубка вперёд (от камеры); near > 0 — ближе к камере
+  const at = (angle, r) => ({ y: C + r * Math.cos(angle + a), near: -Math.sin(angle + a), up: Math.cos(angle + a) });
+  const head = at(0.45, 0.22), shoes = at(2.6, 0.25), hands = at(1.5, 0.22);
+  const drawHead = () => {
+    const h = heroPainter(g, x, fy, u, { o, sl: true, sw: 0, t: p.t, hy: head.y, hrx: p.hrx, hry: p.hry, T: p.T, tw: p.tw, lw: p.lw, aw: p.aw });
+    const py = fy - head.y * u;
+    g.save(); g.translate(x, py); g.scale(0.82, head.up < -0.2 ? -0.74 : 0.74); g.translate(-x, -py);   // внизу клубка голова вверх тормашками; высокие короны прижаты
+    h.C(-h.hrx - 0.006, head.y - 0.015, 0.034, o.skin); h.C(h.hrx + 0.006, head.y - 0.015, 0.034, o.skin);
+    h.E(0, head.y, h.hrx, h.hry, o.skin);
+    if (Lk.head) Lk.head(h);
+    if (Lk.late) Lk.late(h);
+    g.restore();
+  };
+  const drawShoes = () => {
+    for (const s of [-1, 1]) {
+      p.R(s * 0.11 - 0.058, shoes.up > 0 ? shoes.y : shoes.y + 0.14, 0.116, 0.14, 0.05, 'rgba(0,0,0,0.3)');   // контур ноги, чтобы она читалась на клубке
+      p.R(s * 0.11 - 0.048, shoes.up > 0 ? shoes.y : shoes.y + 0.13, 0.096, 0.13, 0.042, cLeg);
+      p.R(s * 0.11 - 0.065, shoes.y + 0.045, 0.13, 0.09, 0.035, S.up || '#222');
+      p.R(s * 0.11 - 0.065, shoes.up > 0 ? shoes.y + 0.065 : shoes.y - 0.035, 0.13, 0.032, 0.014, S.sole || '#eee');   // наверху видны подошвой вверх
+    }
+  };
+  const drawArms = () => {                                     // руки обхватывают клубок по бокам — видны с обеих сторон
+    for (const s of [-1, 1]) {
+      p.R(s * 0.27 - 0.062, hands.y + 0.1, 0.124, 0.2, 0.06, 'rgba(0,0,0,0.3)');
+      p.R(s * 0.27 - 0.05, hands.y + 0.09, 0.1, 0.18, 0.048, Lk.sleeve ? Lk.sleeve(p, s) : cTop);
+      p.C(s * 0.265, hands.y - 0.07, 0.042, Lk.glove || o.skin);
+    }
+  };
+  const parts = [[head, drawHead], [shoes, drawShoes]];
+  for (const [place, draw] of parts) if (place.near <= 0) draw();
+  // сам клубок: полосы, граница куртки и брюк поворачивается вместе с телом
+  const cuts = [C - R, C + R];
+  for (const edge of [-1.75, 1.6]) { const v = norm(edge + a); if (v < 0) cuts.push(C + R * Math.cos(v)); }
+  cuts.sort((m, n) => m - n);
+  const half = (y) => 1.05 * Math.sqrt(Math.max(0, R * R - (y - C) * (y - C)));
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const lo = cuts[i], hi = cuts[i + 1], mid = (lo + hi) / 2, body = norm(-Math.acos(Math.max(-1, Math.min(1, (mid - C) / R))) - a), left = [], right = [];
+    for (let j = 0; j <= 8; j++) { const y = lo + (hi - lo) * j / 8, w = half(y); left.push(-w, y); right.unshift(w, y); }
+    p.P(left.concat(right), body > -1.75 && body < 1.6 ? cTop : cLeg);
+    if (!(body > -1.75 && body < 1.6)) p.R(-0.008, hi - 0.015, 0.016, Math.max(0, hi - lo - 0.03), 0.006, 'rgba(0,0,0,0.25)');   // шов между штанинами
+    if (i) p.R(-half(lo), lo + 0.012, half(lo) * 2, 0.024, 0.012, 'rgba(0,0,0,0.22)');   // пояс на стыке
+  }
+  p.E(0, C + 0.19, 0.16, 0.05, 'rgba(255,255,255,0.13)'); p.E(0, C - 0.2, 0.19, 0.055, 'rgba(0,0,0,0.14)');   // объём клубка
+  for (const [place, draw] of parts) if (place.near > 0) draw();
+  drawArms();
+}
+
 function paintHero(g, x, fy, u, o, pose) {
   const Lk = (o.style && STYLE_LOOKS[o.id] && STYLE_LOOKS[o.id][o.style]) || LOOKS[o.id] || LOOKS.denver, sl = !!pose.slide, sw = pose.sw || 0, t = pose.t || 0, PI2 = Math.PI * 2;
   const cTop = Lk.top || o.torso, cLeg = Lk.legs || o.pants;                 // у скина свои цвета верха и брюк
@@ -5384,16 +5436,9 @@ function paintHero(g, x, fy, u, o, pose) {
       if (Lk.arm) Lk.arm(k, x0, top);
     }
   } else {
-    // подкат: торс лёжа, ноги полоской, ботинки по краям
-    const S = Lk.shoe || {};
-    k.R(-0.3, 0.13, 0.27, 0.12, 0.04, cLeg); k.R(0.03, 0.13, 0.27, 0.12, 0.04, cLeg);
-    if (Lk.pstripe) k.R(-0.3, 0.075, 0.6, 0.02, 0, Lk.pstripe);
-    k.R(-0.35, 0.095, 0.15, 0.095, 0.04, S.up || '#222'); k.R(0.2, 0.095, 0.15, 0.095, 0.04, S.up || '#222');
-    k.R(-0.35, 0.03, 0.15, 0.03, 0.015, S.sole || '#eee'); k.R(0.2, 0.03, 0.15, 0.03, 0.015, S.sole || '#eee');
-    k.R(T.l, T.top, 0.8, 0.3, 0.12, cTop);
-    k.R(T.l + 0.04, T.top - 0.003, 0.72, 0.03, 0.02, 'rgba(255,255,255,0.14)');
-    if (Lk.body) Lk.body(k);
-    for (const s of [-1, 1]) { k.R(s < 0 ? -0.47 : 0.37, 0.33, 0.1, 0.17, 0.04, Lk.sleeve ? Lk.sleeve(k, s) : cTop); k.R(s < 0 ? -0.46 : 0.38, 0.19, 0.08, 0.08, 0.03, Lk.glove || o.skin); }
+    rollHero(g, x, fy, u, k, Lk, o, cTop, cLeg, pose.roll);   // кувырок
+    if (Lk.alpha) g.restore();
+    return;
   }
   // шея, уши, голова
   k.R(-0.055, hy + 0.02, 0.11, 0.14, 0.03, o.skin); k.E(0, hy - 0.105, 0.065, 0.026, 'rgba(0,0,0,0.16)');
@@ -5413,17 +5458,18 @@ const HERO3D = (() => {
   const PI = Math.PI, TAU = Math.PI * 2;
   // Окно вокруг героя в единицах игры (0, 0 — между стопами). Время копирования 3D-картинки на игровой холст растёт с размером
   // всего 3D-холста, поэтому окно тесное и своё для каждой позы; full — на время перехода в подкат и обратно.
-  const BOXES = { run: { x0: -0.7, x1: 0.7, y0: -0.22, y1: 1.55 }, slide: { x0: -1, x1: 1, y0: -0.45, y1: 1.0 }, full: { x0: -1, x1: 1, y0: -0.45, y1: 1.55 } };
+  const BOXES = { run: { x0: -0.7, x1: 0.7, y0: -0.22, y1: 1.55 }, slide: { x0: -1, x1: 1, y0: -0.45, y1: 1.0 }, full: { x0: -1, x1: 1, y0: -0.45, y1: 1.55 } };   // slide — это кувырок
   const DIST = 7;                                             // расстояние камеры до героя
   let cv = null, gl = null, dead = false, failed = false, loc = null, KITS = {};   // KITS — собранные модели по образам (по мере надобности)
   const blend = { idle: 0, run: 1, jump: 0, slide: 0 };
-  let liveT = -1, menuAt = -1e9;
+  let liveT = -1, menuAt = -1e9, spin = 0;                     // spin — на сколько сейчас повёрнут кувыркающийся герой в забеге
 
   /* ---------- математика ---------- */
   const M4 = {
     id() { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
     mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; },
     T(x, y, z) { const m = M4.id(); m[12] = x; m[13] = y; m[14] = z; return m; },
+    S(x, y, z) { const m = M4.id(); m[0] = x; m[5] = y; m[10] = z; return m; },
     RX(a) { const m = M4.id(), c = Math.cos(a), s = Math.sin(a); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; },
     RY(a) { const m = M4.id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
     RZ(a) { const m = M4.id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; },
@@ -5547,7 +5593,15 @@ const HERO3D = (() => {
   }
   function upload(m, col, lineCount) {
     const buf = (data, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
-    return { p: buf(new Float32Array(m.pos)), n: buf(new Float32Array(m.nrm)), t: buf(new Float32Array(m.uv)), c: buf(new Float32Array(col)), i: buf(new Uint16Array(m.idx), gl.ELEMENT_ARRAY_BUFFER), count: m.idx.length, line: lineCount };
+    return { p: buf(new Float32Array(m.pos)), n: buf(new Float32Array(m.nrm)), t: buf(new Float32Array(m.uv)), c: buf(new Float32Array(col)), i: buf(new Uint16Array(m.idx), gl.ELEMENT_ARRAY_BUFFER), count: m.idx.length, line: lineCount, tips: tips(m.pos) };
+  }
+  // крайние точки сетки по 26 направлениям — по ним кувырок находит землю, макушку и свою середину
+  const WAYS = [];
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) WAYS.push([x, y, z]);
+  function tips(pos) {
+    const far = WAYS.map(() => -Infinity), at = WAYS.map(() => 0);
+    for (let i = 0; i < pos.length; i += 3) for (let w = 0; w < WAYS.length; w++) { const v = pos[i] * WAYS[w][0] + pos[i + 1] * WAYS[w][1] + pos[i + 2] * WAYS[w][2]; if (v > far[w]) { far[w] = v; at[w] = i; } }
+    return [...new Set(at)].map((i) => [pos[i], pos[i + 1], pos[i + 2]]);
   }
   // сетка с одной картинкой (туловище, голова, штанины)
   function textured(m, tex, gloss) {
@@ -7712,10 +7766,36 @@ const HERO3D = (() => {
       const w = 0.08 * Math.sin(t * 9);
       return { hip: 0.47, air: 0, lean: -0.1, twist: 0.08, hx: 0.08, hy: -0.05, th: [1.0 + w, 0.15 - w], kn: [1.7, 1.0], ax: [0.9, -0.35], az: [-0.75, 0.85], el: [0.9, 0.7], ground: 0, turn: 0, cape: -0.55 - 0.08 * Math.sin(t * 9), capeLen: 1 };
     },
-    slide() {                                                 // не выше подкатного хитбокса; боком, чтобы сзади читалось
-      return { hip: 0.19, air: 0, lean: 1.14, twist: -0.1, hx: -0.82, hy: 0.05, th: [1.62, 1.92], kn: [0.1, 1.12], ax: [-1.3, 0.35], az: [-0.62, 0.7], el: [0.5, 1.0], ground: 0, turn: 0.95, cape: -0.12, capeLen: 0.5 };
+    slide() {                                                 // кувырок: клубок — колени к груди, спина вперёд, голова втянута (tuck)
+      return { hip: 0.3, air: 0, lean: -1.25, twist: 0, hx: -0.75, hy: 0, th: [2.1, 2.0], kn: [2.35, 2.25], ax: [1.05, 1.05], az: [-0.16, 0.16], el: [1.35, 1.35], ground: 0, turn: 0.35, cape: -0.08, capeLen: 0.24, tuck: 1 };
     },
   };
+  // кувырок: на сколько повёрнут герой при ходе q (0..1) — полный оборот вперёд, в конце уже стоит прямо
+  function rollTurn(q) { const x = Math.max(0, Math.min(1, ((q || 0) - 0.03) / 0.89)); return TAU * (x + x * x * (3 - 2 * x)) / 2; }
+  const CLOTH = /^(cape|tail|skirt)/;                         // ткань и волосы не держат героя над землёй
+  // низ, верх, перед и зад фигуры по крайним точкам деталей; all — вместе с тканью
+  function extent(list, all) {
+    let y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [mesh, m, name] of list) {
+      if (!all && CLOTH.test(name)) continue;
+      for (const [a, b, c] of mesh.tips) {
+        const y = m[1] * a + m[5] * b + m[9] * c + m[13], z = m[2] * a + m[6] * b + m[10] * c + m[14];
+        if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+      }
+    }
+    return { y0, y1, z0, z1 };
+  }
+  const ROLL_TOP = 0.74;                                      // клубок не поднимается выше: нижняя балка перекладины на 0.78
+  // поворачивает собранную фигуру вокруг её середины и ставит на землю; w — насколько герой уже свернулся
+  function somersault(list, angle, w, yaw) {
+    const b = extent(list), cy = (b.y0 + b.y1) / 2, cz = (b.z0 + b.z1) / 2, k = 1 - 0.1 * w;
+    const turn = chain(M4.T(0, cy, 0), M4.RX(-angle), M4.S(k, k, k), M4.T(0, -cy, -cz * w));
+    const turned = list.map(([mesh, m, name]) => [mesh, M4.mul(turn, m), name]);
+    const all = extent(turned, true), low = Math.min(extent(turned).y0, all.y0 + 0.07), tall = all.y1 - low;   // ткань уходит под дорогу лишь чуть-чуть
+    const press = 1 - w * (1 - Math.min(1, ROLL_TOP / tall));  // короны и доспехи не должны задевать балку — клубок чуть сплющивается
+    const set = chain(M4.RY(yaw), M4.S(1, press, 1), M4.T(0, -low * w, 0));
+    return turned.map(([mesh, m, name]) => [mesh, M4.mul(set, m), name]);
+  }
   function mix(weights, t) {
     let sum = 0; const out = {};
     for (const name in weights) {
@@ -7732,13 +7812,17 @@ const HERO3D = (() => {
     const only = () => ({ idle: 0, run: 0, jump: 0, slide: 0, [want]: 1 });
     if (!view.live) return only();
     const dt = (pose.t || 0) - liveT; liveT = pose.t || 0;
-    if (!(dt >= 0 && dt < 0.25)) Object.assign(blend, only());
-    else { const a = 1 - Math.exp(-dt / 0.045); for (const n in blend) blend[n] += ((n === want ? 1 : 0) - blend[n]) * a; }
+    if (!(dt >= 0 && dt < 0.25)) { Object.assign(blend, only()); spin = 0; }
+    else {
+      const a = 1 - Math.exp(-dt / 0.045); for (const n in blend) blend[n] += ((n === want ? 1 : 0) - blend[n]) * a;
+      if (spin && !pose.slide) { spin += ((spin < PI ? 0 : TAU) - spin) * a; if (spin < 0.03 || spin > TAU - 0.03) spin = 0; }   // кувырок прервали прыжком — быстро доворачиваем
+    }
+    if (pose.slide) spin = rollTurn(pose.roll);
     return blend;
   }
   // список «какая сетка и где» для героя в позе P
   function skeleton(MESH, H, P, rootM) {
-    const out = [], add = (name, m) => { if (MESH[name]) out.push([MESH[name], m]); };
+    const out = [], add = (name, m) => { if (MESH[name]) out.push([MESH[name], m, name]); };
     let hip = P.hip;
     if (P.ground > 0.01) { const low = Math.min(...[0, 1].map((i) => hip - L1 * Math.cos(P.th[i]) - L2 * Math.cos(P.th[i] - P.kn[i]))); hip += (ANKLE - low + P.air) * P.ground; }   // опорная нога всегда на земле
     const body = chain(rootM, M4.T(0, hip - 0.45, 0));
@@ -7762,10 +7846,11 @@ const HERO3D = (() => {
       const elbow = chain(sh, M4.T(0, -0.165, 0), M4.RX(P.el[i])), side = i ? 'R' : 'L';
       add('upper', sh); add('upper' + side, sh); add('fore', elbow); add('fore' + side, elbow);
     }
-    const head = chain(chest, M4.T(0, 0.91, 0), M4.RY(P.hy), M4.RX(P.hx), M4.T(0, 0.118, 0));
+    const tuck = P.tuck || 0;                                  // в кувырке голова втянута в плечи
+    const head = chain(chest, M4.T(0, 0.91 - 0.05 * tuck, 0), M4.RY(P.hy), M4.RX(P.hx), M4.T(0, 0.118 - 0.045 * tuck, 0));
     add('head', head); add('headGear', head);
-    add('tail', chain(head, M4.T(0, HRY - 0.016, 0.062), M4.RZ(P.twist * 1.6), M4.RX(P.cape * 0.9 + (H.mane || 0) * Math.max(0, -P.hx - 0.1))));   // длинные волосы в подкате ложатся на спину
-    add('skirt', chain(body, M4.T(0, 0.485, 0), M4.RX(P.lean * 0.35), fall, M4.T(0, -0.485, 0)));
+    add('tail', chain(head, M4.T(0, HRY - 0.016, 0.062), M4.RZ(P.twist * 1.6), M4.RX(P.cape * 0.9 + (H.mane || 0) * Math.max(0, -P.hx - 0.1) * (1 - tuck)), M4.S(1, 1 - 0.6 * tuck, 1)));   // в кувырке длинные волосы собраны
+    add('skirt', chain(body, M4.T(0, 0.485, 0), M4.RX(P.lean * 0.35), fall, M4.S(1 - 0.25 * tuck, 1, 1 - 0.25 * tuck), M4.T(0, -0.485, 0)));
     return out;
   }
 
@@ -8176,7 +8261,9 @@ const HERO3D = (() => {
     const P = mix(weights, pose.t || 0);
     const yaw = (v.spin ? (pose.t || 0) * 0.9 : v.yaw || 0) + (v.spin ? 0 : P.turn);
     const camX = -(v.lat || 0), camH = Math.max(0.9, v.camH == null ? 1.5 : v.camH);
-    const [pw, ph] = snapshot(skeleton(KITS[kit], HEROES[o.id], P, M4.RY(yaw)), 'hero', B, px, camX, camH, !!v.live);
+    const angle = v.live ? spin : pose.slide ? rollTurn(pose.roll) : 0;
+    const list = angle || weights.slide > 0.001 ? somersault(skeleton(KITS[kit], HEROES[o.id], P, M4.id()), angle, weights.slide, yaw) : skeleton(KITS[kit], HEROES[o.id], P, M4.RY(yaw));
+    const [pw, ph] = snapshot(list, 'hero', B, px, camX, camH, !!v.live);
     const look = key === 'original' ? LOOKS[o.id] : STYLE_LOOKS[o.id][key];   // свечение легендарного образа — позади героя
     const live = LIVE[kit];
     let brush = null;
@@ -8192,7 +8279,7 @@ const HERO3D = (() => {
     return true;
   }
 
-  return { draw, wants, guard, guardPose, item, dome: shieldDome, boxes: BOXES, blend, kit: { M4, chain }, get ready() { return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
+  return { draw, wants, guard, guardPose, item, dome: shieldDome, boxes: BOXES, blend, rollTurn, kit: { M4, chain }, get ready() { return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
 })();
 
 /* ================= 3D-мир, пробный этап: рельсы со шпалами, пассажирский поезд, дорожное ограждение =================
@@ -8968,7 +9055,7 @@ function drawPlayer() {
   const sq = state === 'playing' ? clamp01(1 - (runTime - player.landT) / 0.16) : 0;   // короткое «пружинистое» приземление: сплющивается и тут же распрямляется
   if (sq > 0) { ctx.save(); ctx.translate(p.x, fy); ctx.scale(1 + 0.12 * sq, 1 - 0.14 * sq); ctx.translate(-p.x, -fy); }
   const view = { live: true, lat: (p.x - cx) / u, camH: eyeH - player.y };     // 3D-герой смотрится с той же точки, что и дорога
-  if (player.sliding > 0) drawHero(ctx, p.x, fy, u, outfit, { slide: true, sw: 0, t: runTime }, view);
+  if (player.sliding > 0) drawHero(ctx, p.x, fy, u, outfit, { slide: true, roll: 1 - player.sliding / SLIDE_TIME, sw: 0, t: runTime }, view);   // roll — ход кувырка 0..1
   else drawHero(ctx, p.x, fy, u, outfit, { sw: player.onGround ? Math.sin(t * 16) : 0.6, air: !player.onGround, t: runTime }, view);
   if (sq > 0) ctx.restore();
   if (stumble > 0) {
