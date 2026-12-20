@@ -176,6 +176,9 @@
   #scr-settings .panel { scrollbar-width: thin; scrollbar-color: rgba(255,211,77,.5) transparent; }
   #scr-settings .panel::-webkit-scrollbar { width: 8px; } #scr-settings .panel::-webkit-scrollbar-thumb { background: rgba(255,211,77,.45); border-radius: 4px; }
 
+  .btn .bi { display: grid; place-items: center; width: 30px; height: 30px; flex: none; font-style: normal; }
+  .btn .bi canvas { display: block; }
+  #ui.flat .btn .bi canvas { display: none; }
   /* ===== ОБЪЁМНЫЕ ЭЛЕМЕНТЫ: тумблер, ползунок, полоски, клавиши (Задания и Настройки). Класс .flat (НИЗКАЯ графика) выключает весь блок ===== */
   #ui:not(.flat) .sw { background: linear-gradient(180deg, #1d2134, #343a55); box-shadow: inset 0 3px 5px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.08), 0 1px 0 rgba(255,255,255,.1); }
   #ui:not(.flat) .sw::after { background: radial-gradient(circle at 35% 28%, #fff 0, #f1f4ff 28%, #b9c1e0 72%, #8d96bb 100%); box-shadow: 0 3px 6px rgba(0,0,0,.55), inset 0 -2px 3px rgba(60,70,120,.3); }
@@ -189,6 +192,49 @@
   #ui:not(.flat) .mrow.done .bar2 i { background: linear-gradient(180deg, rgba(255,255,255,.6) 0, rgba(255,255,255,.16) 40%, rgba(0,0,0,.2) 100%), linear-gradient(90deg, #35c85a, #7dff9a); box-shadow: 0 0 10px rgba(107,226,125,.5); }
   #ui:not(.flat) .msum .seg i.on { background: linear-gradient(180deg, rgba(255,255,255,.6) 0, rgba(255,255,255,.16) 40%, rgba(0,0,0,.2) 100%), linear-gradient(90deg, #35c85a, #7dff9a); box-shadow: 0 0 10px rgba(107,226,125,.5); }
   #ui:not(.flat) #scr-settings kbd, #ui:not(.flat) #scr-missions kbd { margin: 0 3px 4px; padding: 3px 8px 4px; border: 0; border-radius: 7px; background: linear-gradient(180deg, #666f98 0%, #434a6e 100%); color: #f4f6ff; text-shadow: 0 1px 0 rgba(0,0,0,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -2px 0 rgba(0,0,0,.2), 0 3px 0 #1a1f38, 0 5px 7px rgba(0,0,0,.5); transform: translateY(-1px); }
+  /* главное меню: выпуклые кнопки-плиты, объёмный заголовок и 3D-значки */
+  #ui:not(.flat) .btn .bi canvas ~ svg { display: none; }
+  #ui:not(.flat) .menu { transform: perspective(900px) rotateY(9deg); transform-origin: left center; gap: clamp(10px, 1.9vh, 17px); }
+  #ui:not(.flat) .btn { clip-path: none; border-radius: 13px; border: 0; backdrop-filter: none; text-shadow: 0 1px 0 rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.45);
+       background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 48%), linear-gradient(180deg, #3b4472, #252c52);
+       box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.25), 0 1px 0 #1c2140, 0 2px 0 #191e39, 0 3px 0 #161a33, 0 4px 0 #13172d, 0 5px 0 #101427, 0 6px 0 #0d1021, 0 12px 18px rgba(0,0,0,.55); }
+  #ui:not(.flat) .btn.primary { background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,0) 48%), linear-gradient(180deg, #ff9c2e, #e96a0c);
+       box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(120,40,0,.35), 0 1px 0 #b8500a, 0 2px 0 #ab4908, 0 3px 0 #9e4207, 0 4px 0 #913b06, 0 5px 0 #843405, 0 6px 0 #772e04, 0 13px 20px rgba(0,0,0,.55); }
+  #ui:not(.flat) .btn.sel { transform: translateX(14px) translateY(-3px); background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0) 48%), linear-gradient(180deg, #ffb13d, #ff7a12);
+       box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(120,40,0,.35), 0 1px 0 #c65a0c, 0 2px 0 #b8500a, 0 3px 0 #ab4908, 0 4px 0 #9e4207, 0 5px 0 #913b06, 0 6px 0 #843405, 0 7px 0 #772e04, 0 8px 0 #6a2803, 0 18px 24px rgba(0,0,0,.55), 0 0 24px rgba(255,138,31,.45); }
+  #ui:not(.flat) .btn:active { transform: translateY(4px); }
+  #ui:not(.flat) .btn.sel::after { border-radius: 13px; }
+  #ui:not(.flat) h1 { filter: none; transform: perspective(700px) rotateY(12deg) rotateX(4deg); transform-origin: left center; }
+  #ui:not(.flat) h1 .w { text-shadow: 0 1px 0 #c3cbe8, 0 2px 0 #aab4da, 0 3px 0 #929dca, 0 4px 0 #7a86b8, 0 5px 0 #6571a4, 0 6px 0 #535e8e, 0 7px 0 #434c77, 0 8px 1px #343c60, 0 14px 22px rgba(0,0,0,.65); }
+  #ui:not(.flat) h1 .g { filter: drop-shadow(0 1px 0 #d96a0a) drop-shadow(0 1px 0 #c45c07) drop-shadow(0 2px 0 #a84b05) drop-shadow(0 2px 0 #8c3c04) drop-shadow(0 2px 0 #702f03) drop-shadow(0 8px 10px rgba(0,0,0,.6)); }
+  #ui:not(.flat) .chip { border: 0; background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,0) 50%), linear-gradient(180deg, #333b66, #1d2344); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 0 #171c36, 0 2px 0 #141830, 0 3px 0 #11152a, 0 4px 0 #0e1123, 0 9px 14px rgba(0,0,0,.5); }
+  #ui:not(.flat) .coin { background: radial-gradient(circle at 35% 30%, #fff7c8 0, #ffd94a 40%, #f2a900 70%, #a86d00 100%); box-shadow: inset 0 0 0 1.5px rgba(255,240,170,.85), inset 0 -2px 2px rgba(120,70,0,.55), 0 2px 0 #9a6200, 0 0 8px rgba(255,211,77,.6); }
+  /* окна, вкладки и кнопки: толщина снизу, блик сверху */
+  #ui:not(.flat) .panel { border: 0; background: linear-gradient(180deg, rgba(34,43,86,.95), rgba(10,14,32,.97) 130px);
+       box-shadow: inset 0 2px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(255,211,77,.3), 0 2px 0 #1a2146, 0 4px 0 #151b3a, 0 6px 0 #10152e, 0 8px 0 #0b0f22, 0 30px 70px rgba(0,0,0,.7); }
+  #ui:not(.flat) .back, #ui:not(.flat) .step { border: 0; background: linear-gradient(180deg, #4a5488, #2b3260); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 #171c3a, 0 7px 10px rgba(0,0,0,.45); }
+  #ui:not(.flat) .back:active, #ui:not(.flat) .step:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 #171c3a; }
+  #ui:not(.flat) .tabs { padding-bottom: 6px; }
+  #ui:not(.flat) .tabs button { border: 0; background: linear-gradient(180deg, #3d4575, #262c52); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 3px 0 #141834; }
+  #ui:not(.flat) .tabs button.on { background: linear-gradient(180deg, #ffd34d, #f09a12); color: #2a1a00; transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 0 #8a5200, 0 0 12px rgba(255,200,60,.5); }
+  /* карточки магазина и скинов: плита с толщиной, под героем круглый подиум, при наведении наклоняется */
+  #ui:not(.flat) .card { border: 0; background: linear-gradient(180deg, #333c6b, #1a1f3d 70%); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.07), 0 2px 0 #151935, 0 4px 0 #10132a, 0 6px 0 #0c0e1f, 0 11px 14px rgba(0,0,0,.45); }
+  #ui:not(.flat) .card canvas { position: relative; z-index: 1; filter: drop-shadow(0 5px 3px rgba(0,0,0,.45)); }
+  #ui:not(.flat) .card.locked canvas { filter: brightness(.82) saturate(.85) drop-shadow(0 5px 3px rgba(0,0,0,.45)); }
+  #ui:not(.flat) .card::before { content: ""; position: absolute; left: 50%; top: 93px; width: 74px; height: 20px; margin-left: -37px; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #7b86c4, #3c4478 62%, #232a52); box-shadow: 0 3px 0 #171b38, 0 5px 0 #10132a, 0 8px 8px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.4); }
+  #ui:not(.flat) .card:hover { transform: perspective(600px) rotateX(7deg) translateY(-3px); }
+  #ui:not(.flat) .card.sel { transform: perspective(600px) rotateX(5deg) translateY(-6px); background: linear-gradient(180deg, #56497c, #2b2546 70%); box-shadow: inset 0 0 0 2px var(--amber), 0 2px 0 #b8770a, 0 4px 0 #8a5806, 0 6px 0 #5c3a04, 0 14px 22px rgba(255,138,31,.3); }
+  #ui:not(.flat) .card.equipped:not(.sel) { box-shadow: inset 0 0 0 2px rgba(125,255,154,.6), 0 2px 0 #1d6b39, 0 4px 0 #16532c, 0 6px 0 #0f3c20, 0 11px 14px rgba(0,0,0,.45); }
+  #ui:not(.flat) .stage canvas { filter: drop-shadow(0 8px 6px rgba(0,0,0,.5)); }
+  /* усиления */
+  #ui:not(.flat) .pw { border: 0; background: linear-gradient(180deg, #2f3763, #171c38 70%); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.07), 0 2px 0 #151935, 0 4px 0 #10132a, 0 6px 0 #0c0e1f, 0 12px 16px rgba(0,0,0,.45); }
+  #ui:not(.flat) .pw.sel { box-shadow: inset 0 0 0 2px var(--amber), 0 2px 0 #b8770a, 0 4px 0 #8a5806, 0 6px 0 #5c3a04, 0 14px 22px rgba(255,138,31,.3); transform: translateY(-4px); }
+  #ui:not(.flat) .pw-ic { box-shadow: inset 0 3px 8px rgba(0,0,0,.5), inset 0 -1px 0 rgba(255,255,255,.25), 0 3px 0 #10132a, 0 0 16px var(--g); }
+  #ui:not(.flat) .pw-ic canvas { filter: drop-shadow(0 5px 4px rgba(0,0,0,.5)); }
+  #ui:not(.flat) .pw-bar i { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.45); }
+  #ui:not(.flat) .pb { border: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(0,0,0,.2), 0 3px 0 rgba(0,0,0,.55), 0 8px 12px rgba(0,0,0,.4); text-shadow: 0 1px 1px rgba(0,0,0,.35); margin-bottom: 4px; }
+  #ui:not(.flat) .pb:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 rgba(0,0,0,.55); }
+  #ui:not(.flat) .pb.off:active { transform: none; }
   /* ===== конец ОБЪЁМНЫХ ЭЛЕМЕНТОВ ===== */
 
   /* ===== СКИНЫ ===== */
@@ -283,11 +329,11 @@
       <p class="tag">Беги по рельсам, уворачивайся от поездов и не дай Гарри тебя поймать.</p>
     </div>
     <nav class="menu">
-      <button class="btn primary" data-item data-act="play" tabindex="-1" style="--i:0"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>ИГРАТЬ</button>
-      <button class="btn" data-item data-act="shop" tabindex="-1" style="--i:1"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>МАГАЗИН</button>
-      <button class="btn" data-item data-act="power" tabindex="-1" style="--i:2"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l9-11h-6.5z"/></svg>УСИЛЕНИЯ</button>
-      <button class="btn" data-item data-act="missions" tabindex="-1" style="--i:3"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>ЗАДАНИЯ<i class="bdg" id="missBadge"></i></button>
-      <button class="btn" data-item data-act="settings" tabindex="-1" style="--i:4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg>НАСТРОЙКИ</button>
+      <button class="btn primary" data-item data-act="play" tabindex="-1" style="--i:0"><i class="bi" data-ic="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></i>ИГРАТЬ</button>
+      <button class="btn" data-item data-act="shop" tabindex="-1" style="--i:1"><i class="bi" data-ic="bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></i>МАГАЗИН</button>
+      <button class="btn" data-item data-act="power" tabindex="-1" style="--i:2"><i class="bi" data-ic="bolt"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l9-11h-6.5z"/></svg></i>УСИЛЕНИЯ</button>
+      <button class="btn" data-item data-act="missions" tabindex="-1" style="--i:3"><i class="bi" data-ic="trophy"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i>ЗАДАНИЯ<i class="bdg" id="missBadge"></i></button>
+      <button class="btn" data-item data-act="settings" tabindex="-1" style="--i:4"><i class="bi" data-ic="gear"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></i>НАСТРОЙКИ</button>
     </nav>
     <div class="legend"><span><kbd>↑</kbd><kbd>↓</kbd> выбор</span><span><kbd>Enter</kbd> / <kbd>Пробел</kbd> подтвердить</span><span><kbd>Esc</kbd> назад</span><span><kbd>M</kbd> звук</span></div>
   </section>
@@ -1924,7 +1970,8 @@ function drawSky() {
     ctx.fillStyle = DL.sunCol;
     ctx.globalAlpha = DL.sunA * 0.14; ctx.beginPath(); ctx.arc(DL.sunX, DL.sunY, rs * 3.2, 0, 6.2832); ctx.fill();
     ctx.globalAlpha = DL.sunA * 0.26; ctx.beginPath(); ctx.arc(DL.sunX, DL.sunY, rs * 1.8, 0, 6.2832); ctx.fill();
-    ctx.globalAlpha = DL.sunA * 0.95; ctx.beginPath(); ctx.arc(DL.sunX, DL.sunY, rs, 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = DL.sunA * 0.95;
+    if (!soft || !HERO3D.orb(ctx, DL.sunX, DL.sunY, rs * 1.12, 'sun', (DL.sunCol.match(/\d+/g) || [255, 224, 120]).slice(0, 3).map(Number), partT * 0.12)) { ctx.beginPath(); ctx.arc(DL.sunX, DL.sunY, rs, 0, 6.2832); ctx.fill(); }
     ctx.globalAlpha = 1;
   }
   if (DL.moonA > 0.02) {                                           // луна: диск, кратеры и холодное свечение
@@ -1932,12 +1979,16 @@ function drawSky() {
     ctx.fillStyle = '#dfe9ff';
     ctx.globalAlpha = DL.moonA * 0.1; ctx.beginPath(); ctx.arc(DL.moonX, DL.moonY, rm * 3.4, 0, 6.2832); ctx.fill();
     ctx.globalAlpha = DL.moonA * 0.18; ctx.beginPath(); ctx.arc(DL.moonX, DL.moonY, rm * 1.9, 0, 6.2832); ctx.fill();
-    ctx.globalAlpha = DL.moonA; ctx.fillStyle = '#eef3ff'; ctx.beginPath(); ctx.arc(DL.moonX, DL.moonY, rm, 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = DL.moonA;
+    if (soft && HERO3D.orb(ctx, DL.moonX, DL.moonY, rm * 1.15, 'moon')) ctx.globalAlpha = 1;
+    else {
+    ctx.fillStyle = '#eef3ff'; ctx.beginPath(); ctx.arc(DL.moonX, DL.moonY, rm, 0, 6.2832); ctx.fill();
     ctx.globalAlpha = DL.moonA * 0.35; ctx.fillStyle = '#aab8dc'; ctx.beginPath();
     ctx.moveTo(DL.moonX - rm * 0.25 + rm * 0.22, DL.moonY - rm * 0.2); ctx.arc(DL.moonX - rm * 0.25, DL.moonY - rm * 0.2, rm * 0.22, 0, 6.2832);
     ctx.moveTo(DL.moonX + rm * 0.3 + rm * 0.15, DL.moonY + rm * 0.25); ctx.arc(DL.moonX + rm * 0.3, DL.moonY + rm * 0.25, rm * 0.15, 0, 6.2832);
     ctx.moveTo(DL.moonX + rm * 0.12 + rm * 0.1, DL.moonY - rm * 0.4); ctx.arc(DL.moonX + rm * 0.12, DL.moonY - rm * 0.4, rm * 0.1, 0, 6.2832);
     ctx.fill(); ctx.globalAlpha = 1;
+    }
   }
   if (soft) {                                                      // 3D-облака плывут перед солнцем и луной; ночью они прозрачнее
     for (let i = 0; i < CLOUD_N; i++) {
@@ -2023,16 +2074,16 @@ function drawBush(x, zc, rc, id) {
 }
 // Растительность ряда i (i·7 … i·7+7): фаза 0 — деревья позади и в промежутке между зданиями (рисуются ДО зданий ряда),
 // фаза 1 — кустарники у самых рельсов (рисуются ПОСЛЕ зданий: они ближе к зрителю). Позиции считаются из i и не зависят от сезона.
-function drawFlora(i, z, phase) {
+function drawFlora(i, z, phase, treesOnly) {   // treesOnly — фонари и кусты уже стоят в 3D
   for (let sd = -1; sd <= 1; sd += 2) {
     const q = sd > 0 ? 1 : 0, s0 = i * 8 + q * 4;
     if (phase === 0) {
       if (hash(s0 + 1) < 0.78) { const zc = z + 5.75 + (hash(s0 + 2) - 0.5) * 0.5; if (zc > Z_MIN + 0.4) drawTree(sd * (3.0 + 0.5 * hash(s0 + 3)), zc, 1.7 + 0.8 * hash(s0 + 4), 0.62 + 0.18 * hash(s0 + 5), s0 + 1); }
       if (hash(s0 + 6) < 0.9) { const zc = z + 6.5 * hash(s0 + 7); if (zc > Z_MIN + 0.4) drawTree(sd * (4.9 + 1.7 * hash(s0 + 8)), zc, 2.2 + 1.1 * hash(s0 + 9), 0.8 + 0.25 * hash(s0 + 10), s0 + 2); }
     } else {
-      drawLamp(sd, z + 3.5, i);
+      if (!treesOnly) drawLamp(sd, z + 3.5, i);
       if (hash(s0 + 11) < 0.55) { const zc = z + 7 * hash(s0 + 12); if (zc > Z_MIN + 0.6) drawTree(sd * (2.15 + 0.2 * hash(s0 + 13)), zc, 1.4 + 0.6 * hash(s0 + 14), 0.4 + 0.1 * hash(s0 + 15), s0 + 3); }   // невысокие деревья между дорогой и домами
-      for (let j = 0; j < 2; j++) {
+      for (let j = 0; j < 2 && !treesOnly; j++) {
         const h0 = s0 * 3 + j * 17 + 5;
         if (hash(h0) < 0.8) { const zc = z + 7 * ((j + hash(h0 + 1)) / 2); if (zc > Z_MIN + 0.3) drawBush(sd * (HALF + 0.5 + 0.3 + 0.3 * hash(h0 + 2)), zc, 0.2 + 0.12 * hash(h0 + 3), h0); }
       }
@@ -2045,7 +2096,8 @@ const FL_SPRING = ['#ff8fb8', '#ffffff', '#ffd84a', '#b78cf0'], FL_SUMMER = ['#f
 const gdX = new Float32Array(768), gdY = new Float32Array(768), gdR = new Float32Array(768), gdC = new Uint8Array(768), gdH = new Float32Array(768);
 function drawGroundDecor(edge) {
   const sg = 1.5, k0 = Math.floor((scroll + Z_MIN) / sg), k1 = Math.ceil((scroll + FAR) / sg), dry = 1 - SW[3];
-  if (dry > 0.02) {                                                // пучки травы (цвет — сезонный; зимой их скрывает снег)
+  const solid = WORLD3D.on();                                      // трава и цветы тогда стоят в 3D-окружении
+  if (dry > 0.02 && !solid) {                                      // пучки травы (цвет — сезонный; зимой их скрывает снег)
     ctx.globalAlpha = dry * 0.9; ctx.fillStyle = SC.grass; ctx.beginPath();
     for (let k = k0; k <= k1; k++) for (let sd = -1; sd <= 1; sd += 2) {
       const h = k * 5 + (sd > 0 ? 1 : 0) * 2 + 101; if (hash(h) > 0.9) continue;
@@ -2056,7 +2108,7 @@ function drawGroundDecor(edge) {
     ctx.fill();
   }
   const wf = SW[0], ws = SW[1];
-  if (wf > 0.02 || ws > 0.02) {                                    // цветы
+  if ((wf > 0.02 || ws > 0.02) && !solid) {                        // цветы
     let n = 0;
     for (let k = k0; k <= k1 && n < 360; k++) for (let sd = -1; sd <= 1; sd += 2) for (let j = 0; j < 2; j++) {
       const h = k * 9 + (sd > 0 ? 1 : 0) * 4 + j * 2 + 303; if (hash(h) > 0.85) continue;
@@ -2853,6 +2905,7 @@ function drawRailside(i, z, phase) {
 function drawScenery() {
   if (E.B.length === 0) seasonFrame();                      // палитры окружения собираются в seasonFrame (в игре он уже вызван в draw)
   const i0 = Math.floor((scroll + Z_MIN) / 7), i1 = Math.ceil((scroll + FAR) / 7), ib = Math.floor((scroll + NEAR_B) / 7);
+  if (WORLD3D.on()) { drawScenery3D(i0, i1); return; }
   for (let i = i1; i >= ib; i--) {
     const z = i * 7 - scroll;
     if (z > FAR) continue;
@@ -2866,6 +2919,25 @@ function drawScenery() {
   }
   ctx.globalAlpha = gA = 1;
   drawWires();
+}
+
+// С 3D-окружением плоскими картинками остаются только деревья (они сами 3D) и свечение ламп
+function drawScenery3D(i0, i1) {
+  const rows = (fn) => { for (let i = i1; i >= i0; i--) { const z = i * 7 - scroll; if (z > FAR) continue; ctx.globalAlpha = gA = clamp01((FAR - z) / 14); fn(i, z); } ctx.globalAlpha = gA = 1; };
+  rows((i, z) => drawFlora(i, z, 0));
+  WORLD3D.scenery();
+  rows((i, z) => { drawFlora(i, z, 1, true); drawGlows(i, z); });
+}
+// Ночные ореолы вокруг фонарей и ламп под навесами платформ
+function drawGlows(i, z) {
+  const L = DL.lamp; if (L < 0.02) return;
+  const ga = gA, halo = (x, zc, y, r, a) => { if (zc < Z_MIN + 0.5) return; const p = project(x, zc, y), us = unit * p.s; if (us < 6) return; ctx.fillStyle = '#ffd98a'; for (let q = 0; q < 4; q++) { ctx.globalAlpha = ga * L * a; ctx.beginPath(); ctx.arc(p.x, p.y, (r - q * r * 0.22) * us, 0, 6.2832); ctx.fill(); } };
+  for (let sd = -1; sd <= 1; sd += 2) {
+    const q = sd > 0 ? 1 : 0, pk = Math.floor(i / 6), m = ((i % 6) + 6) % 6;
+    halo(sd * 1.48, z + 3.5, 1.88, 0.62, 0.055);
+    if (hash(pk * 7 + q + 70) < 0.42 && (m === 1 || m === 2)) halo(sd * 1.9, z + 3.5, 1.72, 0.7, 0.05);
+  }
+  ctx.globalAlpha = ga;
 }
 
 function drawRoad() {
@@ -8155,6 +8227,25 @@ const HERO3D = (() => {
     return [part(star(0.42, 0.09, 4, -0.05, 0.05), '#ffe27a', 0.9, M4.T(-0.04, -0.02, 0)), bead(0.09, '#fff1a8', 1, M4.T(-0.04, -0.02, 0.03), false), part(torus(0.3, 0.02, 28, 6), '#ffd34d', 0.8, M4.T(-0.04, -0.02, -0.03), false),
       part(star(0.15, 0.035, 4, -0.03, 0.03), '#fff6c2', 1, M4.T(0.3, 0.3, 0)), part(star(0.11, 0.028, 4, -0.03, 0.03), '#fff6c2', 1, M4.T(0.27, -0.3, 0))];
   }
+  function playParts() {                                      // треугольник «играть»: плита со скруглённой кромкой
+    const tri = [[-0.22, 0.32], [0.34, 0], [-0.22, -0.32]];
+    return [part(extrude(tri, [[0, 2, 1]], -0.07, 0.07), '#ffe27a', 0.6), part(tube(tri.concat([tri[0]]).map(([x, y]) => [x, y, 0]), 0.075, 12), '#ffc526', 0.7),
+      ...tri.map(([x, y]) => bead(0.076, '#ffc526', 0.7, M4.T(x, y, 0)))];
+  }
+  function bagParts() {                                       // сумка магазина с ручкой и монетой-застёжкой
+    return [part(torus(0.17, 0.036, 24, 8), '#c96a12', 0.5, M4.T(0, 0.14, -0.02)), part(blob(0.3, 0.27, 0.16, 0.3, 0.3, 20, 14), '#ff9d3d', 0.5, M4.T(0, -0.1, 0)),
+      part(blob(0.31, 0.04, 0.17, 0.3, 0.3, 16, 8), '#ffd34d', 0.6, M4.T(0, 0.09, 0)), bead(0.09, '#ffe27a', 0.9, M4.T(0, -0.11, 0.16))];
+  }
+  function boltParts() {                                      // молния усилений
+    const p = [[0.1, 0.44], [-0.26, -0.05], [-0.02, -0.05], [-0.12, -0.44], [0.28, 0.09], [0.03, 0.09]];
+    return [part(extrude(p, [[0, 1, 2], [0, 2, 5], [5, 2, 4], [2, 3, 4]], -0.07, 0.07), '#ffe27a', 0.9), part(tube(p.concat([p[0]]).map(([x, y]) => [x, y, 0]), 0.045, 10), '#ffb02e', 0.8),
+      ...p.map(([x, y]) => bead(0.046, '#ffb02e', 0.8, M4.T(x, y, 0)))];
+  }
+  function gearParts() {                                      // шестерёнка настроек
+    const out = [part(torus(0.22, 0.09, 32, 10), '#c3cdf5', 0.7), part(torus(0.085, 0.035, 20, 8), '#8fa0e6', 0.6, M4.T(0, 0, 0.02))];
+    for (let i = 0; i < 8; i++) out.push(part(blob(0.072, 0.075, 0.07, 0.3, 0.3, 10, 8), '#c3cdf5', 0.7, place(Math.cos(i * PI / 4) * 0.33, Math.sin(i * PI / 4) * 0.33, 0, M4.RZ(i * PI / 4 - PI / 2))));
+    return out;
+  }
   function chipParts() {                                      // микросхема: корпус, светящийся кристалл и по три контакта с каждой стороны
     const out = [part(blob(0.25, 0.25, 0.07, 0.25, 0.25, 14, 10), '#33406e', 0.6), part(blob(0.13, 0.13, 0.035, 0.3, 0.3, 12, 8), '#5fe0ff', 1.2, M4.T(0, 0, 0.065), false)];
     for (const k of [-0.13, 0, 0.13]) for (const s of [-1, 1]) out.push(part(blob(0.07, 0.035, 0.025, 0.3, 0.3, 8, 6), '#ffd34d', 0.8, M4.T(s * 0.3, k, 0)), part(blob(0.035, 0.07, 0.025, 0.3, 0.3, 8, 6), '#ffd34d', 0.8, M4.T(k, s * 0.3, 0)));
@@ -8165,7 +8256,7 @@ const HERO3D = (() => {
   const dome = { parts: domeParts, model: 'dome', hw: 0.68, hh: 0.9, w: 240, h: 318, n: 12, turn: PI / 4, tilt: 0.12 };
   const ITEMS = {
     magnet: flat(magnetParts), shield: flat(shieldParts), gold: flat(goldParts), double: flat(doubleParts), phantom: flat(phantomParts),
-    medal: flat(medalParts), trophy: flat(trophyParts), speaker: flat(speakerParts), note: flat(noteParts), spark: flat(sparkParts), chip: flat(chipParts),     // значки меню
+    play: flat(playParts), bag: flat(bagParts), bolt: flat(boltParts), gear: flat(gearParts), medal: flat(medalParts), trophy: flat(trophyParts), speaker: flat(speakerParts), note: flat(noteParts), spark: flat(sparkParts), chip: flat(chipParts),     // значки меню
     // монета на дороге и она же в эффекте дождя; rainCoin — та, что сыплется при золотом дожде (теплее)
     coin: { parts: () => coinParts(0.3, M4.id(), '#ffd94a', '#f2a900'), hw: 0.34, hh: 0.34, w: 128, h: 128, n: 18, turn: PI, tilt: 0.15, half: 0, lift: 0.7 },
     rainCoin: { parts: () => coinParts(0.3, M4.id(), '#ffc92e', '#ea8400'), hw: 0.34, hh: 0.34, w: 128, h: 128, n: 18, turn: PI, tilt: 0.15, half: 0, lift: 0.7 },
@@ -8297,7 +8388,7 @@ const HERO3D = (() => {
       return true;
     } catch (err) { treeBroken = true; return false; }
   }
-  const slotKeys = (cloudy) => Object.keys(treeSlots).filter((n) => n.startsWith('cloud:') === cloudy).map((n) => n + '=' + treeSlots[n].key);
+  const slotKeys = (cloudy) => Object.keys(treeSlots).filter((n) => !n.startsWith('orb:') && n.startsWith('cloud:') === cloudy).map((n) => n + '=' + treeSlots[n].key);
   const treeStats = () => ({ broken: treeBroken, keys: slotKeys(false) });
 
   /* ---------- облака ----------
@@ -8332,6 +8423,48 @@ const HERO3D = (() => {
     } catch (err) { cloudBroken = true; return false; }
   }
   const cloudStats = () => ({ broken: cloudBroken, keys: slotKeys(true) });
+
+  /* ---------- солнце и луна ----------
+     Настоящие шары: у солнца — отдельная корона из конусов-лучей (медленно крутится), у луны — кратеры с валиками. */
+  const ORB = { hw: 1.08, hh: 1.08, w: 256, h: 256, tilt: 0, lift: 0.42, mip: 2 }, RAYS = { hw: 2.1, hh: 2.1, w: 320, h: 320, tilt: 0, lift: 0.5, mip: 2 };
+  const ball = (r) => ellipsoid(r, r, r, 0, TAU, 32, 22);
+  const onSphere = (lon, lat, d, a) => chain(M4.RY(lon), M4.RX(-lat), M4.T(a || 0, 0, d));
+  function sunParts(color) {
+    const hot = hexOf(blend2(color, [255, 255, 255], 0.55));
+    return [part(ball(1), hexOf(color), 0, M4.id(), false),
+      ...[[-0.35, 0.34, 0.3], [0.42, -0.1, 0.16], [0.05, -0.45, 0.12]].map(([lon, lat, r]) => part(ellipsoid(r, r, r * 0.22, 0, TAU, 18, 10), hot, 0, onSphere(lon, lat, 0.93), false))];
+  }
+  function rayParts(color) {
+    const list = [];
+    for (let i = 0; i < 12; i++) {
+      const long = i % 2 === 0, a = (i / 12) * TAU;
+      list.push(part(capsule(0.015, long ? 0.12 : 0.085, long ? 0.6 : 0.4, 12), hexOf(color), 0, chain(M4.RZ(a), M4.T(0, long ? 1.9 : 1.68, 0)), false));
+    }
+    return list;
+  }
+  function moonParts() {
+    const list = [part(ball(1), '#e9eeff', 0, M4.id(), false)];
+    for (const [lon, lat, r] of [[-0.3, 0.28, 0.24], [0.4, -0.3, 0.18], [0.18, 0.52, 0.11], [-0.55, -0.34, 0.13], [0.62, 0.2, 0.1], [-0.02, -0.05, 0.09], [-0.12, -0.62, 0.08]]) {
+      list.push(part(ellipsoid(r, r, r * 0.16, 0, TAU, 20, 10), '#a9b5d6', 0, onSphere(lon, lat, 0.975), false));
+      list.push(part(torus(r, r * 0.17, 24, 8), '#dbe3fb', 0, onSphere(lon, lat, 0.985), false));
+    }
+    return list;
+  }
+  let orbBroken = false;
+  // kind: 'sun' или 'moon'; (x, y) — центр, r — радиус в пикселях, color — [r, g, b] солнца, spin — поворот лучей. false — рисуйте плоское.
+  function orb(g, x, y, r, kind, color = [255, 224, 120], spin = 0) {
+    if (orbBroken || !skyReady()) return false;
+    try {
+      const put = (s, d) => { const w = 2 * d.hw * r, h = 2 * d.hh * r; g.drawImage(w <= d.w / 2 ? s.small : s.pic, -w / 2, -h / 2, w, h); };
+      const step = color.map((c) => Math.min(255, Math.round(c / 12) * 12));
+      const face = kind === 'sun' ? treeSlot('orb:sun', String(step), ORB, () => sunParts(step)) : treeSlot('orb:moon', 'moon', ORB, moonParts);
+      const rays = kind === 'sun' ? treeSlot('orb:rays', String(step), RAYS, () => rayParts(step)) : null;
+      g.save(); g.translate(x, y);
+      if (rays) { g.save(); g.rotate(spin); put(rays, RAYS); g.restore(); }
+      put(face, ORB); g.restore();
+      return true;
+    } catch (err) { orbBroken = true; return false; }
+  }
 
   /* ---------- кадр ---------- */
   function pass(list, line) {
@@ -8442,7 +8575,7 @@ const HERO3D = (() => {
     return true;
   }
 
-  return { draw, wants, guard, guardPose, item, dome: shieldDome, tree, treeFrame, treeKind, treeParts, treeStats, cloud, cloudParts, cloudStats, skyReady, boxes: BOXES, blend, rollTurn, kit: { M4, chain }, get ready(){ return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
+  return { draw, wants, guard, guardPose, item, dome: shieldDome, tree, treeFrame, treeKind, treeParts, treeStats, cloud, cloudParts, cloudStats, skyReady, orb, boxes: BOXES, blend, rollTurn, kit: { M4, chain }, get ready(){ return !!gl && !failed && !dead; }, get loaded() { return Object.keys(KITS).length; } };
 })();
 
 /* ================= 3D-мир, пробный этап: рельсы со шпалами, пассажирский поезд, дорожное ограждение =================
@@ -9029,8 +9162,8 @@ const WORLD3D = (() => {
     if (E.T.length === 0) seasonFrame();
     const list = collect(), lx = laneW / unit, D = 1 / K;
     const top = Math.max(0, Math.floor(horizonY - 0.2 * H)), ch = Math.round((H - top) * dpr);    // выше горизонта бывают только токоприёмник и труба
-    if (cv.width !== canvas.width || cv.height !== ch) { cv.width = canvas.width; cv.height = ch; }
-    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.colorMask(true, true, true, true);
+    if (cv.width !== canvas.width || cv.height !== canvas.height) { cv.width = canvas.width; cv.height = canvas.height; }
+    gl.viewport(0, cv.height - ch, cv.width, ch); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.colorMask(true, true, true, true);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
     gl.uniformMatrix4fv(loc.uVP, false, camera(top)); gl.uniform3f(loc.uEye, 0, eyeH, D);
     const road = col(SC.road), fog = (z0, z1, max) => { gl.uniform3f(loc.uFog, road[0], road[1], road[2]); gl.uniform3f(loc.uFogZ, z0, z1, max); };
@@ -9084,7 +9217,359 @@ const WORLD3D = (() => {
     ctx.globalAlpha = gA;
   }
 
-  return { on, is3d, camera, layer, cover, clip, box: frameBox, extras, get canvas() { return cv; } };
+  /* ---------- 3D-окружение: дома, платформы, заборы, опоры, фонари, провода, кусты, цветы и трава ----------
+     Отдельный проход тем же холстом: он ложится на игровой холст в drawScenery (после дальних деревьев, до ближних).
+     Модели строятся один раз: x — в дорожках (толщина делится на WIDTH), y — высота, z — вглубь со знаком минус. */
+  const S = { WALL: 0, TRIM: 1, DARK: 2, GLASS: 3, SHINE: 4, LIT: 5, COOL: 6, ROOF: 7, DOOR: 8, METAL: 9, METALL: 10, AWN: 11, SIGN: 12, INK: 13, SNOW: 14, VINE: 15, SHADE: 16, YELLOW: 17 };
+  const BUILD_KINDS = 24;                                        // столько разных домов: по две сетки (левая и правая сторона) на каждый
+  const spec3 = (id) => bSpec(90000 + (((id % BUILD_KINDS) + BUILD_KINDS) % BUILD_KINDS));
+  // буквы вывесок 3×5 (по строкам, 3 бита на строку)
+  const FONT = { S: '111100111001111', H: '101101111101101', O: '111101101101111', P: '111101111100100', C: '111100100100111', A: '010101111101101', F: '111100110100100', E: '111100110100111', 'É': '111100110100111', I: '111010010010111', Z: '111001010100111', B: '110101110101110', K: '101101110101101',
+    'Б': '111100111101111', 'А': '010101111101101', 'Р': '111101111100100', 'М': '101111101101101', 'К': '101101110101101', 'Е': '111100110100111', 'Т': '111010010010010', 'П': '111101101101101', 'Х': '101101010101101', 'Л': '011101101101101', 'В': '110101110101110' };
+  const slabBox = (b, m, x0, x1, y0, y1, z0, z1) => box(b, m, x0, x1, y0, y1, z0, z1, 0);
+  // деталь на стене: face 'F' — торец к камере (u — слева направо), 'S' — борт к путям (u — вглубь); d0..d1 — насколько выступает
+  function onWall(b, sp, side) {
+    const hw = sp.hw;
+    return (face, m, u0, u1, v0, v1, d0, d1) => {
+      if (face === 'F') slabBox(b, m, -hw + u0 / WIDTH, -hw + u1 / WIDTH, v0, v1, d0, d1);
+      else { const a = side * (hw + d0 / WIDTH), c = side * (hw + d1 / WIDTH); slabBox(b, m, Math.min(a, c), Math.max(a, c), v0, v1, -u1, -u0); }
+    };
+  }
+  // окно: рама, стекло (тёмное, тёплое или холодное), отблеск, переплёт, подоконник с полоской снега
+  function windowAt(put, face, u0, u1, v0, v1, T, light, frame) {
+    put(face, frame, u0 - 0.05, u1 + 0.05, v0 - 0.04, v1 + 0.04, 0, 0.035);
+    put(face, light, u0, u1, v0, v1, 0.035, 0.045);
+    if (light === S.GLASS) put(face, S.SHINE, u0, u0 + (u1 - u0) * 0.42, (v0 + v1) / 2, v1, 0.045, 0.048);
+    const um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+    put(face, frame, um - 0.015, um + 0.015, v0, v1, 0.045, 0.06);
+    if (T === 1 || T === 4) put(face, frame, u0, u1, vm - 0.015, vm + 0.015, 0.045, 0.06);
+    put(face, S.TRIM, u0 - 0.09, u1 + 0.09, v0 - 0.1, v0 - 0.04, 0, 0.11);
+    put(face, S.SNOW, u0 - 0.09, u1 + 0.09, v0 - 0.04, v0 - 0.02, 0.02, 0.11);
+  }
+  function buildingMesh(sp, v, side) {
+    const b = builder(), hw = sp.hw, len = sp.len, h = sp.h, T = sp.type, put = onWall(b, sp, side);
+    const hv = (f, c) => hash(v * 31 + f * 7 + c * 3 + 5), lightOf = (f, c) => { const q = hv(f, c); return q < 0.4 ? S.LIT : q < 0.48 ? S.COOL : S.GLASS; };
+    box(b, (nx, ny) => (ny > 0.6 ? S.ROOF : S.WALL), -hw, hw, 0, h, -len, 0, 0.04);
+    for (const face of ['F', 'S']) {
+      const wu = face === 'F' ? hw * 2 * WIDTH : len, doorA = 0.55 + (wu - 1.1) * (face === 'F' ? 1 - sp.door : sp.door);
+      put(face, S.SHADE, 0, wu, 0, 0.3, 0, 0.03);                // цоколь
+      if (T === 0) {                                             // современный: стеклянные пояса и выступающие пилоны
+        const nb = Math.max(1, Math.round(wu / 1.0)), bw = wu / nb;
+        for (let f = 1; f < sp.nF; f++) {
+          for (let c = 0; c < nb; c++) windowAt(put, face, c * bw + 0.09, (c + 1) * bw - 0.09, f * BFH + 0.2, (f + 1) * BFH - 0.18, T, lightOf(f, c), S.DARK);
+          put(face, S.TRIM, 0, wu, f * BFH - 0.06, f * BFH + 0.04, 0, 0.09);
+        }
+        for (let c = 0; c <= nb; c++) put(face, S.METALL, Math.min(c * bw, wu - 0.07), Math.min(c * bw, wu - 0.07) + 0.07, 0, h, 0, 0.13);
+        windowAt(put, face, 0.16, wu - 0.16, 0.14, 1.12, T, lightOf(0, 1), S.DARK);
+      } else if (T === 1) {                                      // кирпичный: окна, балконы, кондиционеры
+        const nb = Math.max(2, Math.round(wu / 0.9)), bw = wu / nb;
+        for (let f = 0; f < sp.nF; f++) for (let c = 0; c < nb; c++) {
+          const m = (c + 0.5) * bw;
+          if (f === 0 && Math.abs(m - doorA) < 0.58) continue;
+          const balc = f > 0 && hash(v * 13 + f * 5 + c) < 0.22;
+          windowAt(put, face, m - 0.23, m + 0.23, balc ? f * BFH + 0.14 : f === 0 ? 0.4 : f * BFH + 0.38, balc ? f * BFH + 1.1 : f === 0 ? 1.02 : f * BFH + 1.1, T, lightOf(f, c), S.TRIM);
+          if (balc) {                                            // балкон: плита, перила и стойки
+            put(face, S.TRIM, m - 0.36, m + 0.36, f * BFH + 0.02, f * BFH + 0.12, 0, 0.34);
+            put(face, S.METAL, m - 0.36, m + 0.36, f * BFH + 0.52, f * BFH + 0.58, 0.29, 0.34);
+            for (let q = 0; q <= 5; q++) put(face, S.METAL, m - 0.36 + q * 0.138, m - 0.34 + q * 0.138, f * BFH + 0.12, f * BFH + 0.54, 0.3, 0.32);
+            put(face, S.SNOW, m - 0.36, m + 0.36, f * BFH + 0.58, f * BFH + 0.61, 0.28, 0.35);
+          } else if (f > 0 && hash(v * 17 + f + c * 3) < 0.2) { put(face, S.METALL, m - 0.22, m + 0.12, f * BFH + 0.04, f * BFH + 0.28, 0, 0.2); put(face, S.DARK, m - 0.16, m + 0.02, f * BFH + 0.09, f * BFH + 0.23, 0.2, 0.22); }
+        }
+        put(face, S.TRIM, doorA - 0.5, doorA + 0.5, 0, 0.12, 0, 0.26); put(face, S.TRIM, doorA - 0.42, doorA + 0.42, 0.12, 0.22, 0, 0.14);
+        put(face, S.DOOR, doorA - 0.3, doorA + 0.3, 0.22, 1.2, 0, 0.05); put(face, S.LIT, doorA - 0.2, doorA + 0.2, 0.7, 1.12, 0.05, 0.065);
+        put(face, S.TRIM, doorA - 0.45, doorA + 0.45, 1.24, 1.33, 0, 0.28); put(face, S.SNOW, doorA - 0.45, doorA + 0.45, 1.33, 1.37, 0, 0.29);
+        for (let f = 1; f < sp.nF; f++) put(face, S.TRIM, 0, wu, f * BFH - 0.05, f * BFH + 0.01, 0, 0.05);
+      } else if (T === 2) {                                      // промышленный: пояс окон под крышей, рольставни
+        for (let a = 0.35, c = 0; a + 0.8 < wu - 0.2; a += 1.1, c++) windowAt(put, face, a, a + 0.8, h - 0.8, h - 0.36, T, lightOf(1, c), S.DARK);
+        const nd = Math.max(1, Math.round(wu / 2.4));
+        for (let k = 0; k < nd; k++) {
+          const c = (k + 0.5) * wu / nd;
+          put(face, S.YELLOW, c - 0.77, c + 0.77, 0, 1.42, 0, 0.05); put(face, S.TRIM, c - 0.68, c + 0.68, 0, 1.33, 0.05, 0.065);
+          for (let y = 0.2; y < 1.3; y += 0.22) put(face, S.METAL, c - 0.68, c + 0.68, y, y + 0.04, 0.065, 0.085);
+          put(face, S.LIT, c - 0.1, c + 0.1, 1.48, 1.56, 0, 0.1);
+        }
+        for (let a = 0.04; a < wu; a += (wu - 0.14) / Math.max(1, Math.round(wu / 1.5))) put(face, S.WALL, a, a + 0.1, 0, h, 0, 0.07);
+      } else if (T === 3) {                                      // склад: погрузочная платформа и ворота, гофра
+        put(face, S.TRIM, 0, wu, 0, 0.5, 0, 0.24);
+        const nd = Math.max(1, Math.round(wu / 2.2));
+        for (let k = 0; k < nd; k++) {
+          const c = (k + 0.5) * wu / nd;
+          put(face, S.DARK, c - 0.72, c + 0.72, 0.5, 1.64, 0, 0.04); put(face, S.DOOR, c - 0.62, c + 0.62, 0.54, 1.56, 0.04, 0.06);
+          for (let y = 0.7; y < 1.5; y += 0.26) put(face, S.DARK, c - 0.62, c + 0.62, y, y + 0.03, 0.06, 0.08);
+          put(face, S.INK, c - 0.08, c + 0.08, 1.72, 1.84, 0, 0.05); put(face, S.LIT, c - 0.07, c + 0.07, 1.89, 1.96, 0, 0.08);
+          put(face, S.METAL, c - 0.8, c + 0.8, h - 0.34, h - 0.28, 0, 0.3);
+        }
+        for (let a = 0.12; a < wu - 0.1; a += 0.34) put(face, S.WALL, a, a + 0.1, 1.98, h - 0.2, 0, 0.05);
+      } else {                                                   // магазин: витрина, полосатый навес, вывеска, этажи с окнами
+        const nb = Math.max(1, Math.round(wu / 1.1)), bw = wu / nb;
+        for (let f = 2; f < sp.nF + (sp.nF < 3 ? 0 : 0); f++) for (let c = 0; c < nb; c++) windowAt(put, face, (c + 0.5) * bw - 0.27, (c + 0.5) * bw + 0.27, f * BFH + 0.34, f * BFH + 1.1, T, lightOf(f, c), S.TRIM);
+        put(face, S.DOOR, doorA - 0.34, doorA + 0.34, 0, 1.05, 0, 0.05); put(face, S.LIT, doorA - 0.26, doorA + 0.26, 0.2, 0.98, 0.05, 0.065);
+        const left = doorA > wu / 2, x0 = Math.max(0.05, left ? 0.14 : doorA + 0.45), x1 = Math.min(wu - 0.05, left ? doorA - 0.45 : wu - 0.14);
+        if (x1 - x0 > 0.3) { windowAt(put, face, x0, x1, 0.3, 1.02, 0, S.LIT, S.DARK); put(face, S.YELLOW, x0 + 0.08, x0 + 0.26, 0.3, 0.52, 0.06, 0.12); put(face, S.VINE, x1 - 0.3, x1 - 0.08, 0.3, 0.5, 0.06, 0.12); }
+        for (let a = 0.06, k = 0; a < wu - 0.08; a += 0.26, k++) {        // навес ступеньками: чем ниже, тем дальше от стены
+          const m = k & 1 ? S.TRIM : S.AWN, e = Math.min(a + 0.26, wu - 0.06);
+          put(face, m, a, e, 1.34, 1.42, 0, 0.14); put(face, m, a, e, 1.26, 1.34, 0.1, 0.28); put(face, m, a, e, 1.17, 1.26, 0.24, 0.4); put(face, m, a, e, 1.08, 1.17, 0.37, 0.43);
+        }
+        put(face, S.SNOW, 0.06, wu - 0.06, 1.42, 1.45, 0, 0.16);
+        put(face, S.SIGN, 0.1, wu - 0.1, 1.5, 1.98, 0, 0.09);
+        if (face === 'F') {
+          const word = SIGNS[sp.sign], cell = Math.min(0.062, (wu - 0.34) / (word.length * 4)), x = (wu - cell * (word.length * 4 - 1)) / 2;
+          [...word].forEach((ch, i) => { const g = FONT[ch]; if (g) for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g[r * 3 + c] === '1') put(face, S.INK, x + (i * 4 + c) * cell, x + (i * 4 + c + 1) * cell, 1.74 + (1.5 - r) * cell, 1.74 + (2.5 - r) * cell, 0.09, 0.12); });
+        } else for (let a = 0.35; a < wu - 0.5; a += 0.45) put(face, S.INK, a, a + 0.28, 1.64, 1.84, 0.09, 0.11);
+        put(face, S.TRIM, 0, wu, 2.02, 2.1, 0, 0.1);
+      }
+      // карниз и парапет со снегом
+      put(face, T === 2 || T === 3 || T === 0 ? S.DARK : S.TRIM, -0.02, wu + 0.02, h - 0.2, h, 0, 0.14);
+      put(face, S.SNOW, -0.02, wu + 0.02, h, h + 0.04, -0.06, 0.15);
+    }
+    if (sp.pipe) { put('S', S.METALL, 0.06, 0.15, 0, h - 0.2, 0, 0.11); for (let y = 0.5; y < h - 0.4; y += 1.1) put('S', S.METAL, 0.04, 0.17, y, y + 0.06, 0, 0.13); }
+    if (sp.vine && T !== 0) for (let k = 0; k < 16; k++) {       // плющ у дальнего угла борта: комки листьев
+      const a = len - 0.25 - 0.55 * hash(v * 5 + k), y = 0.2 + (h - 0.7) * (k / 16) + 0.3 * hash(v * 7 + k), r = 0.1 + 0.09 * hash(v * 11 + k);
+      dome3(b, S.VINE, side * (sp.hw + 0.02 / WIDTH), y, -a, (r * 0.6) / WIDTH, r, r);
+    }
+    // на крыше: трубы, антенны, баки
+    const rx = side * -hw * 0.2;
+    if (T === 2) { wheelY(b, S.DARK, side * hw * 0.35, -len * 0.7, h, h + 1.6, 0.17); wheelY(b, S.TRIM, side * hw * 0.35, -len * 0.7, h + 1.6, h + 1.75, 0.2); }
+    else if (T === 1 && sp.tank) { for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) slabBox(b, S.METAL, rx + dx * 0.2 - 0.02, rx + dx * 0.2 + 0.02, h, h + 0.34, -len * 0.55 + dz * 0.2 - 0.025, -len * 0.55 + dz * 0.2 + 0.025); wheelY(b, S.DOOR, rx, -len * 0.55, h + 0.34, h + 0.95, 0.36); dome3(b, S.METAL, rx, h + 0.95, -len * 0.55, 0.36 / WIDTH, 0.2, 0.36); }
+    else if (T === 0 && sp.ant) { slabBox(b, S.METAL, -0.015, 0.015, h, h + 1.6, -len * 0.5 - 0.02, -len * 0.5 + 0.02); for (const y of [0.9, 1.25]) slabBox(b, S.METAL, -0.14, 0.14, h + y, h + y + 0.03, -len * 0.5 - 0.015, -len * 0.5 + 0.015); box(b, S.LIT, -0.035, 0.035, h + 1.6, h + 1.69, -len * 0.5 - 0.045, -len * 0.5 + 0.045, 0.03); }
+    else { box(b, S.METALL, rx - 0.22, rx + 0.22, h, h + 0.34, -len * 0.6, -len * 0.6 + 0.6, 0.05); slabBox(b, S.DARK, rx - 0.14, rx + 0.14, h + 0.34, h + 0.37, -len * 0.6 + 0.15, -len * 0.6 + 0.45); }
+    return b;
+  }
+  // вертикальный цилиндр (труба, бак): r — радиус в единицах высоты
+  function wheelY(b, m, x, z, y0, y1, r, nu = 14) {
+    const side = [], st = [], cap = [[x, y1, z, 0, 1, 0]], ct = [];
+    for (let i = 0; i <= nu; i++) { const a = (i / nu) * PI * 2, c = Math.cos(a), s = Math.sin(a); side.push([x + (c * r) / WIDTH, y0, z + s * r, c, 0, s], [x + (c * r) / WIDTH, y1, z + s * r, c, 0, s]); cap.push([x + (c * r) / WIDTH, y1, z + s * r, 0, 1, 0]); }
+    for (let i = 0; i < nu; i++) st.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+    for (let i = 1; i <= nu; i++) ct.push(0, i, i + 1);
+    b.add(side, st, m); b.add(cap, ct, m);
+  }
+  // эллипсоид (куст, крона плюща, крыша бака)
+  function dome3(b, m, x, y, z, rx, ry, rz, nu = 9, nv = 6) {
+    const verts = [], tris = [];
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const t = -PI / 2 + (j / nv) * PI, a = (i / nu) * PI * 2, c = Math.cos(t), n = [(Math.cos(a) * c) / (rx * WIDTH), Math.sin(t) / ry, (Math.sin(a) * c) / rz], l = Math.hypot(n[0], n[1], n[2]) || 1;
+      verts.push([x + rx * Math.cos(a) * c, y + ry * Math.sin(t), z + rz * Math.sin(a) * c, n[0] / l, n[1] / l, n[2] / l]);
+    }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = j * (nu + 1) + i; tris.push(q, q + 1, q + nu + 2, q, q + nu + 2, q + nu + 1); }
+    b.add(verts, tris, m);
+  }
+
+  /* --- куст: комки листьев; цветы и снег — отдельные сетки. Размер 1 = «радиус» плоского куста --- */
+  const BL = { D: 0, M: 1, L: 2, FLOWER: 3, SNOW: 4 };
+  const BUSH_BALLS = [[0, 0.62, 0, 0.82, BL.M], [-0.68, 0.45, 0.1, 0.58, BL.D], [0.66, 0.48, -0.05, 0.6, BL.D], [-0.3, 1.0, 0.1, 0.5, BL.L], [0.36, 0.95, 0.2, 0.46, BL.M], [0.1, 0.5, 0.56, 0.52, BL.M], [-0.55, 0.62, 0.4, 0.4, BL.L], [0.1, 0.6, -0.6, 0.5, BL.D]];
+  function bushMesh(part, v) {
+    const b = builder();
+    if (part === 'leaf') BUSH_BALLS.forEach(([x, y, z, r, m], i) => { const k = 0.9 + 0.22 * hash(v * 19 + i); dome3(b, m, (x + 0.12 * (hash(v * 23 + i) - 0.5)) / WIDTH, y, z, (r * k) / WIDTH, r * k * 0.92, r * k, 10, 7); });
+    else if (part === 'snow') for (const [x, y, z, r] of [[0, 1.3, 0, 0.62], [-0.55, 0.92, 0.15, 0.42], [0.58, 0.98, 0, 0.42]]) dome3(b, BL.SNOW, x / WIDTH, y, z, r / WIDTH, r * 0.36, r * 0.9, 10, 5);
+    else for (let i = 0; i < 14; i++) {                          // цветы на верхних комках, ближе к камере
+      const [x, y, z, r] = BUSH_BALLS[i % BUSH_BALLS.length], a = hash(v * 41 + i) * PI, up = 0.25 + 0.7 * hash(v * 43 + i);
+      const px = x + Math.cos(a) * Math.cos(up) * r, py = y + Math.sin(up) * r * 0.92, pz = z + Math.abs(Math.sin(a)) * Math.cos(up) * r;
+      dome3(b, BL.FLOWER, px / WIDTH, py, pz, 0.11 / WIDTH, 0.11, 0.11, 6, 4);
+    }
+    return b;
+  }
+
+  /* --- трава и цветы вдоль путей: кусок 7 ед. вдоль дороги, шириной 0.9 (x = 0 — у края полотна) --- */
+  const DC = { BLADE: 0, BLADE2: 1, STEM: 2, F0: 3, F1: 4, F2: 5, F3: 6, EYE: 7 };
+  function blade(b, m, x, z, dx, dz, h, w) {                     // травинка: пирамидка из трёх граней
+    const top = [x + dx / WIDTH, h, z + dz], base = [0, 1, 2].map((k) => { const a = (k / 3) * PI * 2 + 0.5; return [x + (Math.cos(a) * w) / WIDTH, 0, z + Math.sin(a) * w]; });
+    for (let k = 0; k < 3; k++) { const p = base[k], q = base[(k + 1) % 3], a = ((k + 0.5) / 3) * PI * 2 + 0.5, n = [Math.cos(a), 0.5, Math.sin(a)], l = Math.hypot(n[0], n[1], n[2]); b.add([p, q, top].map((c) => [c[0], c[1], c[2], n[0] / l, n[1] / l, n[2] / l]), [0, 1, 2], m); }
+  }
+  function tuftMesh(v) {
+    const b = builder();
+    for (let i = 0; i < 26; i++) {
+      const x = (0.06 + 0.86 * hash(v * 61 + i * 3)) / WIDTH, z = -7 * ((i + hash(v * 67 + i)) / 26), h = 0.11 + 0.1 * hash(v * 71 + i);
+      for (let k = -2; k <= 2; k++) blade(b, k & 1 ? DC.BLADE2 : DC.BLADE, x + (k * 0.022) / WIDTH, z + 0.015 * (k & 1), k * 0.045, 0.03 * (hash(i * 5 + k + 9) - 0.5), h * (1 - Math.abs(k) * 0.2), 0.02);
+    }
+    return b;
+  }
+  function flowerMesh(v) {
+    const b = builder();
+    for (let i = 0; i < 22; i++) {
+      const x = (0.08 + 0.8 * hash(v * 73 + i * 3)) / WIDTH, z = -7 * ((i + hash(v * 79 + i)) / 22), h = 0.13 + 0.09 * hash(v * 83 + i), c = DC.F0 + Math.floor(hash(v * 89 + i) * 4);
+      blade(b, DC.STEM, x, z, 0, 0, h, 0.011);
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * PI * 2; dome3(b, c, x + (Math.cos(a) * 0.035) / WIDTH, h + Math.sin(a) * 0.033, z + 0.004, 0.028 / WIDTH, 0.028, 0.018, 6, 3); }
+      dome3(b, DC.EYE, x, h, z + 0.022, 0.019 / WIDTH, 0.019, 0.016, 6, 3);
+    }
+    return b;
+  }
+
+  /* --- у путей: забор, платформа, опоры, светофоры, знаки, фонари, провода --- */
+  const RS = { FENCE: 0, SNOW: 1, POLE: 2, METALL: 3, PLAT: 4, EDGE: 5, METAL: 6, WOOD: 7, DARK: 8, LIGHT: 9, RED: 10, AMBER: 11, GREEN: 12, WHITE: 13, INK: 14, LAMP: 15, SHADE: 16 };
+  function fenceSeg() {
+    const b = builder(), t = 0.03 / WIDTH;
+    for (let a = 0; a <= 7.01; a += 1.75) { const z = -Math.min(a, 6.93); box(b, RS.FENCE, -t, t, 0, 0.62, z - 0.07, z, 0.012); dome3(b, RS.SNOW, 0, 0.62, z - 0.035, 0.05 / WIDTH, 0.04, 0.07, 6, 3); }
+    for (const y of [0.22, 0.5]) box(b, RS.FENCE, -0.02 / WIDTH, 0.02 / WIDTH, y, y + 0.05, -7, 0, 0.01);
+    slabBox(b, RS.SNOW, -0.028 / WIDTH, 0.028 / WIDTH, 0.55, 0.58, -7, 0);
+    for (let a = 0; a < 6.6; a += 0.35) rod(b, RS.FENCE, [0, 0.08, -a - 0.35], [0, 0.5, -a], 0.008);
+    return b;
+  }
+  // платформа; side: -1 слева, +1 справа (x отсчитывается от середины плиты, наружу — в сторону side)
+  function platSeg(side, bench) {
+    const b = builder(), X = (v) => side * v / WIDTH, bx = (m, a, c, y0, y1, z0, z1, r = 0) => box(b, m, Math.min(X(a), X(c)), Math.max(X(a), X(c)), y0, y1, z0, z1, r);
+    bx(RS.PLAT, -0.32, 0.32, 0, 0.42, -7, 0, 0.025);
+    bx(RS.EDGE, -0.32, -0.21, 0.42, 0.432, -7, 0);
+    for (let z = 0.1; z < 7; z += 0.7) bx(RS.SHADE, -0.326, -0.31, 0.06, 0.34, -z - 0.04, -z);
+    for (const z of [1.05, 6.05]) { wheelY(b, RS.METAL, X(0.22), -z, 0.42, 1.8, 0.05, 8); bx(RS.METAL, 0.14, 0.3, 0.42, 0.5, -z - 0.08, -z + 0.08, 0.02); }
+    bx(RS.METALL, -0.2, 0.46, 1.84, 1.9, -7, 0, 0.02);
+    bx(RS.SNOW, -0.2, 0.46, 1.9, 1.925, -7, 0);
+    bx(RS.METAL, -0.22, -0.18, 1.74, 1.86, -7, 0);
+    for (let z = 0.35; z < 7; z += 0.7) bx(RS.METAL, -0.215, -0.185, 1.68, 1.76, -z - 0.14, -z);
+    for (const z of [1.8, 5.2]) bx(RS.LAMP, -0.06, 0.1, 1.8, 1.84, -z - 0.3, -z, 0.015);
+    if (bench) {
+      bx(RS.WOOD, 0.02, 0.2, 0.56, 0.62, -4.0, -2.6, 0.015); bx(RS.WOOD, 0.2, 0.25, 0.68, 0.96, -4.0, -2.6, 0.015);
+      for (const z of [2.72, 3.86]) { bx(RS.METAL, 0.04, 0.08, 0.42, 0.56, -z - 0.03, -z); bx(RS.METAL, 0.2, 0.25, 0.42, 0.9, -z - 0.03, -z); }
+    }
+    return b;
+  }
+  function poleMesh() {
+    const b = builder(), t = 0.04 / WIDTH;
+    for (const dx of [-t, t]) slabBox(b, RS.POLE, dx - 0.012 / WIDTH, dx + 0.012 / WIDTH, 0, 3.75, -0.025, 0.025);
+    for (let y = 0.1; y < 3.5; y += 0.36) { rod(b, RS.METALL, [-t, y, 0], [t, y + 0.36, 0], 0.009); }
+    box(b, RS.POLE, -0.11 / WIDTH, 0.11 / WIDTH, 0, 0.07, -0.11, 0.11, 0.02);
+    return b;
+  }
+  function beamMesh() {                                          // балка над путями от x = -2.05 до x = 2.05
+    const b = builder();
+    for (const y of [3.53, 3.66]) slabBox(b, RS.POLE, -2.05, 2.05, y, y + 0.035, -0.035, 0.035);
+    for (let x = -2.05; x < 2.0; x += 0.29) rod(b, RS.METALL, [x, 3.56, 0], [x + 0.145, 3.67, 0], 0.008), rod(b, RS.METALL, [x + 0.145, 3.67, 0], [x + 0.29, 3.56, 0], 0.008);
+    for (const x of [-1, 0, 1]) { slabBox(b, RS.POLE, x - 0.012, x + 0.012, 3.2, 3.55, -0.012, 0.012); box(b, RS.WHITE, x - 0.03, x + 0.03, 3.4, 3.46, -0.035, 0.035, 0.02); }
+    return b;
+  }
+  function signalMesh(act) {
+    const b = builder();
+    wheelY(b, RS.POLE, 0, 0, 0, 1.6, 0.025, 8);
+    box(b, RS.INK, -0.1 / WIDTH, 0.1 / WIDTH, 1.52, 2.16, -0.08, 0.02, 0.04);
+    [RS.RED, RS.AMBER, RS.GREEN].forEach((m, q) => {
+      const y = 2.04 - q * 0.19;
+      dome(b, q === act ? m : RS.SHADE, 0, y, 0.02, 0.062 / WIDTH, 0.062, 0.03, 12, 3);
+      box(b, RS.DARK, -0.075 / WIDTH, 0.075 / WIDTH, y + 0.065, y + 0.085, 0.02, 0.1, 0.008);
+    });
+    return b;
+  }
+  function signMesh(kind) {
+    const b = builder(), r = 0.16, cy = 1.16;
+    wheelY(b, RS.POLE, 0, -0.03, 0, 1.05, 0.02, 8);
+    const disc = (m, k, z0, z1) => {
+      const pts = kind ? [[-1.15, -0.75], [1.15, -0.75], [0, 1.25]] : Array.from({ length: 16 }, (_, i) => [Math.cos((i / 16) * PI * 2), Math.sin((i / 16) * PI * 2)]);
+      slab(b, m, pts.map(([x, y]) => [(x * r * k) / WIDTH, cy + y * r * k]), z0, z1);
+    };
+    disc(RS.RED, 1.12, -0.02, 0.005); disc(RS.WHITE, 0.8, 0.005, 0.014);
+    if (kind) { slabBox(b, RS.INK, -0.018 / WIDTH, 0.018 / WIDTH, cy - 0.02, cy + 0.08, 0.014, 0.024); slabBox(b, RS.INK, -0.018 / WIDTH, 0.018 / WIDTH, cy - 0.08, cy - 0.045, 0.014, 0.024); }
+    else slabBox(b, RS.INK, -0.08 / WIDTH, 0.08 / WIDTH, cy - 0.025, cy + 0.025, 0.014, 0.024);
+    return b;
+  }
+  function lampMesh(side) {                                      // столб с изогнутой «шеей» к путям (side — сторона дороги)
+    const b = builder(), dx = -side * 0.3 / WIDTH;
+    wheelY(b, RS.METAL, 0, 0, 0, 0.14, 0.07, 8); wheelY(b, RS.POLE, 0, 0, 0.14, 1.8, 0.032, 8);
+    const arm = [[0, 1.78], [dx * 0.2, 1.92], [dx * 0.55, 1.99], [dx, 1.96]];
+    for (let i = 0; i < 3; i++) rod(b, RS.POLE, [arm[i][0], arm[i][1], 0], [arm[i + 1][0], arm[i + 1][1], 0], 0.024);
+    dome3(b, RS.METAL, dx, 1.93, 0, 0.11 / WIDTH, 0.06, 0.11, 10, 5);
+    dome3(b, RS.LAMP, dx, 1.885, 0, 0.075 / WIDTH, 0.045, 0.075, 8, 4);
+    return b;
+  }
+  function wireMesh() {                                          // пролёт 14 ед.: контактный провод, провисающий несущий трос и струны
+    const b = builder(), sag = (t) => 3.55 - 0.2 * (1 - (2 * t - 1) * (2 * t - 1)), r = 0.006;
+    for (const l of [-1, 0, 1]) {
+      slabBox(b, 0, l - r, l + r, 3.2 - r, 3.2 + r, -14, 0);
+      for (let i = 0; i < 12; i++) rod(b, 0, [l, sag(i / 12), -14 * i / 12], [l, sag((i + 1) / 12), -14 * (i + 1) / 12], r);
+      for (let i = 2; i < 12; i += 2) slabBox(b, 0, l - r * 0.6, l + r * 0.6, 3.2, sag(i / 12), -14 * i / 12 - r * 0.6, -14 * i / 12 + r * 0.6);
+    }
+    return b;
+  }
+
+  /* ---------- кадр окружения ---------- */
+  const rgb255 = (css) => col(css).map((v) => v * 255);
+  const blendCss = (a, b, k) => { const p = col(a), q = col(b); return p.map((v, i) => v + (q[i] - v) * k); };
+  function buildingColors(sp) {
+    const B = E.B[sp.pal], la = Math.min(1, DL.lamp * 1.1), snow = SW[3], c = [];
+    c[S.WALL] = [B.front]; c[S.TRIM] = [B.trim]; c[S.DARK] = [B.dark];
+    c[S.GLASS] = [E.glass, 0.25]; c[S.SHINE] = [E.glassL, 0.35];
+    c[S.LIT] = [blendCss(E.glass, '#ffd98a', la), la * 0.95]; c[S.COOL] = [blendCss(E.glass, '#bfe0ff', la), la * 0.9];
+    c[S.ROOF] = [blendCss(B.top, SNOW_TOP, snow)]; c[S.DOOR] = [E.door]; c[S.METAL] = [E.metal]; c[S.METALL] = [E.metalL];
+    c[S.AWN] = [AWN_COLS[sp.awn]]; c[S.SIGN] = [SIGN_COLS[sp.signCol], la * 0.5]; c[S.INK] = ['#f4f2ea', la * 0.7];
+    c[S.SNOW] = [blendCss(B.trim, SNOW_TOP, snow)]; c[S.VINE] = [blendCss(B.dark, E.vine, E.vineA)]; c[S.SHADE] = [blendCss(B.front, B.dark, 0.45)]; c[S.YELLOW] = ['#d9a520'];
+    return c;
+  }
+  function railColors() {
+    const la = Math.min(1, DL.lamp * 1.1), c = [];
+    c[RS.FENCE] = [E.fence]; c[RS.SNOW] = [blendCss(E.metalL, SNOW_TOP, SW[3])]; c[RS.POLE] = [E.pole]; c[RS.METALL] = [E.metalL];
+    c[RS.PLAT] = [E.plat]; c[RS.EDGE] = [E.platEdge]; c[RS.METAL] = [E.metal]; c[RS.WOOD] = ['#8a5a34']; c[RS.DARK] = ['#23262f'];
+    c[RS.LIGHT] = [E.metalL]; c[RS.RED] = ['#ff3b30', 0.7]; c[RS.AMBER] = ['#ffb02e', 0.7]; c[RS.GREEN] = ['#35d46a', 0.7];
+    c[RS.WHITE] = ['#f4f2ea', 0.25]; c[RS.INK] = ['#1b1e26']; c[RS.LAMP] = [blendCss('#e9edf5', '#fff3c8', la), 0.3 + la * 0.7]; c[RS.SHADE] = [blendCss(E.plat, '#20222a', 0.6)];
+    return c;
+  }
+  // Что стоит в 3D вокруг путей в этом кадре: [ключ сетки, строитель, x в дорожках, z игры, растяжение, палитра]
+  function sceneryList() {
+    const list = [], lx = laneW / unit;
+    const add = (key, make, x, z, colors, sx = 1, sy = 1, sz = 1) => list.push({ key, make, colors, model: chain(M4.T(x * lx, 0, -z), scale(lx * sx, sy, sz)), nfix: [1 / (lx * lx * sx * sx), 1 / (sy * sy), 1 / (sz * sz)] });
+    const i0 = Math.floor((scroll + Z_MIN) / 7), i1 = Math.ceil((scroll + FAR) / 7), ib = Math.floor((scroll + NEAR_B) / 7);
+    const rail = railColors(), dry = 1 - SW[3], bloom = Math.min(1, SW[0] + SW[1]), edge = HALF + 0.5;
+    const grass = SC.grass, fl = [0, 1, 2, 3].map((i) => [blendCss(FL_SPRING[i], FL_SUMMER[i], bloom > 0 ? SW[1] / bloom : 0), 0.35]);
+    const decor = [[grass], [blendCss(grass, '#f4ffd0', 0.28)], [blendCss(grass, '#103010', 0.25)], ...fl, [blendCss('#fff3b0', '#8a5a12', SW[1])]];
+    for (let i = ib; i <= i1; i++) {
+      const z = i * 7 - scroll;
+      if (z > FAR) continue;
+      for (const sd of [-1, 1]) {
+        const id = i * 2 + (sd > 0 ? 1 : 0), sp = spec3(id), v = ((id % BUILD_KINDS) + BUILD_KINDS) % BUILD_KINDS, z0 = z + sp.zoff;
+        if (z0 + sp.len > NEAR_B && z0 < FAR) add(`house:${v}:${sd}`, () => buildingMesh(sp, v, -sd), sd * (2.3 + sp.jit + sp.hw), z0, () => buildingColors(sp));
+        if (i < i0) continue;                                    // дальше — только дома: у самой камеры остальное не нужно
+        const q = sd > 0 ? 1 : 0, s0 = i * 8 + q * 4, pk = Math.floor(i / 6), m = ((i % 6) + 6) % 6, plat = hash(pk * 7 + q + 70) < 0.42 && (m === 1 || m === 2);
+        if (plat) add(`plat:${sd}:${m === 1 ? 1 : 0}`, () => platSeg(sd, m === 1), sd * 1.9, z, () => rail);
+        else if (hash(i * 5 + q + 40) < 0.62) add('fence', fenceSeg, sd * 1.64, z, () => rail);
+        if ((i & 1) === 0 && z + 3 > Z_MIN + 0.4) { add('pole', poleMesh, sd * 2.05, z + 3, () => rail); if (sd > 0) add('beam', beamMesh, 0, z + 3, () => rail); }
+        if (!plat && hash(i * 9 + q + 31) < 0.24) { const hv = hash(i * 3 + q + 8), act = hv < 0.45 ? 0 : hv < 0.55 ? 1 : 2; add(`signal:${act}`, () => signalMesh(act), sd * 1.9, z + 4.6, () => rail); }
+        else if (!plat && hash(i * 11 + q + 55) < 0.16) { const k = hash(i * 7 + q + 3) < 0.5 ? 0 : 1; add(`sign:${k}`, () => signMesh(k), sd * 1.95, z + 1.6, () => rail); }
+        if (z + 3.5 > Z_MIN + 0.5) add(`lamp:${sd}`, () => lampMesh(sd), sd * 1.72, z + 3.5, () => rail);
+        for (let j = 0; j < 2; j++) {
+          const h0 = s0 * 3 + j * 17 + 5, zc = z + 7 * ((j + hash(h0 + 1)) / 2);
+          if (hash(h0) >= 0.8 || zc <= Z_MIN + 0.3) continue;
+          const x = sd * (HALF + 0.8 + 0.3 * hash(h0 + 2)), R = (0.2 + 0.12 * hash(h0 + 3)) * (0.9 + 0.2 * SC.crownScale), k = ((h0 % 3) + 3) % 3, C = SC.crown[k];
+          const bc = () => [[C.d], [C.m], [C.l], [BUSH_FLOWERS[k], 0.35], [SNOW_TOP]];
+          add(`bush:${k}`, () => bushMesh('leaf', k), x, zc, bc, R, R, R);
+          const fw = SW[0] * 0.9 + SW[1] * 0.45;
+          if (fw > 0.05 && hash(h0 + 7) < fw) add(`bushfl:${k}`, () => bushMesh('flower', k), x, zc, bc, R, R, R);
+          if (SW[3] > 0.05) add('bushsnow', () => bushMesh('snow', 0), x, zc, bc, R, R * SW[3], R);
+        }
+        const dv = (((i * 2 + q) % 4) + 4) % 4, dx = sd * (edge + 0.08), mirror = sd;
+        if (dry > 0.02) add(`tuft:${dv}`, () => tuftMesh(dv), dx, z, () => decor, mirror, dry, 1);
+        if (bloom > 0.02) add(`flower:${dv}`, () => flowerMesh(dv), dx, z, () => decor, mirror, bloom, 1);
+      }
+    }
+    for (let k = Math.floor((scroll + Z_MIN) / 14) - 1; k * 14 - scroll < FAR; k++) add('wires', wireMesh, 0, k * 14 - scroll, () => [[E.wire]]);
+    return list;
+  }
+  // Дома строятся заранее, по одному за кадр (пока открыто меню), чтобы первое появление дома не давало рывка.
+  // Номер дома и сторона связаны: чётные стоят слева, нечётные справа — всего BUILD_KINDS сеток.
+  function warmHouses() {
+    for (let v = 0; v < BUILD_KINDS; v++) {
+      const sd = v & 1 ? 1 : -1, key = `house:${v}:${sd}`;
+      if (!meshes[key]) { const sp = spec3(v); mesh(key, () => buildingMesh(sp, v, -sd)); return; }
+    }
+  }
+  // Рисует окружение и кладёт его на игровой холст. false — 3D выключено, рисуйте плоское.
+  function scenery() {
+    if (!on()) return false;
+    if (E.B.length === 0) seasonFrame();
+    const list = sceneryList();
+    warmHouses();
+    if (cv.width !== canvas.width || cv.height !== canvas.height) { cv.width = canvas.width; cv.height = canvas.height; }
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.colorMask(true, true, true, true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
+    gl.uniformMatrix4fv(loc.uVP, false, camera(0)); gl.uniform3f(loc.uEye, 0, eyeH, 1 / K);
+    const far = col(SC.sky3);
+    gl.uniform3f(loc.uFog, far[0], far[1], far[2]); gl.uniform3f(loc.uFogZ, 24, FAR + 2, 0.92);        // вдали всё тает в дымке неба
+    let painted = null;
+    for (const it of list) {
+      const colors = it.colors();
+      if (colors !== painted) { paint(colors); painted = colors; }
+      draw(mesh(it.key, it.make), it.model, it.nfix, 1);
+    }
+    ctx.globalAlpha = 1; ctx.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, W, H);
+    return true;
+  }
+
+  return { on, is3d, camera, layer, cover, clip, box: frameBox, extras, scenery, get canvas() { return cv; }, get meshCount() { return Object.keys(meshes).length; }, get houseCount() { return Object.keys(meshes).filter((k) => k.startsWith('house:')).length; } };
 })();
 
 // Герой на холсте: 3D, где он уже есть, иначе прежний плоский рисунок
@@ -9890,7 +10375,7 @@ function showScreen(n, keep) {
   if (keep === undefined && n !== 'main') screenEl(n).querySelectorAll('.grid, .panel, #missionList').forEach((e) => { e.scrollTop = 0; });   // каждый экран открывается сверху
   if (n === 'power') renderPowers(); else if (n === 'skins') renderStyles(); else if (isGrid(n)) renderSkins(n);
   if (n === 'settings') { syncSettings(); renderSettingsArt(); }
-  if (n === 'missions') renderMissions(); else if (n === 'main') updateMissBadge();
+  if (n === 'missions') renderMissions(); else if (n === 'main') { updateMissBadge(); renderMainArt(); }
   const len = itemsOf(n).length;
   sel = keep !== undefined ? Math.max(0, Math.min(keep, len - 1)) : (n === 'characters' ? Math.max(0, SKINS.findIndex((s) => s.id === profile.skin)) : n === 'skins' ? Math.max(0, styleList(profile.shopChar).findIndex((d) => d.key === wornStyle(profile.shopChar))) : 0);
   applySel(); refreshStats();
@@ -10011,6 +10496,18 @@ function uiArtTick(t) {                                      // значки ж�
   for (const a of uiArt) { if (a.scr !== screen || a.calm) continue; a.g.clearRect(0, 0, a.size, a.size); HERO3D.item(a.g, a.id, a.size / 2, a.size / 2, a.size, uiAngle(a, t)); }
 }
 function syncUiFx() { ui.classList.toggle('flat', uiFlat()); }            // НИЗКАЯ графика — плоские элементы без объёма
+// значки на кнопках главного меню: ставятся при каждом его открытии; без 3D остаётся SVG
+function renderMainArt() {
+  if (uiFlat()) return;
+  for (const box of screenEl('main').querySelectorAll('.bi')) {
+    const c = document.createElement('canvas'), g = hiDPI(c, 30, 30), a = { g, id: box.dataset.ic, size: 30, scr: 'main', spin: false, ph: uiArt.length * 0.9, calm: uiCalm() };
+    g.imageSmoothingQuality = 'high';
+    if (!HERO3D.item(g, a.id, 15, 15, 30, uiAngle(a, 0))) return;
+    c.style.width = c.style.height = '30px';
+    const old = box.querySelector('canvas'); if (old && old.remove) old.remove();
+    box.insertBefore(c, box.firstChild); uiArt.push(a);
+  }
+}
 function renderSettingsArt() { for (const s of screenEl('settings').querySelectorAll('[data-ic]')) uiIcon(s, s.dataset.ic, 40); }
 function renderPowers() {
   const grid = $('powerGrid');
