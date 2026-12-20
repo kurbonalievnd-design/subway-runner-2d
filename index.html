@@ -5472,7 +5472,7 @@ function paintHero(g, x, fy, u, o, pose) {
   if (Lk.alpha) g.restore();
 }
 
-/* ================= 3D: герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Фантом, Аксель, Амара, Монарх, Рейна, Rex, Lexi, Jax, Pixie, Neo, Vixen, Tony, Blaze, Knox, Luna, Rider, Storm, Flip, Roller, Turbo, Summit, Wave, Dash, Volt, Freya, Zero, Aria, Cyber, Nixa, Hacker, Orbit, Titan, Echo, Nova, Raven, Kenji, Samba, Finn, Priya, Khalid, Zuri, Oliver, Yuna, Diego, Amina, Draco, Frost, Ares, Myst, Ronin, Solara, Shadow, Athena, Cosmo и Imperia: все их образы),
+/* ================= 3D: герои (Дэнвер, Кира, Марк, Голд, Вега, Феникс, Скай, Норд, Зара, Мия, Фантом, Аксель, Амара, Монарх, Рейна, Rex, Lexi, Jax, Pixie, Neo, Vixen, Tony, Blaze, Knox, Luna, Rider, Storm, Flip, Roller, Turbo, Summit, Wave, Dash, Volt, Freya, Zero, Aria, Cyber, Nixa, Hacker, Orbit, Titan, Echo, Nova, Raven, Kenji, Samba, Finn, Priya, Khalid, Zuri, Oliver, Yuna, Diego, Amina, Draco, Frost, Ares, Myst, Ronin, Solara, Shadow, Athena, Cosmo и Imperia: все их образы),
    сторож Гарри и пять усилений =================
    Свой маленький 3D на встроенном WebGL, без библиотек: модель рисуется на отдельный холст и картинкой кладётся туда же, где раньше
    был плоский спрайт, поэтому порядок объектов, спотыкание, приземление и прозрачность фантома работают как прежде.
@@ -5689,6 +5689,8 @@ const HERO3D = (() => {
     phoenix: like('denver', { hair: '#c8400f', hairHi: '#ff7a2a', nose: '#e3ad84', capeZ: 0.138 }),
     sky: like('kira', { hair: '#2e1f1b', hairHi: '#5a413a', nose: '#bf8a4a', capeZ: 0.13 }),
     nord: like('mark', { shoulder: 0.244, limb: 1.1, hair: '#6b4a36', hairHi: '#8f6a50', nose: '#d9a585', capeZ: 0.155 }),
+    mia: like('kira', { hipX: 0.096, shoulder: 0.214, limb: 1.08, footS: 0.98, hips: [0.158, 0.1, 0.102], hair: '#7b3f1d', hairHi: '#b0662f', nose: '#5e371f', capeZ: 0.14,   // свободная куртка: шире Киры
+      rings: HEROES.kira.rings.map((r) => (r[1] > 0.05 ? [r[0], r[1] * 1.14, r[2] * 1.12] : r)) }),
     zara: like('kira', { hair: '#ff4fa3', hairHi: '#ff9ccf', nose: '#6e4228', capeZ: 0.13 }),
     phantom2: like('kira', { female: false, hipX: 0.094, shoulder: 0.2, limb: 0.92, hair: '#d7dde8', hairHi: '#ffffff', nose: '#b4a49c', capeZ: 0.13 }),
     axel: like('denver', { hair: '#14161c', hairHi: '#3b3f4a', nose: '#cf9a55' }),
@@ -6370,7 +6372,14 @@ const HERO3D = (() => {
         }
       } else if (kind === 'nord') { cap(H.hair); nape(H.hair); }
       else if (kind === 'nape') nape(extra || H.hair);
-      else if (kind === 'zara') {
+      else if (kind === 'mia' || kind === 'miaLow') {        // пышные кудри до плеч; miaLow — под шапкой только нижние
+        const low = kind === 'miaLow', puffs = [], curl = B.ball(0.064, 0.058, 0.056);
+        cap(H.hair);
+        // лицо открыто; по бокам и по макушке оставлена дорожка для наушников
+        curlBalls(B, head, 40, 0.012, 0.057, (x, y, z) => y > -0.7 && !(z < -0.2 && y < 0.62) && !(Math.abs(z) < 0.27 && (Math.abs(x) > 0.72 || y > 0.9)) && (!low || y < 0.1));
+        for (let i = 0; i < 7; i++) { const a = -1.65 + i * 0.55; puffs.push(B.P(curl, i % 3 === 1 ? H.hairHi : H.hair, B.at(Math.sin(a) * 0.15, -0.115 - (i % 2) * 0.025, 0.03 + Math.cos(a) * 0.11), 0.14)); }
+        sway(B, puffs);
+      } else if (kind === 'zara') {
         cap(H.hair); flow();
         for (const d of [-1, 1]) head.push(B.P(tube([[d * 0.05, HRY + 0.012, -0.05], [d * 0.11, 0.11, 0.05], [d * 0.12, 0.02, 0.1]], 0.009, 6), H.hairHi, null, 0.3, false));
       } else if (kind === 'zaraFlow') flow();
@@ -7175,6 +7184,11 @@ const HERO3D = (() => {
     'nord:ice_warrior': [['hair', 'nape', '#6b4a36'], ['knightHelm', '#6fc0ea', '#e8fbff', '#2b4a72'], ['icePeaks', '#a8e4fa', '#e8fbff'], ['shield', '#6fc0ea', '#e8fbff', '#ffffff'], ['pauldron', '#6fc0ea', '#e8fbff', '#dff6ff'], ['greave', '#8fd0f0', '#ffffff', '#4f8fc7'], ['iceToes', '#dff6ff']],
     'nord:frozen_king': [['hair', 'nord'], ['crown', '#bfeaff', '#2f6fd6', 0.18, 0.12], ['headStar', -0.1, 0.26, 0.04, '#ffffff', true], ['headStar', 0.14, 0.2, 0.03, '#ffffff', true], ['cape', '#2f5f9e', { len: 0.64, top: 1.1, bot: 1.55, trim: '#e8fbff' }], ['furCollar', '#ffffff', '#cfe3f5', 0.052], ['brooch', 0.84, 0.032, 0.048, '#4fc3f7'], ['bootTrim', '#ffffff']],
 
+    'mia:original': [['hair', 'mia'], ['phones', '#fff3c4', '#3ecf8e', 1.5], ['collarHigh', '#2aa56f', '#fff3c4'], ['skirt', '#3ecf8e', '#2aa56f', 0.11, 0.7]],
+    'mia:sunny_mia': [['hair', 'mia'], ['headBand', '#ff9a1f', 0.095, 0.035, false, 0.062], ['headFlower', -0.105, 0.085, 0.04, '#ffffff', '#ffb000'], ['skirt', '#ffd21f', '#ff9a1f', 0.12, 1.22], ['armBand', 0.25, '#ff7ab8', 0.03]],
+    'mia:pop_star': [['hair', 'mia'], ['phones', '#e8ecff', '#e81e8c', 1.3], ['headStar', -0.075, 0.1, 0.055, '#ffe14a', false, 0.088], ['skirt', '#e81e8c', '#e8ecff', 0.12, 0.95, 0.05], ['armBand', 0.12, '#e8ecff', 0.03], ['bootRing', '#f4f7ff']],
+    'mia:winter_star': [['hair', 'miaLow'], ['beanie', '#1f7a4d', '#f4f1ea', '#f4f1ea'], ['headStar', 0, 0.075, 0.042, '#ffd34d'], ['scarf', '#1f7a4d', '#f4f1ea', 0.34], ['skirt', '#c62a35', '#f4f1ea', 0.14, 0.78], ['bootTrim', '#f4f1ea']],
+    'mia:diamond_mia': [['hair', 'mia'], ['crown', '#e9f2ff', '#4fc3f7', 0.135, 0.11], ['headDiamond', 0, 0.075, 0.032, 0.052, '#6fd0ff', 0.09], ['collarHigh', '#e9f2ff', '#8fdcff'], ['skirt', '#e9f2ff', '#8fdcff', 0.24, 1.1], ['footGem', '#6fd0ff']],
     'zara:original': [['hair', 'zara'], ['phones', '#27e8ff', '#ffffff', 1]],
     'zara:street_fashion': [['hair', 'zara'], ['beret', '#9b1c31', '#6e1122'], ['earrings', '#f2d680'], ['skirt', '#c9a06c', '#a57f4f', 0.44, 1.35], ['collarHigh', '#c9a06c', '#a57f4f'], ['satchel', '#17161c', '#2c2a33', 0.15, 0.53]],
     'zara:pink_racer': [['hair', 'zaraFlow'], ['helmet', '#ff2d8a', '#ffffff', '#17161c'], ['headStar', -0.09, 0.07, 0.035, '#ffe600', false, 0.056], ['headStar', 0.09, 0.07, 0.035, '#ffe600', false, 0.056], ['collarHigh', '#ff5fb2', '#ffffff'], ['armBand', 0.015, '#ffffff', 0.035], ['armBand', 0.086, '#17161c', 0.014]],
