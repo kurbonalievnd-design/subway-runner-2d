@@ -808,7 +808,7 @@ function hit() {
 
 /* ================= Звук (Web Audio, без файлов) ================= */
 let actx = null, master = null, sfxBus = null, musicBus = null, musicIn = null, noiseBuf = null, muted = false, volume = 1, musicVolume = 0.5;
-let musicNext = 0, musicStep = 0, musicTimer = 0;
+let musicNext = 0, musicStep = 0, musicTimer = 0, musicMode = 'menu';
 const MUSIC_SCALE = 1.4;                           // подгонка баланса: ползунок MUSIC 50% = «средняя» музыка, монета остаётся чётко слышна поверх
 const sounds = { land: 0, coin: 0, music: 0, power: 0, thunder: 0 };  // счётчики сыгранных звуков (для проверки)
 
@@ -875,7 +875,7 @@ function playPower() {              // подбор предмета спосо�
   tone(523, t, 0.16, 0.14); tone(659, t + 0.06, 0.16, 0.14); tone(784, t + 0.12, 0.28, 0.15);
 }
 
-/* ---- Фоновая музыка: генерируется здесь же (без файлов), 108 BPM, цикл из 8 тактов: Am F C G Am F G Em ---- */
+/* ---- Спокойная музыка меню и паузы: генерируется здесь же (без файлов), 108 BPM, цикл из 8 тактов: Am F C G Am F G Em ---- */
 const MUSIC_STEP = 60 / 108 / 2;                     // восьмая нота, сек
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const MUSIC_BARS = [
@@ -893,11 +893,11 @@ function mNote(type, freq, t, dur, vol, attack, hold) {
   o.connect(g); g.connect(musicIn);
   o.start(t); o.stop(t + dur + 0.02);
 }
-function mKick(t) {
+function mKick(t, vol = 0.09) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = 'sine';
   o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
-  g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
   o.connect(g); g.connect(musicIn);
   o.start(t); o.stop(t + 0.2);
 }
@@ -910,12 +910,63 @@ function musicStepAt(n, t) {
   if (s % 2 === 0) mKick(t);                                                                                 // мягкий бочонок на каждую долю
   sounds.music++;
 }
+/* ---- Музыка забега: электро-фанк (тоже без файлов): 112–132 BPM по скорости, цикл из 8 тактов: Am Am D D Am Am F E.
+   Погоня Гарри после удара добавляет тревожный слой, гроза делает музыку тише и глуше. ---- */
+const FUNK_BARS = [
+  { root: 45, stab: [64, 67, 72] }, { root: 45, stab: [64, 67, 72] }, { root: 38, stab: [66, 69, 72] }, { root: 38, stab: [66, 69, 72] },
+  { root: 45, stab: [64, 67, 72], lead: { 0: 76, 3: 79, 6: 81, 8: 79, 11: 76, 14: 74 } }, { root: 45, stab: [64, 67, 72], lead: { 0: 72, 2: 74, 4: 76, 10: 74, 12: 72, 14: 69 } },
+  { root: 41, stab: [63, 69, 72], lead: { 0: 75, 3: 77, 6: 81, 8: 77, 11: 75, 14: 72 } }, { root: 40, stab: [62, 68, 71], lead: { 0: 76, 4: 74, 6: 71, 8: 68, 12: 71, 14: 74 } },
+];
+const FUNK_BASS = { 0: [0, 1.8], 3: [12, 0.9], 6: [0, 0.9], 7: [10, 0.9], 8: [0, 1.6], 10: [12, 0.9], 12: [7, 0.9], 14: [10, 0.9], 15: [11, 0.9] };   // шаг: [интервал, длина в шагах]
+function funkStepDur() { return 60 / (112 + 20 * clamp01((speed - START_SPEED) / (MAX_SPEED - START_SPEED))) / 4; }
+function funkTense() { return guardActive && guardRetreat > 0 && guardTime > guardRetreat; }   // только погоня после удара, не первые секунды забега
+function mBass(freq, t, dur, vol) {                  // щипковый бас: пила через «квакающий» фильтр
+  const o = actx.createOscillator(), f = actx.createBiquadFilter(), g = actx.createGain();
+  o.type = 'sawtooth'; o.frequency.value = freq;
+  f.type = 'lowpass'; f.Q.value = 6;
+  f.frequency.setValueAtTime(1300, t); f.frequency.exponentialRampToValueAtTime(220, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(musicIn);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function mDrum(type, freq, t, dur, vol) {            // тарелки и хлопки из шума — мимо тёплого фильтра, иначе их не слышно
+  const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  src.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(musicBus);
+  src.start(t); src.stop(t + dur + 0.01);
+}
+function funkStepAt(n, t, dur) {
+  const bar = FUNK_BARS[Math.floor(n / 16) % FUNK_BARS.length], s = n % 16, tense = funkTense();
+  const storm = STM.k, v = 1 - 0.5 * storm;           // в грозу тише
+  if (s % 2) t += dur * 0.12;                         // лёгкий свинг
+  if (s === 0 || s === 7 || s === 8 || s === 10) mKick(t, 0.11 * v);
+  if (s === 4 || s === 12) mDrum('bandpass', 1800, t, 0.09, 0.09 * v);                           // хлопок
+  if (s % 2 === 0) mDrum('highpass', 7000, t, s === 14 ? 0.09 : 0.035, (s % 4 === 2 ? 0.035 : 0.022) * v);   // тарелочки
+  const b = FUNK_BASS[s];
+  if (b) mBass(mtof(bar.root + b[0]), t, dur * b[1], 0.075 * v);
+  if (s === 3 || s === 6 || s === 11 || s === 14) for (const m of bar.stab) mNote('square', mtof(m), t, dur * 0.9, 0.011 * v, 0.004);   // короткие аккорды
+  if (bar.lead && bar.lead[s]) mNote('triangle', mtof(bar.lead[s]), t, dur * 1.7, 0.05 * v, 0.006);
+  if (tense) {                                        // Гарри догоняет: частые тарелки и тревожные две ноты
+    if (s % 2) mDrum('highpass', 7000, t, 0.03, 0.018 * v);
+    mNote('square', mtof(s % 4 < 2 ? 76 : 77), t, dur * 0.8, 0.016 * v, 0.004);
+    if (s % 4 === 0) mNote('sawtooth', mtof(bar.root - 1), t, dur * 1.5, 0.035 * v, 0.01);
+  }
+  sounds.music++;
+}
 // Планировщик: раз в 100 мс дозаказывает ноты на 0.4 с вперёд. При mute, нуле MUSIC, неактивной вкладке — ничего не создаёт.
 function musicTick() {
   if (!actx || muted || musicVolume <= 0 || actx.state !== 'running' || document.hidden) { musicNext = 0; return; }
   const now = actx.currentTime;
   if (!musicNext || musicNext < now) musicNext = now + 0.05;
-  while (musicNext < now + 0.4) { musicStepAt(musicStep++, musicNext); musicNext += MUSIC_STEP; }
+  const mode = state === 'playing' && !paused ? 'run' : 'menu';
+  if (mode !== musicMode) { musicMode = mode; musicStep = 0; }                       // каждая мелодия начинается с первого такта
+  const cut = mode === 'run' ? 3800 - 3000 * STM.k : 2200;                           // в грозу глуше
+  musicIn.frequency.setTargetAtTime(cut, now, 0.3);
+  while (musicNext < now + 0.4) {
+    if (mode === 'run') { const dur = funkStepDur(); funkStepAt(musicStep++, musicNext, dur); musicNext += dur; }
+    else { musicStepAt(musicStep++, musicNext); musicNext += MUSIC_STEP; }
+  }
 }
 
 /* ================= Игрок ================= */
